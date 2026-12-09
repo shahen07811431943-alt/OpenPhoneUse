@@ -121,19 +121,19 @@ data class AccountInfo(
     /** The drawer's line under 설정. */
     val summary: String
         get() = when (mode) {
-            AuthMode.CHATGPT -> if (chatGptSignedIn) tr("Signed in to ChatGPT", "ChatGPT 로그인됨") + (email?.let { " · $it" } ?: "") else tr("Sign-in needed", "로그인이 필요해요")
-            AuthMode.API_KEY -> if (hasApiKey) tr("Using API key", "API 키 사용 중") else tr("Enter an API key", "API 키를 넣어 주세요")
+            AuthMode.CHATGPT -> if (chatGptSignedIn) tr("Signed in to ChatGPT", "ChatGPT 로그인됨", "تم تسجيل الدخول إلى ChatGPT") + (email?.let { " · $it" } ?: "") else tr("Sign-in needed", "로그인이 필요해요", "يلزم تسجيل الدخول")
+            AuthMode.API_KEY -> if (hasApiKey) tr("Using API key", "API 키 사용 중", "يستخدم API key") else tr("Enter an API key", "API 키를 넣어 주세요", "أدخل API key")
             AuthMode.CLAUDE, AuthMode.GROK, AuthMode.GEMINI -> ModelProviders.label(mode) + " · " +
-                if (hasApiKey) tr("Using API key", "API 키 사용 중") else tr("Enter an API key", "API 키를 넣어 주세요")
+                if (hasApiKey) tr("Using API key", "API 키 사용 중", "يستخدم API key") else tr("Enter an API key", "API 키를 넣어 주세요", "أدخل API key")
             AuthMode.COMPATIBLE -> ModelProviders.label(mode) + " · " + when {
-                compatibleBaseUrl.isBlank() -> tr("Enter the server address", "서버 주소를 넣어 주세요")
-                !hasModel -> tr("Choose a model", "모델을 골라 주세요")
+                compatibleBaseUrl.isBlank() -> tr("Enter the server address", "서버 주소를 넣어 주세요", "أدخل عنوان الخادم")
+                !hasModel -> tr("Choose a model", "모델을 골라 주세요", "اختر نموذجاً")
                 else -> com.phoneuse.app.CompatibleEndpoints.displayHost(compatibleBaseUrl)
             }
         }
 }
 
-val THEME_OPTIONS get() = listOf(ThemeMode.SYSTEM to tr("Follow system", "시스템 따라"), ThemeMode.LIGHT to tr("Light", "라이트"), ThemeMode.DARK to tr("Dark", "다크"))
+val THEME_OPTIONS get() = listOf(ThemeMode.SYSTEM to tr("Follow system", "시스템 따라", "اتباع إعدادات النظام"), ThemeMode.LIGHT to tr("Light", "라이트", "فاتح"), ThemeMode.DARK to tr("Dark", "다크", "داكن"))
 
 /**
  * The Settings board, limited to what works today: account, AI, phone permissions, phone-control locks,
@@ -224,8 +224,8 @@ fun SettingsScreen(
             Modifier.fillMaxWidth().height(56.dp).padding(start = 6.dp, end = 6.dp, top = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconBtn(PuIcons.Back, tr("Back", "뒤로"), onBack)
-            Text(tr("Settings", "설정"), Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = c.text, textAlign = TextAlign.Center)
+            IconBtn(PuIcons.Back, tr("Back", "뒤로", "رجوع"), onBack)
+            Text(tr("Settings", "설정", "الإعدادات"), Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = c.text, textAlign = TextAlign.Center)
             Spacer(Modifier.width(44.dp))
         }
 
@@ -241,94 +241,94 @@ fun SettingsScreen(
             Group {
                 // An OpenAI-compatible server has no default to follow: until one is picked there is nothing to show.
                 val modelValue = when {
-                    model.isBlank() -> tr("Choose", "골라 주세요")
-                    modelAuto && account.mode != AuthMode.COMPATIBLE -> tr("Auto · ", "자동 · ") + modelDisplayName(model)
+                    model.isBlank() -> tr("Choose", "골라 주세요", "اختيار")
+                    modelAuto && account.mode != AuthMode.COMPATIBLE -> tr("Auto · ", "자동 · ", "تلقائي · ") + modelDisplayName(model)
                     else -> modelDisplayName(model)
                 }
-                ValueRow(tr("Default model", "기본 모델"), modelValue, onClick = onOpenModelSheet, first = true)
-                if (ModelProviders.supportsFast(account.mode)) SwitchRow(FAST_MODE_LABEL, tr("Faster answers, uses your plan or credits faster", "답이 빨라지고 요금제나 크레딧을 더 빨리 써요"), fast) { v -> scope.launch { settings.setFastMode(v) } }
+                ValueRow(tr("Default model", "기본 모델", "النموذج الافتراضي"), modelValue, onClick = onOpenModelSheet, first = true)
+                if (ModelProviders.supportsFast(account.mode)) SwitchRow(FAST_MODE_LABEL, tr("Faster answers, uses your plan or credits faster", "답이 빨라지고 요금제나 크레딧을 더 빨리 써요", "إجابات أسرع، لكنها تستهلك خطتك أو رصيدك بسرعة أكبر"), fast) { v -> scope.launch { settings.setFastMode(v) } }
                 ValueRow(REASONING_EFFORT_LABEL, EFFORT_OPTIONS.first { it.first == effort }.second, onClick = onOpenModelSheet)
-                SwitchRow(tr("Web search", "웹 검색"), tr("Looks things up on the web when needed and shows sources", "필요하면 웹에서 찾아보고 출처를 보여줘요"), webSearch) { v -> scope.launch { settings.setWebSearch(v) } }
-                SubRow(tr("Tone and name", "말투와 호칭"), styleSummary(memory.personalization), onClick = { styleDialog = true })
+                SwitchRow(tr("Web search", "웹 검색", "البحث على الويب"), tr("Looks things up on the web when needed and shows sources", "필요하면 웹에서 찾아보고 출처를 보여줘요", "يبحث على الويب عند الحاجة ويعرض المصادر"), webSearch) { v -> scope.launch { settings.setWebSearch(v) } }
+                SubRow(tr("Tone and name", "말투와 호칭", "الأسلوب والاسم"), styleSummary(memory.personalization), onClick = { styleDialog = true })
                 SubRow(
-                    tr("Tell me about you", "나에 대해 알려주기"),
-                    memory.personalization.about.trim().ifEmpty { tr("Job, where you live, interests", "직업, 사는 곳, 관심사") },
+                    tr("Tell me about you", "나에 대해 알려주기", "أخبرني عنك"),
+                    memory.personalization.about.trim().ifEmpty { tr("Job, where you live, interests", "직업, 사는 곳, 관심사", "العمل ومكان الإقامة والاهتمامات") },
                     onClick = { aboutDialog = true },
                 )
             }
 
-            Section(tr("Memory and history", "기억과 기록"))
+            Section(tr("Memory and history", "기억과 기록", "الذاكرة والسجل"))
             Group {
                 SubRow(
-                    tr("Manage memory", "메모리 관리"),
-                    if (memory.enabled) tr("${memory.count} things remembered", "기억하고 있는 것 ${memory.count}개") else tr("Off · ${memory.count} things remembered", "꺼짐 · 기억하고 있는 것 ${memory.count}개"),
+                    tr("Manage memory", "메모리 관리", "إدارة الذاكرة"),
+                    if (memory.enabled) tr("${memory.count} things remembered", "기억하고 있는 것 ${memory.count}개", "${memory.count} عناصر في الذاكرة") else tr("Off · ${memory.count} things remembered", "꺼짐 · 기억하고 있는 것 ${memory.count}개", "متوقف · ${memory.count} عناصر في الذاكرة"),
                     onClick = onOpenMemory,
                     first = true,
                 )
-                SwitchRow(tr("Use memory", "기억 사용"), tr("Uses what it remembered when answering", "답할 때 기억해 둔 것을 참고해요"), memory.enabled) { v -> scope.launch { settings.setMemoryEnabled(v) } }
+                SwitchRow(tr("Use memory", "기억 사용", "استخدام الذاكرة"), tr("Uses what it remembered when answering", "답할 때 기억해 둔 것을 참고해요", "يستخدم المعلومات التي تذكّرها عند الإجابة"), memory.enabled) { v -> scope.launch { settings.setMemoryEnabled(v) } }
                 SwitchRow(
-                    tr("Remember from chats automatically", "대화에서 자동으로 기억"),
-                    tr("Saves new things you share, like family, places and tastes", "가족, 장소, 취향처럼 새로 알려준 것을 저장해요"),
+                    tr("Remember from chats automatically", "대화에서 자동으로 기억", "التذكّر تلقائياً من المحادثات"),
+                    tr("Saves new things you share, like family, places and tastes", "가족, 장소, 취향처럼 새로 알려준 것을 저장해요", "يحفظ المعلومات الجديدة التي تشاركها، مثل العائلة والأماكن والتفضيلات"),
                     memory.autoRemember,
                     enabled = memory.enabled,
                 ) { v -> scope.launch { settings.setAutoRemember(v) } }
-                ValueRow(tr("Keep chat history", "대화 기록 보관"), label(RETENTION_LABELS, retention), onClick = { choice = Choice.RETENTION })
+                ValueRow(tr("Keep chat history", "대화 기록 보관", "الاحتفاظ بسجل المحادثات"), label(RETENTION_LABELS, retention), onClick = { choice = Choice.RETENTION })
             }
 
-            Section(tr("Connections", "연결"))
+            Section(tr("Connections", "연결", "الاتصالات"))
             Group {
-                SubRow(tr("Connectors", "커넥터"), connectorsSummary.ifEmpty { tr("Google, Notion, MCP servers", "Google, Notion, MCP 서버") }, onClick = onOpenConnectors, first = true)
+                SubRow(tr("Connectors", "커넥터", "الموصلات"), connectorsSummary.ifEmpty { tr("Google, Notion, MCP servers", "Google, Notion, MCP 서버", "Google وNotion وخوادم MCP") }, onClick = onOpenConnectors, first = true)
                 val missing = permissions.count { !it.granted }
                 ValueRow(
-                    tr("Phone permissions", "폰 권한"),
-                    if (missing == 0) tr("All allowed", "모두 허용") else tr("$missing needed", "${missing}개 필요"),
+                    tr("Phone permissions", "폰 권한", "أذونات الهاتف"),
+                    if (missing == 0) tr("All allowed", "모두 허용", "تم السماح بالجميع") else tr("$missing needed", "${missing}개 필요", "يلزم $missing"),
                     onClick = { permissionsOpen = true },
-                    sub = tr("Accessibility, files, notifications, location", "접근성, 파일, 알림, 위치"),
+                    sub = tr("Accessibility, files, notifications, location", "접근성, 파일, 알림, 위치", "إمكانية الوصول والملفات والإشعارات والموقع"),
                     dot = if (missing == 0) c.success else c.accentText,
                 )
             }
 
-            Section(tr("Phone control", "폰 조작"))
+            Section(tr("Phone control", "폰 조작", "التحكم بالهاتف"))
             Group {
                 // Money, security and deletion are the user's always-confirm scope.
-                LockRow(tr("Confirm before payments and transfers", "결제 · 송금 전 확인"), first = true)
-                LockRow(tr("You enter passwords yourself", "비밀번호 입력은 직접"))
-                LockRow(tr("Confirm before deleting", "삭제 전 확인"))
+                LockRow(tr("Confirm before payments and transfers", "결제 · 송금 전 확인", "طلب التأكيد قبل الدفع والتحويل"), first = true)
+                LockRow(tr("You enter passwords yourself", "비밀번호 입력은 직접", "أدخل كلمات المرور بنفسك"))
+                LockRow(tr("Confirm before deleting", "삭제 전 확인", "طلب التأكيد قبل الحذف"))
                 SwitchRow(
-                    tr("Confirm before sending messages", "메시지 보내기 전 확인"),
-                    tr("Asks before sending messages or mail, calling, posting, or changing alarms and wallpaper. A call, alarm or timer you asked for yourself, or a text you dictated word for word, goes ahead without asking. Off: still confirms in tasks that read SMS or outside content", "메시지·메일·전화·게시, 알람·배경화면을 바꾸기 전에 물어봐요. 직접 요청한 전화·알람·타이머와 내용까지 그대로 불러 준 문자는 묻지 않고 진행해요. 꺼도 문자(SMS)나 외부 내용을 읽은 작업에서는 확인해요"),
+                    tr("Confirm before sending messages", "메시지 보내기 전 확인", "طلب التأكيد قبل إرسال الرسائل"),
+                    tr("Asks before sending messages or mail, calling, posting, or changing alarms and wallpaper. A call, alarm or timer you asked for yourself, or a text you dictated word for word, goes ahead without asking. Off: still confirms in tasks that read SMS or outside content", "메시지·메일·전화·게시, 알람·배경화면을 바꾸기 전에 물어봐요. 직접 요청한 전화·알람·타이머와 내용까지 그대로 불러 준 문자는 묻지 않고 진행해요. 꺼도 문자(SMS)나 외부 내용을 읽은 작업에서는 확인해요", "يطلب التأكيد قبل إرسال الرسائل أو البريد، أو إجراء المكالمات أو النشر، أو تغيير المنبهات والخلفية. ينفّذ المكالمة أو المنبه أو المؤقت الذي طلبته بنفسك، أو الرسالة التي أمليتها حرفياً، دون سؤال. وحتى عند إيقاف هذا الخيار، يظل التأكيد مطلوباً في المهام التي تقرأ SMS أو محتوى خارجياً."),
                     confirmSend,
                 ) { v -> scope.launch { settings.setConfirmSend(v) } }
                 SwitchRow(
-                    tr("AI safety check", "AI 안전 검사"),
-                    tr("The AI judges from the screen whether a step pays, sends or deletes, and asks you then. Off: keyword checks only", "AI가 조작하면서 화면을 보고 결제·전송·삭제인지 직접 판단해 그때 확인을 받아요. 끄면 키워드 검사만 해요"),
+                    tr("AI safety check", "AI 안전 검사", "فحص أمان AI"),
+                    tr("The AI judges from the screen whether a step pays, sends or deletes, and asks you then. Off: keyword checks only", "AI가 조작하면서 화면을 보고 결제·전송·삭제인지 직접 판단해 그때 확인을 받아요. 끄면 키워드 검사만 해요", "يحدد AI من الشاشة ما إذا كانت الخطوة تتضمن دفعاً أو إرسالاً أو حذفاً، ثم يطلب تأكيدك. عند الإيقاف، يعتمد على فحص الكلمات المفتاحية فقط."),
                     riskJudge,
                 ) { v -> scope.launch { settings.setRiskJudge(v) } }
-                ValueRow(tr("Press and hold side button", "측면 버튼 길게 누르기"), label(ASSIST_LABELS, assistAction), onClick = { choice = Choice.ASSIST })
-                ValueRow(tr("Control speed", "조작 속도"), label(SPEED_LABELS, speed), onClick = { choice = Choice.SPEED })
+                ValueRow(tr("Press and hold side button", "측면 버튼 길게 누르기", "اضغط مطولاً على الزر الجانبي"), label(ASSIST_LABELS, assistAction), onClick = { choice = Choice.ASSIST })
+                ValueRow(tr("Control speed", "조작 속도", "سرعة التحكم"), label(SPEED_LABELS, speed), onClick = { choice = Choice.SPEED })
             }
 
-            Section(tr("Notifications and routines", "알림과 루틴"))
+            Section(tr("Notifications and routines", "알림과 루틴", "الإشعارات والروتينات"))
             Group {
-                SubRow(tr("Notification summary", "알림 요약"), tr("Sorts incoming notifications into replies, money and parcels", "받은 알림을 답장 필요 · 돈 · 택배로 묶어 봐요"), onClick = onOpenDigest, first = true)
-                SubRow(tr("Proactive help", "알아서 챙기기"), tr("Tells you before you ask · briefing, leaving, replies, anniversaries", "물어보기 전에 먼저 알려줘요 · 브리핑, 출발, 답장, 기념일"), onClick = onOpenNudges)
-                ValueRow(tr("Daily summary", "오늘 요약 받기"), summaryLabel(summaryMinute), onClick = { choice = Choice.SUMMARY }, mono = summaryMinute >= 0)
-                ValueRow(tr("Quiet hours", "방해하지 않는 시간"), quietLabel(quiet), onClick = { choice = Choice.QUIET }, mono = quiet.on)
+                SubRow(tr("Notification summary", "알림 요약", "ملخص الإشعارات"), tr("Sorts incoming notifications into replies, money and parcels", "받은 알림을 답장 필요 · 돈 · 택배로 묶어 봐요", "يصنّف الإشعارات الواردة إلى ردود وأمور مالية وطرود"), onClick = onOpenDigest, first = true)
+                SubRow(tr("Proactive help", "알아서 챙기기", "المساعدة الاستباقية"), tr("Tells you before you ask · briefing, leaving, replies, anniversaries", "물어보기 전에 먼저 알려줘요 · 브리핑, 출발, 답장, 기념일", "ينبّهك قبل أن تطلب · الملخصات والمغادرة والردود والذكريات السنوية"), onClick = onOpenNudges)
+                ValueRow(tr("Daily summary", "오늘 요약 받기", "الملخص اليومي"), summaryLabel(summaryMinute), onClick = { choice = Choice.SUMMARY }, mono = summaryMinute >= 0)
+                ValueRow(tr("Quiet hours", "방해하지 않는 시간", "ساعات الهدوء"), quietLabel(quiet), onClick = { choice = Choice.QUIET }, mono = quiet.on)
             }
 
-            Section(tr("Display and voice", "화면과 음성"))
+            Section(tr("Display and voice", "화면과 음성", "العرض والصوت"))
             Group {
-                ValueRow(tr("Theme", "테마"), THEME_OPTIONS.first { it.first == theme }.second, onClick = { themeDialog = true }, first = true)
-                ValueRow(tr("Text size", "글자 크기"), label(FONT_LABELS, fontSize), onClick = { choice = Choice.FONT })
-                ValueRow(tr("On the unfolded screen", "펼친 화면에서"), label(UNFOLDED_LABELS, unfolded), onClick = { choice = Choice.UNFOLDED })
-                ValueRow(tr("Speak by voice", "음성으로 말하기"), label(VOICE_LABELS, voice), onClick = { choice = Choice.VOICE })
-                ValueRow(tr("Dictation wait time", "받아쓰기 대기 시간"), label(DICTATION_WAIT_LABELS, dictationWait), onClick = { choice = Choice.DICTATION_WAIT })
-                SwitchRow(tr("Read answers aloud", "답 소리 내어 읽기"), tr("Reads the answer when a task finishes", "작업이 끝나면 답을 읽어 줘요"), readAloud) { v -> scope.launch { settings.setReadAloud(v) } }
+                ValueRow(tr("Theme", "테마", "المظهر"), THEME_OPTIONS.first { it.first == theme }.second, onClick = { themeDialog = true }, first = true)
+                ValueRow(tr("Text size", "글자 크기", "حجم النص"), label(FONT_LABELS, fontSize), onClick = { choice = Choice.FONT })
+                ValueRow(tr("On the unfolded screen", "펼친 화면에서", "على الشاشة المفتوحة"), label(UNFOLDED_LABELS, unfolded), onClick = { choice = Choice.UNFOLDED })
+                ValueRow(tr("Speak by voice", "음성으로 말하기", "التحدث صوتياً"), label(VOICE_LABELS, voice), onClick = { choice = Choice.VOICE })
+                ValueRow(tr("Dictation wait time", "받아쓰기 대기 시간", "مدة انتظار الإملاء"), label(DICTATION_WAIT_LABELS, dictationWait), onClick = { choice = Choice.DICTATION_WAIT })
+                SwitchRow(tr("Read answers aloud", "답 소리 내어 읽기", "قراءة الإجابات بصوت مرتفع"), tr("Reads the answer when a task finishes", "작업이 끝나면 답을 읽어 줘요", "يقرأ الإجابة عند اكتمال المهمة"), readAloud) { v -> scope.launch { settings.setReadAloud(v) } }
             }
 
-            Section(tr("Privacy", "개인정보"))
+            Section(tr("Privacy", "개인정보", "الخصوصية"))
             Group {
-                ValueRow(tr("Screen content sent to the model", "모델에 보내는 화면 내용"), label(SCREEN_LABELS, screenContent), onClick = { choice = Choice.SCREEN }, first = true)
+                ValueRow(tr("Screen content sent to the model", "모델에 보내는 화면 내용", "محتوى الشاشة المُرسل إلى النموذج"), label(SCREEN_LABELS, screenContent), onClick = { choice = Choice.SCREEN }, first = true)
                 SwitchRow(UnderstandText.TITLE, UnderstandText.subtitle(account.mode), understand) { v ->
                     scope.launch { UnderstandScheduler.setEnabled(context, v) }
                 }
@@ -340,11 +340,11 @@ fun SettingsScreen(
                             exporting = true
                             scope.launch {
                                 val message = try {
-                                    tr("Saved to Downloads · ${onExport()}", "다운로드 폴더에 저장했어요 · ${onExport()}")
+                                    tr("Saved to Downloads · ${onExport()}", "다운로드 폴더에 저장했어요 · ${onExport()}", "تم الحفظ في Downloads · ${onExport()}")
                                 } catch (e: CancellationException) {
                                     throw e
                                 } catch (e: Exception) {
-                                    tr("Couldn't export", "내보내지 못했어요")
+                                    tr("Couldn't export", "내보내지 못했어요", "تعذّر التصدير")
                                 } finally {
                                     exporting = false
                                 }
@@ -354,8 +354,8 @@ fun SettingsScreen(
                         .padding(horizontal = 16.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(tr("Export chats", "대화 내보내기"), Modifier.weight(1f), fontSize = 15.sp, color = c.text)
-                    Text(if (exporting) tr("Saving…", "저장 중…") else "JSON ›", fontSize = 13.5.sp, color = c.textSub)
+                    Text(tr("Export chats", "대화 내보내기", "تصدير المحادثات"), Modifier.weight(1f), fontSize = 15.sp, color = c.text)
+                    Text(if (exporting) tr("Saving…", "저장 중…", "جارٍ الحفظ…") else "JSON ›", fontSize = 13.5.sp, color = c.textSub)
                 }
                 RowDivider(false)
                 Row(
@@ -366,20 +366,20 @@ fun SettingsScreen(
                         .padding(horizontal = 16.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(tr("Delete all chats and memory", "모든 대화와 기억 삭제"), fontSize = 15.sp, color = c.danger)
+                    Text(tr("Delete all chats and memory", "모든 대화와 기억 삭제", "حذف جميع المحادثات والذاكرة"), fontSize = 15.sp, color = c.danger)
                 }
             }
 
-            Section(tr("About", "정보"))
+            Section(tr("About", "정보", "حول التطبيق"))
             Group {
                 Row(
                     Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 16.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(tr("Version", "버전"), Modifier.weight(1f), fontSize = 15.sp, color = c.text)
+                    Text(tr("Version", "버전", "الإصدار"), Modifier.weight(1f), fontSize = 15.sp, color = c.text)
                     Text(BuildConfig.VERSION_NAME, style = MonoStyle, fontSize = 13.5.sp, color = c.textSub)
                 }
-                SubRow(tr("Open-source licenses", "오픈소스 라이선스"), tr("Libraries bundled in this app", "이 앱에 들어 있는 라이브러리"), onClick = { licensesOpen = true })
+                SubRow(tr("Open-source licenses", "오픈소스 라이선스", "تراخيص البرامج مفتوحة المصدر"), tr("Libraries bundled in this app", "이 앱에 들어 있는 라이브러리", "المكتبات المضمّنة في هذا التطبيق"), onClick = { licensesOpen = true })
             }
         }
     }
@@ -389,7 +389,7 @@ fun SettingsScreen(
             onDismissRequest = { themeDialog = false },
             containerColor = c.surface,
             shape = RoundedCornerShape(22.dp),
-            title = { Text(tr("Theme", "테마"), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = c.text) },
+            title = { Text(tr("Theme", "테마", "المظهر"), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = c.text) },
             text = {
                 Column {
                     for ((mode, label) in THEME_OPTIONS) {
@@ -413,7 +413,7 @@ fun SettingsScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { themeDialog = false }) { Text(tr("Close", "닫기"), color = c.text) }
+                TextButton(onClick = { themeDialog = false }) { Text(tr("Close", "닫기", "إغلاق"), color = c.text) }
             },
         )
     }
@@ -421,8 +421,8 @@ fun SettingsScreen(
         val close = { choice = null }
         when (open) {
             Choice.RETENTION -> ChoiceDialog(
-                tr("Keep chat history", "대화 기록 보관"), RETENTION_LABELS, retention, close,
-                note = tr("Chats older than this, counted from the last message, are cleared every day. Deleted chats can't be restored.", "마지막 대화 뒤로 이 기간이 지난 대화는 매일 정리돼요. 지운 대화는 되돌릴 수 없어요."),
+                tr("Keep chat history", "대화 기록 보관", "الاحتفاظ بسجل المحادثات"), RETENTION_LABELS, retention, close,
+                note = tr("Chats older than this, counted from the last message, are cleared every day. Deleted chats can't be restored.", "마지막 대화 뒤로 이 기간이 지난 대화는 매일 정리돼요. 지운 대화는 되돌릴 수 없어요.", "تُحذف يومياً المحادثات التي يتجاوز عمرها هذه المدة، محسوبةً من آخر رسالة. لا يمكن استعادة المحادثات المحذوفة."),
             ) { v ->
                 scope.launch {
                     val shorter = v > 0 && (retention <= 0 || v < retention)
@@ -431,31 +431,31 @@ fun SettingsScreen(
                 }
             }
             Choice.ASSIST -> ChoiceDialog(
-                tr("Press and hold side button", "측면 버튼 길게 누르기"), ASSIST_LABELS, assistAction, close,
-                note = tr("‘Ideas for this screen’ sends the text on screen to a light model, which suggests things to do. Nothing happens before you press.", "‘이 화면으로 할 일’은 지금 화면의 글자를 가벼운 모델에 보내 할 만한 일을 골라 줘요. 누르기 전에는 아무것도 하지 않아요."),
+                tr("Press and hold side button", "측면 버튼 길게 누르기", "اضغط مطولاً على الزر الجانبي"), ASSIST_LABELS, assistAction, close,
+                note = tr("‘Ideas for this screen’ sends the text on screen to a light model, which suggests things to do. Nothing happens before you press.", "‘이 화면으로 할 일’은 지금 화면의 글자를 가벼운 모델에 보내 할 만한 일을 골라 줘요. 누르기 전에는 아무것도 하지 않아요.", "يرسل خيار «أفكار لهذه الشاشة» النص الظاهر إلى نموذج خفيف ليقترح ما يمكنك فعله. لا يحدث أي شيء قبل أن تضغط."),
             ) { v -> scope.launch { settings.setAssistAction(v) } }
             Choice.SPEED -> ChoiceDialog(
-                tr("Control speed", "조작 속도"), SPEED_LABELS, speed, close,
-                note = tr("How long it waits for the screen to change. If it keeps mis-tapping on a slow phone or app, try ‘Slow’.", "화면이 바뀌기를 기다리는 시간이에요. 느린 폰이나 앱에서 자꾸 헛누르면 ‘천천히’로 바꿔 보세요."),
+                tr("Control speed", "조작 속도", "سرعة التحكم"), SPEED_LABELS, speed, close,
+                note = tr("How long it waits for the screen to change. If it keeps mis-tapping on a slow phone or app, try ‘Slow’.", "화면이 바뀌기를 기다리는 시간이에요. 느린 폰이나 앱에서 자꾸 헛누르면 ‘천천히’로 바꿔 보세요.", "مدة انتظار تغيّر الشاشة. إذا أخطأ التطبيق في الضغط بسبب بطء الهاتف أو التطبيق، جرّب خيار «بطيء»."),
             ) { v -> scope.launch { settings.setControlSpeed(v) } }
             Choice.SUMMARY -> ChoiceDialog(
-                tr("Daily summary", "오늘 요약 받기"), SUMMARY_OPTIONS.map { it to summaryLabel(it) }, summaryMinute, close,
-                note = tr("Counts the day's notifications as replies, money and parcels.", "하루 동안 온 알림을 답장 필요 · 돈 · 택배로 세어 알려줘요."),
+                tr("Daily summary", "오늘 요약 받기", "الملخص اليومي"), SUMMARY_OPTIONS.map { it to summaryLabel(it) }, summaryMinute, close,
+                note = tr("Counts the day's notifications as replies, money and parcels.", "하루 동안 온 알림을 답장 필요 · 돈 · 택배로 세어 알려줘요.", "يصنّف إشعارات اليوم إلى ردود وأمور مالية وطرود."),
             ) { v -> scope.launch { settings.setSummaryMinute(v) } }
             Choice.QUIET -> ChoiceDialog(
-                tr("Quiet hours", "방해하지 않는 시간"), QUIET_OPTIONS.map { it to quietLabel(it) }, if (quiet.on) quiet else QUIET_OPTIONS.first(), close,
-                note = tr("During this time, OpenPhoneUse notifications arrive without sound or vibration.", "이 시간에는 OpenPhoneUse 알림이 소리와 진동 없이 와요."),
+                tr("Quiet hours", "방해하지 않는 시간", "ساعات الهدوء"), QUIET_OPTIONS.map { it to quietLabel(it) }, if (quiet.on) quiet else QUIET_OPTIONS.first(), close,
+                note = tr("During this time, OpenPhoneUse notifications arrive without sound or vibration.", "이 시간에는 OpenPhoneUse 알림이 소리와 진동 없이 와요.", "خلال هذه الفترة، تصل إشعارات OpenPhoneUse من دون صوت أو اهتزاز."),
             ) { v -> scope.launch { settings.setQuietHours(v) } }
-            Choice.FONT -> ChoiceDialog(tr("Text size", "글자 크기"), FONT_LABELS, fontSize, close) { v -> scope.launch { settings.setFontSize(v) } }
-            Choice.UNFOLDED -> ChoiceDialog(tr("On the unfolded screen", "펼친 화면에서"), UNFOLDED_LABELS, unfolded, close) { v -> scope.launch { settings.setUnfoldedLayout(v) } }
-            Choice.VOICE -> ChoiceDialog(tr("Speak by voice", "음성으로 말하기"), VOICE_LABELS, voice, close) { v -> scope.launch { settings.setVoiceLanguage(v) } }
+            Choice.FONT -> ChoiceDialog(tr("Text size", "글자 크기", "حجم النص"), FONT_LABELS, fontSize, close) { v -> scope.launch { settings.setFontSize(v) } }
+            Choice.UNFOLDED -> ChoiceDialog(tr("On the unfolded screen", "펼친 화면에서", "على الشاشة المفتوحة"), UNFOLDED_LABELS, unfolded, close) { v -> scope.launch { settings.setUnfoldedLayout(v) } }
+            Choice.VOICE -> ChoiceDialog(tr("Speak by voice", "음성으로 말하기", "التحدث صوتياً"), VOICE_LABELS, voice, close) { v -> scope.launch { settings.setVoiceLanguage(v) } }
             Choice.DICTATION_WAIT -> ChoiceDialog(
-                tr("Dictation wait time", "받아쓰기 대기 시간"), DICTATION_WAIT_LABELS, dictationWait, close,
-                note = tr("How long the mic waits for your first word. In the chat box and the floating panel it also waits this long through a pause.", "마이크가 첫마디를 기다리는 시간이에요. 채팅 입력창과 플로팅 패널에서는 말하다 멈췄을 때도 이만큼 기다려요."),
+                tr("Dictation wait time", "받아쓰기 대기 시간", "مدة انتظار الإملاء"), DICTATION_WAIT_LABELS, dictationWait, close,
+                note = tr("How long the mic waits for your first word. In the chat box and the floating panel it also waits this long through a pause.", "마이크가 첫마디를 기다리는 시간이에요. 채팅 입력창과 플로팅 패널에서는 말하다 멈췄을 때도 이만큼 기다려요.", "المدة التي ينتظر فيها الميكروفون كلمتك الأولى. وفي مربع المحادثة واللوحة العائمة، ينتظر المدة نفسها عند توقفك عن الكلام."),
             ) { seconds -> scope.launch { settings.setDictationWaitSeconds(seconds) } }
             Choice.SCREEN -> ChoiceDialog(
-                tr("Screen content sent to the model", "모델에 보내는 화면 내용"), SCREEN_LABELS, screenContent, close,
-                note = tr("With ‘Text only’, no screenshots are sent, just the text and structure of the screen. Screens made only of images get harder to handle.", "‘글자만’이면 화면 캡처는 보내지 않고 화면의 글자와 구조만 보내요. 그림으로만 된 화면은 다루기 어려워져요."),
+                tr("Screen content sent to the model", "모델에 보내는 화면 내용", "محتوى الشاشة المُرسل إلى النموذج"), SCREEN_LABELS, screenContent, close,
+                note = tr("With ‘Text only’, no screenshots are sent, just the text and structure of the screen. Screens made only of images get harder to handle.", "‘글자만’이면 화면 캡처는 보내지 않고 화면의 글자와 구조만 보내요. 그림으로만 된 화면은 다루기 어려워져요.", "عند اختيار «النص فقط»، لا تُرسل لقطات الشاشة؛ بل يُرسل نص الشاشة وبنيتها فقط. ويصبح التعامل أصعب مع الشاشات المكوّنة من الصور وحدها."),
             ) { v -> scope.launch { settings.setScreenContent(v) } }
         }
     }
@@ -464,10 +464,10 @@ fun SettingsScreen(
             onDismissRequest = { shorten = null },
             containerColor = c.surface,
             shape = RoundedCornerShape(22.dp),
-            title = { Text(tr("Delete $count chats?", "대화 ${count}개를 지울까요?"), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = c.text) },
+            title = { Text(tr("Delete $count chats?", "대화 ${count}개를 지울까요?", "هل تريد حذف $count من المحادثات؟"), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = c.text) },
             text = {
                 Text(
-                    tr("Shortening the retention to ‘${label(RETENTION_LABELS, days)}’ deletes $count older chats right away. This can't be undone.", "보관 기간을 ‘${label(RETENTION_LABELS, days)}’로 줄이면 그보다 오래된 대화 ${count}개가 바로 지워져요. 되돌릴 수 없어요."),
+                    tr("Shortening the retention to ‘${label(RETENTION_LABELS, days)}’ deletes $count older chats right away. This can't be undone.", "보관 기간을 ‘${label(RETENTION_LABELS, days)}’로 줄이면 그보다 오래된 대화 ${count}개가 바로 지워져요. 되돌릴 수 없어요.", "سيؤدي تقليل مدة الاحتفاظ إلى «${label(RETENTION_LABELS, days)}» إلى حذف $count من المحادثات الأقدم فوراً. لا يمكن التراجع عن ذلك."),
                     fontSize = 14.sp, lineHeight = 20.sp, color = c.textSub,
                 )
             },
@@ -475,19 +475,19 @@ fun SettingsScreen(
                 TextButton(onClick = {
                     shorten = null
                     scope.launch { settings.setRetentionDays(days) }
-                }) { Text(tr("Delete and change", "지우고 바꾸기"), color = c.danger, fontWeight = FontWeight.SemiBold, fontSize = 15.sp) }
+                }) { Text(tr("Delete and change", "지우고 바꾸기", "احذف وغيّر"), color = c.danger, fontWeight = FontWeight.SemiBold, fontSize = 15.sp) }
             },
             dismissButton = {
-                TextButton(onClick = { shorten = null }) { Text(tr("Cancel", "취소"), color = c.text, fontSize = 15.sp) }
+                TextButton(onClick = { shorten = null }) { Text(tr("Cancel", "취소", "إلغاء"), color = c.text, fontSize = 15.sp) }
             },
         )
     }
     if (deleteAllDialog) {
         DeleteDialog(
-            title = tr("Delete all chats and memory?", "모든 대화와 기억을 지울까요?"),
-            body = tr("Saved chats and messages, memories, app tips, 'About me', notification history, routines and usage will all be deleted. ", "저장된 대화와 메시지, 기억, 앱 조작 요령, '나에 대해', 알림 기록, 루틴과 사용량이 전부 지워져요. ") +
-                tr("This can't be undone. Sign-ins for connected services stay (you can disconnect them on the Connections screen).", "되돌릴 수 없어요. 연결한 서비스의 로그인은 남아요(연결 화면에서 끊을 수 있어요)."),
-            confirm = tr("Delete all", "모두 삭제"),
+            title = tr("Delete all chats and memory?", "모든 대화와 기억을 지울까요?", "هل تريد حذف جميع المحادثات والذاكرة؟"),
+            body = tr("Saved chats and messages, memories, app tips, 'About me', notification history, routines and usage will all be deleted. ", "저장된 대화와 메시지, 기억, 앱 조작 요령, '나에 대해', 알림 기록, 루틴과 사용량이 전부 지워져요. ", "سيتم حذف المحادثات والرسائل المحفوظة والذكريات وإرشادات التطبيق و«نبذة عني» وسجل الإشعارات والروتينات وسجل الاستخدام. ") +
+                tr("This can't be undone. Sign-ins for connected services stay (you can disconnect them on the Connections screen).", "되돌릴 수 없어요. 연결한 서비스의 로그인은 남아요(연결 화면에서 끊을 수 있어요).", "لا يمكن التراجع عن ذلك. ستبقى عمليات تسجيل الدخول إلى الخدمات المتصلة (ويمكنك فصلها من شاشة الاتصالات)."),
+            confirm = tr("Delete all", "모두 삭제", "حذف الكل"),
             onConfirm = {
                 deleteAllDialog = false
                 scope.launch {
@@ -520,7 +520,7 @@ data class MemorySettings(
 fun styleSummary(p: Personalization): String =
     listOfNotNull(
         p.callName.trim().takeIf { it.isNotEmpty() }?.let { "‘$it’" },
-        if (p.polite) tr("Formal", "존댓말") else tr("Casual", "반말"),
+        if (p.polite) tr("Formal", "존댓말", "رسمي") else tr("Casual", "반말", "غير رسمي"),
         p.length.label,
     ).joinToString(" · ")
 
@@ -579,14 +579,14 @@ private fun StyleDialog(initial: Personalization, onSave: (Personalization) -> U
         onDismissRequest = onDismiss,
         containerColor = c.surface,
         shape = RoundedCornerShape(22.dp),
-        title = { Text(tr("Tone and name", "말투와 호칭"), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = c.text) },
+        title = { Text(tr("Tone and name", "말투와 호칭", "الأسلوب والاسم"), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = c.text) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(tr("Name to call you", "부를 이름"), fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = c.textSub)
-                DialogField(name, { name = it.take(30) }, tr("e.g. Alex", "예: 지민님"), 48.dp, singleLine = true, label = tr("Name to call you", "부를 이름"))
-                Text(tr("Tone", "말투"), fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = c.textSub)
-                Segmented(listOf(true to tr("Formal", "존댓말"), false to tr("Casual", "반말")), polite, { polite = it })
-                Text(tr("Answer length", "답 길이"), fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = c.textSub)
+                Text(tr("Name to call you", "부를 이름", "الاسم الذي أناديك به"), fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = c.textSub)
+                DialogField(name, { name = it.take(30) }, tr("e.g. Alex", "예: 지민님", "مثال: Alex"), 48.dp, singleLine = true, label = tr("Name to call you", "부를 이름", "الاسم الذي أناديك به"))
+                Text(tr("Tone", "말투", "الأسلوب"), fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = c.textSub)
+                Segmented(listOf(true to tr("Formal", "존댓말", "رسمي"), false to tr("Casual", "반말", "غير رسمي")), polite, { polite = it })
+                Text(tr("Answer length", "답 길이", "طول الإجابة"), fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = c.textSub)
                 Segmented(AnswerLength.entries.map { it to it.label }, length, { length = it })
             }
         },
@@ -594,10 +594,10 @@ private fun StyleDialog(initial: Personalization, onSave: (Personalization) -> U
             TextButton(onClick = {
                 onSave(initial.copy(callName = name.trim(), polite = polite, length = length))
                 onDismiss()
-            }) { Text(tr("Save", "저장"), color = c.text, fontWeight = FontWeight.SemiBold, fontSize = 15.sp) }
+            }) { Text(tr("Save", "저장", "حفظ"), color = c.text, fontWeight = FontWeight.SemiBold, fontSize = 15.sp) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(tr("Cancel", "취소"), color = c.text, fontSize = 15.sp) }
+            TextButton(onClick = onDismiss) { Text(tr("Cancel", "취소", "إلغاء"), color = c.text, fontSize = 15.sp) }
         },
     )
 }
@@ -610,17 +610,17 @@ private fun AboutDialog(initial: String, onSave: (String) -> Unit, onDismiss: ()
         onDismissRequest = onDismiss,
         containerColor = c.surface,
         shape = RoundedCornerShape(22.dp),
-        title = { Text(tr("Tell me about you", "나에 대해 알려주기"), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = c.text) },
+        title = { Text(tr("Tell me about you", "나에 대해 알려주기", "أخبرني عنك"), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = c.text) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(tr("Always used when answering. Write only what you want me to know, like your job, where you live or your interests.", "답할 때 늘 참고해요. 직업, 사는 곳, 관심사처럼 알려주고 싶은 것만 써 주세요."), fontSize = 12.5.sp, lineHeight = 18.sp, color = c.textSub)
+                Text(tr("Always used when answering. Write only what you want me to know, like your job, where you live or your interests.", "답할 때 늘 참고해요. 직업, 사는 곳, 관심사처럼 알려주고 싶은 것만 써 주세요.", "تُستخدم هذه المعلومات دائماً عند الإجابة. اكتب فقط ما تريدني أن أعرفه، مثل عملك أو مكان إقامتك أو اهتماماتك."), fontSize = 12.5.sp, lineHeight = 18.sp, color = c.textSub)
                 DialogField(
                     text,
                     { text = it.take(Personalization.ABOUT_MAX) },
-                    tr("e.g. I work as a developer in Seattle. I hike on weekends.", "예: 판교에서 개발자로 일해요. 주말엔 등산을 다녀요."),
+                    tr("e.g. I work as a developer in Seattle. I hike on weekends.", "예: 판교에서 개발자로 일해요. 주말엔 등산을 다녀요.", "مثال: أعمل مطوراً في سياتل، وأمارس المشي في الطبيعة في عطلة نهاية الأسبوع."),
                     140.dp,
                     singleLine = false,
-                    label = tr("About you", "나에 대해"),
+                    label = tr("About you", "나에 대해", "نبذة عنك"),
                 )
                 Text(
                     "${text.length} / ${Personalization.ABOUT_MAX}",
@@ -636,10 +636,10 @@ private fun AboutDialog(initial: String, onSave: (String) -> Unit, onDismiss: ()
             TextButton(onClick = {
                 onSave(text.trim())
                 onDismiss()
-            }) { Text(tr("Save", "저장"), color = c.text, fontWeight = FontWeight.SemiBold, fontSize = 15.sp) }
+            }) { Text(tr("Save", "저장", "حفظ"), color = c.text, fontWeight = FontWeight.SemiBold, fontSize = 15.sp) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(tr("Cancel", "취소"), color = c.text, fontSize = 15.sp) }
+            TextButton(onClick = onDismiss) { Text(tr("Cancel", "취소", "إلغاء"), color = c.text, fontSize = 15.sp) }
         },
     )
 }
@@ -687,20 +687,20 @@ private fun AccountCard(
                         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
                     } catch (e: ActivityNotFoundException) {
                         // Ends the sign-in now; otherwise it waits for a callback that can't come until the loopback times out.
-                        throw com.phoneuse.auth.AuthException(tr("Couldn't open the browser", "브라우저를 열 수 없어요"))
+                        throw com.phoneuse.auth.AuthException(tr("Couldn't open the browser", "브라우저를 열 수 없어요", "تعذّر فتح المتصفح"))
                     }
                 }
                 // A run that started while the browser was up (a routine) doesn't go on under the new sign-in.
                 if (account.chatGptSignedIn) com.phoneuse.app.AppGraph.runner.stop()
                 onAccountChanged()
                 if (signed.canUsePlan && settings.claimPlanWelcome()) planWelcome = true
-                Toast.makeText(context, tr("Signed in", "로그인했어요"), Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, tr("Signed in", "로그인했어요", "تم تسجيل الدخول"), Toast.LENGTH_SHORT).show()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: com.phoneuse.auth.AuthException) {
-                error = e.message ?: tr("Couldn't sign in. Please try again.", "로그인하지 못했어요. 다시 시도해 주세요.")
+                error = e.message ?: tr("Couldn't sign in. Please try again.", "로그인하지 못했어요. 다시 시도해 주세요.", "تعذّر تسجيل الدخول. حاول مرة أخرى.")
             } catch (e: Exception) {
-                error = tr("Couldn't sign in. Please try again.", "로그인하지 못했어요. 다시 시도해 주세요.")
+                error = tr("Couldn't sign in. Please try again.", "로그인하지 못했어요. 다시 시도해 주세요.", "تعذّر تسجيل الدخول. حاول مرة أخرى.")
             } finally {
                 loginJob = null
             }
@@ -712,15 +712,15 @@ private fun AccountCard(
             onDismissRequest = { planWelcome = false },
             containerColor = c.surface,
             shape = RoundedCornerShape(22.dp),
-            title = { Text(tr("You're using your ChatGPT plan", "ChatGPT 요금제를 사용하고 있어요"), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = c.text) },
+            title = { Text(tr("You're using your ChatGPT plan", "ChatGPT 요금제를 사용하고 있어요", "أنت تستخدم خطة ChatGPT"), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = c.text) },
             text = {
                 Text(
-                    tr("Eligible AI requests in this app use your ChatGPT plan. You can manage usage in ChatGPT settings. ", "이 앱의 AI 요청은 ChatGPT 요금제를 사용해요. 사용량은 ChatGPT 설정에서 관리할 수 있어요. ") + backgroundUseNote(),
+                    tr("Eligible AI requests in this app use your ChatGPT plan. You can manage usage in ChatGPT settings. ", "이 앱의 AI 요청은 ChatGPT 요금제를 사용해요. 사용량은 ChatGPT 설정에서 관리할 수 있어요. ", "تستخدم طلبات AI المؤهلة في هذا التطبيق خطة ChatGPT الخاصة بك. يمكنك إدارة الاستخدام من إعدادات ChatGPT. ") + backgroundUseNote(),
                     fontSize = 14.sp, lineHeight = 20.sp, color = c.text2,
                 )
             },
-            confirmButton = { TextButton(onClick = { planWelcome = false }) { Text(tr("Got it", "확인"), color = c.text, fontSize = 15.sp) } },
-            dismissButton = { TextButton(onClick = openUsage) { Text(tr("Manage usage", "사용량 관리"), color = c.textSub, fontSize = 15.sp) } },
+            confirmButton = { TextButton(onClick = { planWelcome = false }) { Text(tr("Got it", "확인", "فهمت"), color = c.text, fontSize = 15.sp) } },
+            dismissButton = { TextButton(onClick = openUsage) { Text(tr("Manage usage", "사용량 관리", "إدارة الاستخدام"), color = c.textSub, fontSize = 15.sp) } },
         )
     }
 
@@ -743,13 +743,13 @@ private fun AccountCard(
         }
         // OpenAI on the first row, the other providers (each with its own API key) on the second.
         Segmented(
-            listOf(AuthMode.CHATGPT to tr("ChatGPT subscription", "ChatGPT 구독"), AuthMode.API_KEY to tr("OpenAI API key", "OpenAI API 키")),
+            listOf(AuthMode.CHATGPT to tr("ChatGPT subscription", "ChatGPT 구독", "اشتراك ChatGPT"), AuthMode.API_KEY to tr("OpenAI API key", "OpenAI API 키", "مفتاح OpenAI API")),
             account.mode,
             choose,
         )
         Segmented(
             listOf(AuthMode.CLAUDE, AuthMode.GROK, AuthMode.GEMINI).map { it to ModelProviders.label(it) } +
-                (AuthMode.COMPATIBLE to tr("Other", "기타")),
+                (AuthMode.COMPATIBLE to tr("Other", "기타", "أخرى")),
             account.mode,
             choose,
         )
@@ -759,23 +759,23 @@ private fun AccountCard(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         CircularProgressIndicator(Modifier.size(18.dp), color = c.text, strokeWidth = 2.dp)
                         Spacer(Modifier.width(10.dp))
-                        Text(tr("Finish signing in in your browser", "브라우저에서 로그인을 마쳐 주세요"), Modifier.weight(1f), fontSize = 14.sp, color = c.text2)
-                        PuButton(tr("Cancel", "취소"), { loginJob?.cancel() }, kind = ButtonKind.OUTLINE, height = 40.dp, radius = 12.dp, fontSize = 14)
+                        Text(tr("Finish signing in in your browser", "브라우저에서 로그인을 마쳐 주세요", "أكمل تسجيل الدخول في المتصفح"), Modifier.weight(1f), fontSize = 14.sp, color = c.text2)
+                        PuButton(tr("Cancel", "취소", "إلغاء"), { loginJob?.cancel() }, kind = ButtonKind.OUTLINE, height = 40.dp, radius = 12.dp, fontSize = 14)
                     }
                 } else if (account.chatGptSignedIn) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text(tr("ChatGPT account", "ChatGPT 계정"), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = c.text)
-                            Text(account.email ?: tr("Signed in", "로그인됨"), fontSize = 12.5.sp, color = c.textSub)
+                            Text(tr("ChatGPT account", "ChatGPT 계정", "حساب ChatGPT"), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = c.text)
+                            Text(account.email ?: tr("Signed in", "로그인됨", "تم تسجيل الدخول"), fontSize = 12.5.sp, color = c.textSub)
                             if (account.planEnabled) {
                                 Text(
-                                    tr("Using ChatGPT plan · Manage usage", "ChatGPT 요금제 사용 중 · 사용량 관리"),
+                                    tr("Using ChatGPT plan · Manage usage", "ChatGPT 요금제 사용 중 · 사용량 관리", "استخدام خطة ChatGPT · إدارة الاستخدام"),
                                     Modifier.clickable { openUsage() },
                                     fontSize = 12.5.sp, color = c.textSub, textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
                                 )
                             }
                             Text(
-                                tr("Use a different account", "다른 계정 사용"),
+                                tr("Use a different account", "다른 계정 사용", "استخدام حساب آخر"),
                                 Modifier
                                     .clickable(enabled = !signingOut, role = Role.Button) {
                                         // Like Sign out, a run holding this sign-in stops. The sign-in itself stays
@@ -787,7 +787,7 @@ private fun AccountCard(
                                 fontSize = 12.5.sp, color = c.textSub, textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
                             )
                         }
-                        PuButton(tr("Sign out", "로그아웃"), {
+                        PuButton(tr("Sign out", "로그아웃", "تسجيل الخروج"), {
                             signingOut = true
                             // Not tied to this screen: the revocation ends in bounded time and its outcome must reach the user.
                             scope.launch(NonCancellable) {
@@ -802,7 +802,7 @@ private fun AccountCard(
                                     val notice = tr(
                                         "Signed out on this phone, but OpenAI didn't confirm it ended the session. You can disconnect the app in ChatGPT Settings.",
                                         "이 폰에서는 로그아웃했지만 OpenAI에서 세션 종료를 확인하지 못했어요. ChatGPT 설정에서 앱 연결을 해제할 수 있어요.",
-                                    )
+                                    , "تم تسجيل الخروج على هذا الهاتف، لكن OpenAI لم يؤكد إنهاء الجلسة. يمكنك فصل التطبيق من إعدادات ChatGPT.")
                                     error = notice
                                     Toast.makeText(context, notice, Toast.LENGTH_LONG).show()
                                 }
@@ -812,28 +812,28 @@ private fun AccountCard(
                     if (!account.planEnabled) {
                         // Declined or not granted: the sign-in stays, and the choice is this or an API key above.
                         Text(
-                            tr("ChatGPT plan use isn't allowed for this sign-in. Allow it, or choose an API key above.", "이 로그인은 ChatGPT 요금제 사용이 허용되지 않았어요. 허용하거나 위에서 API 키를 선택해 주세요."),
+                            tr("ChatGPT plan use isn't allowed for this sign-in. Allow it, or choose an API key above.", "이 로그인은 ChatGPT 요금제 사용이 허용되지 않았어요. 허용하거나 위에서 API 키를 선택해 주세요.", "لا يُسمح باستخدام خطة ChatGPT مع تسجيل الدخول هذا. اسمح بذلك أو اختر مفتاح API أعلاه."),
                             fontSize = 12.5.sp, lineHeight = 18.sp, color = c.textSub,
                         )
-                        PuButton(tr("Allow ChatGPT plan use", "ChatGPT 요금제 사용 허용"), { startSignIn(null, true) }, Modifier.fillMaxWidth(), enabled = !signingOut)
+                        PuButton(tr("Allow ChatGPT plan use", "ChatGPT 요금제 사용 허용", "السماح باستخدام خطة ChatGPT"), { startSignIn(null, true) }, Modifier.fillMaxWidth(), enabled = !signingOut)
                     }
                 } else {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(tr("ChatGPT account", "ChatGPT 계정"), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = c.text)
-                        Text(tr("Use your ChatGPT plan: the AI requests of this app use the usage included in your ChatGPT plan, managed in ChatGPT settings. You sign in in the browser.", "ChatGPT 요금제 사용: 이 앱의 AI 요청은 ChatGPT 요금제에 포함된 사용량을 쓰고, ChatGPT 설정에서 관리해요. 브라우저에서 로그인해요.") + " " + backgroundUseNote(), fontSize = 12.5.sp, lineHeight = 18.sp, color = c.textSub)
+                        Text(tr("ChatGPT account", "ChatGPT 계정", "حساب ChatGPT"), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = c.text)
+                        Text(tr("Use your ChatGPT plan: the AI requests of this app use the usage included in your ChatGPT plan, managed in ChatGPT settings. You sign in in the browser.", "ChatGPT 요금제 사용: 이 앱의 AI 요청은 ChatGPT 요금제에 포함된 사용량을 쓰고, ChatGPT 설정에서 관리해요. 브라우저에서 로그인해요.", "استخدم خطة ChatGPT: تستهلك طلبات AI في هذا التطبيق من الاستخدام المشمول في خطتك، ويمكن إدارته من إعدادات ChatGPT. يتم تسجيل الدخول في المتصفح.") + " " + backgroundUseNote(), fontSize = 12.5.sp, lineHeight = 18.sp, color = c.textSub)
                     }
                     // A saved account signs in under its own registration; any other account registers its own.
                     for (saved in savedAccounts) {
-                        PuButton(tr("Continue with ChatGPT", "ChatGPT로 계속하기") + " · " + saved.label(savedAccounts), { startSignIn(saved, false) }, Modifier.fillMaxWidth())
+                        PuButton(tr("Continue with ChatGPT", "ChatGPT로 계속하기", "المتابعة باستخدام ChatGPT") + " · " + saved.label(savedAccounts), { startSignIn(saved, false) }, Modifier.fillMaxWidth())
                     }
                     if (savedAccounts.isEmpty()) {
-                        PuButton(tr("Continue with ChatGPT", "ChatGPT로 계속하기"), { startSignIn(null, false) }, Modifier.fillMaxWidth())
+                        PuButton(tr("Continue with ChatGPT", "ChatGPT로 계속하기", "المتابعة باستخدام ChatGPT"), { startSignIn(null, false) }, Modifier.fillMaxWidth())
                     } else {
-                        PuButton(tr("Use a different ChatGPT account", "다른 ChatGPT 계정 사용"), { startSignIn(null, false) }, Modifier.fillMaxWidth(), kind = ButtonKind.OUTLINE)
+                        PuButton(tr("Use a different ChatGPT account", "다른 ChatGPT 계정 사용", "استخدام حساب ChatGPT آخر"), { startSignIn(null, false) }, Modifier.fillMaxWidth(), kind = ButtonKind.OUTLINE)
                     }
                     // The consent page says this for every app registered through the open-source flow.
                     Text(
-                        tr("This app registers itself with OpenAI the first time you sign in, so OpenAI's consent page may say it hasn't verified this app. Continue only if you trust it.", "이 앱은 처음 로그인할 때 OpenAI에 직접 등록해서, OpenAI 동의 화면에 이 앱이 검증되지 않았다고 나올 수 있어요. 믿을 수 있는 경우에만 계속해 주세요."),
+                        tr("This app registers itself with OpenAI the first time you sign in, so OpenAI's consent page may say it hasn't verified this app. Continue only if you trust it.", "이 앱은 처음 로그인할 때 OpenAI에 직접 등록해서, OpenAI 동의 화면에 이 앱이 검증되지 않았다고 나올 수 있어요. 믿을 수 있는 경우에만 계속해 주세요.", "يسجّل هذا التطبيق نفسه لدى OpenAI عند تسجيل الدخول لأول مرة، لذلك قد تذكر صفحة الموافقة لدى OpenAI أن التطبيق لم يتم التحقق منه. تابع فقط إذا كنت تثق به."),
                         fontSize = 12.5.sp, lineHeight = 18.sp, color = c.textSub,
                     )
                 }
@@ -842,9 +842,9 @@ private fun AccountCard(
             AuthMode.COMPATIBLE -> CompatibleServerFields(settings, account, scope, onAccountChanged)
             AuthMode.API_KEY, AuthMode.CLAUDE, AuthMode.GROK, AuthMode.GEMINI -> {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    val title = if (account.mode == AuthMode.API_KEY) tr("OpenAI API key", "OpenAI API 키") else ModelProviders.label(account.mode) + tr(" API key", " API 키")
+                    val title = if (account.mode == AuthMode.API_KEY) tr("OpenAI API key", "OpenAI API 키", "مفتاح OpenAI API") else ModelProviders.label(account.mode) + tr(" API key", " API 키", " API key")
                     Text(title, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = c.text)
-                    Text(tr("The key is stored encrypted on this device.", "키는 기기 안에 암호화해서 저장해요."), fontSize = 12.5.sp, color = c.textSub)
+                    Text(tr("The key is stored encrypted on this device.", "키는 기기 안에 암호화해서 저장해요.", "يُخزّن المفتاح مشفّراً على هذا الجهاز."), fontSize = 12.5.sp, color = c.textSub)
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     val fieldShape = RoundedCornerShape(14.dp)
@@ -869,7 +869,7 @@ private fun AccountCard(
                             modifier = Modifier.fillMaxWidth(),
                         )
                     }
-                    PuButton(if (keySaved) tr("Saved", "저장됨") else tr("Save", "저장"), {
+                    PuButton(if (keySaved) tr("Saved", "저장됨", "تم الحفظ") else tr("Save", "저장", "حفظ"), {
                         scope.launch {
                             settings.setProviderKey(account.mode, keyText)
                             keySaved = true
@@ -899,17 +899,17 @@ private fun CompatibleServerFields(settings: SettingsStore, account: AccountInfo
     }
     val preset = com.phoneuse.app.CompatibleEndpoints.PRESETS.firstOrNull { it.baseUrl == urlText.trim() }
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(tr("OpenAI-compatible API", "OpenAI 호환 API"), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = c.text)
+        Text(tr("OpenAI-compatible API", "OpenAI 호환 API", "API متوافق مع OpenAI"), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = c.text)
         Text(
             tr(
                 "Any server with an OpenAI-style API: pick one below or enter its address. The model must support tool calling. If it can't read images, set what is sent to the model to text only.",
                 "OpenAI 방식 API를 쓰는 곳이면 연결할 수 있어요. 아래에서 고르거나 주소를 넣어 주세요. 모델이 도구 호출을 지원해야 해요. 이미지를 못 읽는 모델이면 '모델에 보내는 화면 내용'을 텍스트만으로 바꿔 주세요.",
-            ),
+            , "يمكن استخدام أي خادم يوفر API بأسلوب OpenAI: اختر أحد الخيارات أدناه أو أدخل عنوانه. يجب أن يدعم النموذج استدعاء الأدوات. إذا لم يتمكن من قراءة الصور، فاضبط محتوى الإرسال إلى النموذج على «النص فقط»."),
             fontSize = 12.5.sp, lineHeight = 18.sp, color = c.textSub,
         )
     }
     val (hosted, onPhone) = com.phoneuse.app.CompatibleEndpoints.PRESETS.partition { it.needsKey }
-    for ((title, group) in listOf(tr("Online services", "온라인 서비스") to hosted, tr("On this phone", "이 폰에서 실행") to onPhone)) {
+    for ((title, group) in listOf(tr("Online services", "온라인 서비스", "الخدمات عبر الإنترنت") to hosted, tr("On this phone", "이 폰에서 실행", "على هذا الهاتف") to onPhone)) {
         Text(title, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = c.textSub)
         androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             for (p in group) {
@@ -935,11 +935,11 @@ private fun CompatibleServerFields(settings: SettingsStore, account: AccountInfo
     CompatibleField(urlText, { urlText = it; saved = false; urlError = null }, "https://…/v1", secret = false)
     CompatibleField(
         keyText, { keyText = it; saved = false },
-        if (preset?.needsKey == false) tr("API key (leave empty for a local server)", "API 키 (로컬 서버는 비워 두세요)") else tr("API key", "API 키"),
+        if (preset?.needsKey == false) tr("API key (leave empty for a local server)", "API 키 (로컬 서버는 비워 두세요)", "API key (اتركه فارغاً للخادم المحلي)") else tr("API key", "API 키", "API key"),
         secret = true,
     )
     urlError?.let { Text(it, fontSize = 12.5.sp, color = c.danger) }
-    PuButton(if (saved) tr("Saved", "저장됨") else tr("Save", "저장"), {
+    PuButton(if (saved) tr("Saved", "저장됨", "تم الحفظ") else tr("Save", "저장", "حفظ"), {
         when (val parsed = com.phoneuse.app.CompatibleEndpoints.parse(urlText)) {
             is com.phoneuse.app.CompatibleEndpoints.Parsed.Ok -> scope.launch {
                 settings.setCompatibleBaseUrl(parsed.baseUrl)
@@ -951,14 +951,14 @@ private fun CompatibleServerFields(settings: SettingsStore, account: AccountInfo
             com.phoneuse.app.CompatibleEndpoints.Parsed.NeedsHttps -> urlError = tr(
                 "Plain http works only for a server on this phone (localhost). Use https for other servers.",
                 "http 주소는 이 폰 안의 서버(localhost)만 쓸 수 있어요. 다른 서버는 https 주소를 넣어 주세요.",
-            )
+            , "يعمل http العادي فقط مع خادم على هذا الهاتف (localhost). استخدم https للخوادم الأخرى.")
             com.phoneuse.app.CompatibleEndpoints.Parsed.Invalid -> urlError =
-                tr("Enter the server address, e.g. https://openrouter.ai/api/v1", "서버 주소를 넣어 주세요. 예: https://openrouter.ai/api/v1")
+                tr("Enter the server address, e.g. https://openrouter.ai/api/v1", "서버 주소를 넣어 주세요. 예: https://openrouter.ai/api/v1", "أدخل عنوان الخادم، مثال: https://openrouter.ai/api/v1")
         }
     }, Modifier.fillMaxWidth(), height = 44.dp, radius = 12.dp, fontSize = 14)
     if (account.compatibleBaseUrl.isNotBlank() && !account.hasModel) {
         Text(
-            tr("Next, choose a model from the model menu on the chat screen.", "이제 대화 화면의 모델 메뉴에서 모델을 골라 주세요."),
+            tr("Next, choose a model from the model menu on the chat screen.", "이제 대화 화면의 모델 메뉴에서 모델을 골라 주세요.", "بعد ذلك، اختر نموذجاً من قائمة النماذج في شاشة المحادثة."),
             fontSize = 12.5.sp, lineHeight = 18.sp, color = c.textSub,
         )
     }
@@ -998,11 +998,11 @@ private fun UsageSummary(onOpenUsage: () -> Unit) {
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
-            .clickable(role = Role.Button, onClickLabel = tr("View usage", "사용량 보기"), onClick = onOpenUsage)
+            .clickable(role = Role.Button, onClickLabel = tr("View usage", "사용량 보기", "عرض الاستخدام"), onClick = onOpenUsage)
             .padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(tr("Usage", "사용량"), Modifier.weight(1f), fontSize = 14.sp, color = c.text)
+        Text(tr("Usage", "사용량", "الاستخدام"), Modifier.weight(1f), fontSize = 14.sp, color = c.text)
         Text("›", fontSize = 13.5.sp, color = c.textSub)
     }
 }
@@ -1069,7 +1069,7 @@ private fun ValueRow(
 
 /** Said wherever the ChatGPT plan is offered: a routine runs on its own schedule, with nobody tapping. */
 private fun backgroundUseNote(): String =
-    tr("Routines can also run in the background and use your plan without you tapping anything.", "루틴은 백그라운드에서도 실행되어 직접 누르지 않아도 요금제를 사용할 수 있어요.")
+    tr("Routines can also run in the background and use your plan without you tapping anything.", "루틴은 백그라운드에서도 실행되어 직접 누르지 않아도 요금제를 사용할 수 있어요.", "يمكن للروتينات أيضاً العمل في الخلفية واستخدام خطتك من دون الحاجة إلى الضغط على أي شيء.")
 
 /** "폰 권한" (board Settings → 연결): each permission with what it is for and the way to grant it. */
 @Composable
@@ -1081,8 +1081,8 @@ private fun PermissionsPage(permissions: List<PermissionStatus>, onBack: () -> U
             Modifier.fillMaxWidth().height(56.dp).padding(start = 6.dp, end = 6.dp, top = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconBtn(PuIcons.Back, tr("Back", "뒤로"), onBack)
-            Text(tr("Phone permissions", "폰 권한"), Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = c.text, textAlign = TextAlign.Center)
+            IconBtn(PuIcons.Back, tr("Back", "뒤로", "رجوع"), onBack)
+            Text(tr("Phone permissions", "폰 권한", "أذونات الهاتف"), Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = c.text, textAlign = TextAlign.Center)
             Spacer(Modifier.width(44.dp))
         }
         Column(
@@ -1142,7 +1142,7 @@ private fun <T> ChoiceDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text(tr("Close", "닫기"), color = c.text) }
+            TextButton(onClick = onDismiss) { Text(tr("Close", "닫기", "إغلاق"), color = c.text) }
         },
     )
 }
@@ -1180,7 +1180,7 @@ private fun LockRow(title: String, first: Boolean = false) {
     ) {
         Text(title, Modifier.weight(1f), fontSize = 15.sp, color = c.text)
         Text(
-            tr("Always", "항상"),
+            tr("Always", "항상", "دائماً"),
             Modifier.clip(RoundedCornerShape(6.dp)).background(c.sunken).padding(horizontal = 7.dp, vertical = 2.dp),
             fontSize = 11.5.sp,
             fontWeight = FontWeight.SemiBold,
@@ -1197,7 +1197,7 @@ private fun PermissionRow(p: PermissionStatus, first: Boolean, onOpen: () -> Uni
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
                 if (p.granted) PuIcons.Check else PuIcons.Alert,
-                contentDescription = if (p.granted) tr("Allowed", "허용됨") else tr("Needed", "필요"),
+                contentDescription = if (p.granted) tr("Allowed", "허용됨", "مسموح") else tr("Needed", "필요", "مطلوب"),
                 tint = if (p.granted) c.success else c.accentText,
                 modifier = Modifier.size(18.dp),
             )
@@ -1205,7 +1205,7 @@ private fun PermissionRow(p: PermissionStatus, first: Boolean, onOpen: () -> Uni
             Column(Modifier.weight(1f)) {
                 Text(p.title, fontSize = 15.sp, color = c.text)
                 Text(
-                    if (p.granted) tr("Allowed · ${p.purpose}", "허용됨 · ${p.purpose}") else p.purpose,
+                    if (p.granted) tr("Allowed · ${p.purpose}", "허용됨 · ${p.purpose}", "مسموح · ${p.purpose}") else p.purpose,
                     fontSize = 12.5.sp,
                     lineHeight = 17.sp,
                     color = c.textSub,
