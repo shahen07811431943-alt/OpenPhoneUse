@@ -80,7 +80,7 @@ internal fun LicensesPage(onBack: () -> Unit, modifier: Modifier) {
             Text(
                 tr(
                     "OpenPhoneUse's own code is under the MIT License. This build also bundles the libraries below, each under its own license.",
-                    "OpenPhoneUse의 코드는 MIT 라이선스예요. 이 앱에는 아래 라이브러리도 들어 있고, 각자의 라이선스를 따라요.", "شفرة OpenPhoneUse مرخّصة بموجب MIT License. يتضمن هذا الإصدار أيضاً المكتبات أدناه، ولكل منها ترخيصها الخاص."),
+                    "OpenPhoneUse의 코드는 MIT 라이선스예요. 이 앱에는 아래 라이브러리도 들어 있고, 각자의 라이선스를 따라요.", "شفرة OpenPhoneUse مرخّصة بموجب ترخيص MIT. يتضمن هذا الإصدار أيضاً المكتبات أدناه، ولكل منها ترخيصها الخاص."),
                 Modifier.padding(horizontal = 6.dp, vertical = 4.dp), fontSize = 12.5.sp, lineHeight = 18.sp, color = c.textSub,
             )
             if (list == null) return@Column
