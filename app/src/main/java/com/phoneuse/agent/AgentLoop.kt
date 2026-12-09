@@ -698,7 +698,7 @@ class AgentLoop(
 
     private fun describe(call: InputItem.FunctionCall, current: CompressedScreen?, korean: Boolean = Lang.korean, arabic: Boolean = Lang.arabic): String {
         val verb = when {
-            arabic -> ARABIC_VERBS[call.name] ?: VERBS[call.name]?.first ?: call.name
+            arabic -> ARABIC_VERBS[call.name] ?: "استخدام أداة متصلة"
             korean -> VERBS[call.name]?.second ?: call.name
             else -> VERBS[call.name]?.first ?: call.name
         }
@@ -834,6 +834,30 @@ class AgentLoop(
             "copy_file" to "نسخ ملف",
             "rename_file" to "إعادة تسمية ملف",
             "trash_files" to "نقل إلى سلة المهملات",
+            "get_location" to "تحديد الموقع",
+            "geocode" to "البحث عن مكان",
+            "find_contact" to "البحث عن جهة اتصال",
+            "call" to "إجراء مكالمة",
+            "calendar_list" to "عرض مواعيد التقويم",
+            "calendar_add" to "إضافة موعد إلى التقويم",
+            "next_alarm" to "عرض المنبه التالي",
+            "set_alarm" to "ضبط منبه",
+            "set_timer" to "تشغيل مؤقت",
+            "photos_find" to "البحث عن صور",
+            "photos_look" to "فحص الصور",
+            "photos_album" to "إنشاء ألبوم صور",
+            "set_wallpaper" to "تغيير خلفية الشاشة",
+            "notifications_recent" to "عرض الإشعارات",
+            "dismiss_notifications" to "مسح الإشعارات",
+            "sms_search" to "البحث في الرسائل النصية",
+            "send_sms" to "إرسال رسالة نصية",
+            "recent_calls" to "عرض سجل المكالمات",
+            "add_contact" to "إضافة جهة اتصال",
+            "flashlight" to "التحكم بالمصباح",
+            "set_volume" to "ضبط مستوى الصوت",
+            "media_control" to "التحكم بالوسائط",
+            "device_status" to "حالة الجهاز",
+            "battery_status" to "حالة البطارية",
         )
     }
 }
