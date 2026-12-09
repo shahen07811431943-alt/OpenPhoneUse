@@ -802,7 +802,7 @@ private fun AccountCard(
                                     val notice = tr(
                                         "Signed out on this phone, but OpenAI didn't confirm it ended the session. You can disconnect the app in ChatGPT Settings.",
                                         "이 폰에서는 로그아웃했지만 OpenAI에서 세션 종료를 확인하지 못했어요. ChatGPT 설정에서 앱 연결을 해제할 수 있어요.",
-                                    , "تم تسجيل الخروج على هذا الهاتف، لكن OpenAI لم يؤكد إنهاء الجلسة. يمكنك فصل التطبيق من إعدادات ChatGPT.")
+                                    "تم تسجيل الخروج على هذا الهاتف، لكن OpenAI لم يؤكد إنهاء الجلسة. يمكنك فصل التطبيق من إعدادات ChatGPT.")
                                     error = notice
                                     Toast.makeText(context, notice, Toast.LENGTH_LONG).show()
                                 }
@@ -904,7 +904,7 @@ private fun CompatibleServerFields(settings: SettingsStore, account: AccountInfo
             tr(
                 "Any server with an OpenAI-style API: pick one below or enter its address. The model must support tool calling. If it can't read images, set what is sent to the model to text only.",
                 "OpenAI 방식 API를 쓰는 곳이면 연결할 수 있어요. 아래에서 고르거나 주소를 넣어 주세요. 모델이 도구 호출을 지원해야 해요. 이미지를 못 읽는 모델이면 '모델에 보내는 화면 내용'을 텍스트만으로 바꿔 주세요.",
-            , "يمكن استخدام أي خادم يوفر API بأسلوب OpenAI: اختر أحد الخيارات أدناه أو أدخل عنوانه. يجب أن يدعم النموذج استدعاء الأدوات. إذا لم يتمكن من قراءة الصور، فاضبط محتوى الإرسال إلى النموذج على «النص فقط»."),
+            "يمكن استخدام أي خادم يوفر API بأسلوب OpenAI: اختر أحد الخيارات أدناه أو أدخل عنوانه. يجب أن يدعم النموذج استدعاء الأدوات. إذا لم يتمكن من قراءة الصور، فاضبط محتوى الإرسال إلى النموذج على «النص فقط»."),
             fontSize = 12.5.sp, lineHeight = 18.sp, color = c.textSub,
         )
     }
@@ -951,7 +951,7 @@ private fun CompatibleServerFields(settings: SettingsStore, account: AccountInfo
             com.phoneuse.app.CompatibleEndpoints.Parsed.NeedsHttps -> urlError = tr(
                 "Plain http works only for a server on this phone (localhost). Use https for other servers.",
                 "http 주소는 이 폰 안의 서버(localhost)만 쓸 수 있어요. 다른 서버는 https 주소를 넣어 주세요.",
-            , "يعمل http العادي فقط مع خادم على هذا الهاتف (localhost). استخدم https للخوادم الأخرى.")
+            "يعمل http العادي فقط مع خادم على هذا الهاتف (localhost). استخدم https للخوادم الأخرى.")
             com.phoneuse.app.CompatibleEndpoints.Parsed.Invalid -> urlError =
                 tr("Enter the server address, e.g. https://openrouter.ai/api/v1", "서버 주소를 넣어 주세요. 예: https://openrouter.ai/api/v1", "أدخل عنوان الخادم، مثال: https://openrouter.ai/api/v1")
         }
