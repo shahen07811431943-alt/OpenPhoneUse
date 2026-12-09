@@ -33,17 +33,17 @@ class CallTool(
             Recipient.NeedsContacts -> return PhoneReply.PermissionNeeded(ContactsTool.LABEL, ContactsTool.PERMISSIONS)
         }
         if (!source.canCall()) return NEEDED
-        if (source.inCall()) return PhoneReply.Failed(tr("A call is already in progress, so no new call was placed.", "이미 통화 중이라 새로 걸지 않았어요", "هناك مكالمة جارية بالفعل، لذلك لم يتم إجراء مكالمة جديدة."))
+        if (source.inCall()) return PhoneReply.Failed("이미 통화 중이라 새로 걸지 않았어요")
         if (!confirm(who, confirmSummary(who))) return PhoneReply.Cancelled
         try {
-            if (!source.call(who.number)) return PhoneReply.Failed(tr("This device cannot make phone calls.", "이 기기에서는 전화를 걸 수 없어요", "لا يمكن إجراء مكالمات هاتفية من هذا الجهاز."))
+            if (!source.call(who.number)) return PhoneReply.Failed("이 기기에서는 전화를 걸 수 없어요")
         } catch (e: SecurityException) {
             return NEEDED
         }
         repeat(VERIFY_TRIES) {
             wait(VERIFY_INTERVAL_MS)
             if (source.inCall()) {
-                return PhoneReply.Ok(tr("OK: Calling ${who.shown}. The call screen is open; do not interact further and finish with stay_in_app=true.", "OK: ${who.shown}에 전화를 걸고 있어요. 통화 화면이 떠 있으니 더 조작하지 말고 stay_in_app=true로 finish 하세요.", "تم الاتصال بـ ${who.shown}. شاشة المكالمة مفتوحة؛ لا تنفّذ أي إجراء آخر، وأنهِ المهمة باستخدام stay_in_app=true."))
+                return PhoneReply.Ok("OK: ${who.shown}에 전화를 걸고 있어요. 통화 화면이 떠 있으니 더 조작하지 말고 stay_in_app=true로 finish 하세요.")
             }
         }
         // Not seen: never dial again (a second call on top of a slow first one).
