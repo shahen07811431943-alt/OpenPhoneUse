@@ -278,20 +278,20 @@ class PhotosTool(
             )
         }
         if (!shown.containsAll(wanted)) {
-            return PhoneReply.Failed("사용자가 카드에서 본 사진이 아니에요. confirmed 없이 불러 카드를 먼저 보여주세요.")
+            return PhoneReply.Failed(tr("These are not photos the user has seen on a card. Call without confirmed first to show the card.", "사용자가 카드에서 본 사진이 아니에요. confirmed 없이 불러 카드를 먼저 보여주세요.", "هذه ليست صوراً شاهدها المستخدم في بطاقة. استدعِ الأداة دون confirmed أولاً لعرض البطاقة."))
         }
         val copied = try {
             source.copyToAlbum(clean, wanted)
         } catch (e: SecurityException) {
             return readPermission()
         }
-        if (copied == 0) return PhoneReply.Failed("사진을 복사하지 못했어요")
+        if (copied == 0) return PhoneReply.Failed(tr("Could not copy the photos", "사진을 복사하지 못했어요", "تعذّر نسخ الصور"))
         val missed = if (copied < wanted.size) " (${wanted.size - copied}장은 읽지 못했어요)" else ""
         return PhoneReply.Ok("OK: 앨범 '$clean'에 ${copied}장을 복사했어요 (Pictures/$clean, 원본은 그대로)$missed.")
     }
 
     suspend fun wallpaper(uri: String, confirm: suspend (String) -> Boolean): PhoneReply {
-        if (!isPhotoUri(uri)) return PhoneReply.Failed("사진 보관함(content://media/…) 주소가 아니에요: $uri")
+        if (!isPhotoUri(uri)) return PhoneReply.Failed(tr("This is not a photo library URI (content://media/…): $uri", "사진 보관함(content://media/…) 주소가 아니에요: $uri", "هذا ليس معرّف URI لمكتبة الصور (content://media/…): $uri"))
         if (!source.canRead()) return readPermission()
         // Name the photo as the user sees it: its number on the latest photo card that has it.
         val card = priorCards().filterIsInstance<PhotosCard>().lastOrNull { uri in it.uris }
@@ -305,7 +305,7 @@ class PhotosTool(
             )
         } ?: tr("a photo not on a card", "카드에 없는 사진", "صورة غير موجودة على بطاقة")
         if (!confirm(tr("Change home screen wallpaper: $which", "홈 화면 배경화면 바꾸기: $which", "تغيير خلفية الشاشة الرئيسية: $which"))) return PhoneReply.Cancelled
-        return if (source.setWallpaper(uri)) PhoneReply.Ok("OK: 홈 화면 배경화면을 바꿨어요.") else PhoneReply.Failed("배경화면을 바꾸지 못했어요")
+        return if (source.setWallpaper(uri)) PhoneReply.Ok(tr("OK: Changed the home screen wallpaper.", "OK: 홈 화면 배경화면을 바꿨어요.", "تم تغيير خلفية الشاشة الرئيسية.")) else PhoneReply.Failed(tr("Could not change the wallpaper", "배경화면을 바꾸지 못했어요", "تعذّر تغيير الخلفية"))
     }
 
     private fun readPermission() = PhoneReply.PermissionNeeded(LABEL, source.readPermissions)
