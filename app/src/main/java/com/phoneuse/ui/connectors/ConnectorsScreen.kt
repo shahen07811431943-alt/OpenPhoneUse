@@ -378,7 +378,7 @@ fun ConnectorsScreen(connectors: Connectors, resumeTick: Int, onBack: () -> Unit
                     act(id) {
                         connectors.setToken(id, token)
                         status[id] = try {
-                            tr("${connectors.testServer(id)} tools", "도구 ${connectors.testServer(id)}개")
+                            tr("${connectors.testServer(id)} tools", "도구 ${connectors.testServer(id)}개", "عدد الأدوات: ${connectors.testServer(id)}")
                         } catch (e: CancellationException) {
                             throw e
                         } catch (e: Exception) {
