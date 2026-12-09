@@ -15,7 +15,15 @@ object RoutineText {
         DayOfWeek.MONDAY to "Mon", DayOfWeek.TUESDAY to "Tue", DayOfWeek.WEDNESDAY to "Wed", DayOfWeek.THURSDAY to "Thu",
         DayOfWeek.FRIDAY to "Fri", DayOfWeek.SATURDAY to "Sat", DayOfWeek.SUNDAY to "Sun",
     )
-    private val SHORT_AR = mapOf(\n        DayOfWeek.MONDAY to "اث", DayOfWeek.TUESDAY to "ثلا", DayOfWeek.WEDNESDAY to "أرب", DayOfWeek.THURSDAY to "خمي",\n        DayOfWeek.FRIDAY to "جمع", DayOfWeek.SATURDAY to "سبت", DayOfWeek.SUNDAY to "أحد",\n    )\n    private val FULL_AR = mapOf(\n        DayOfWeek.MONDAY to "الاثنين", DayOfWeek.TUESDAY to "الثلاثاء", DayOfWeek.WEDNESDAY to "الأربعاء", DayOfWeek.THURSDAY to "الخميس",\n        DayOfWeek.FRIDAY to "الجمعة", DayOfWeek.SATURDAY to "السبت", DayOfWeek.SUNDAY to "الأحد",\n    )\n    private val FULL_EN = mapOf(
+    private val SHORT_AR = mapOf(
+        DayOfWeek.MONDAY to "اث", DayOfWeek.TUESDAY to "ثلا", DayOfWeek.WEDNESDAY to "أرب", DayOfWeek.THURSDAY to "خمي",
+        DayOfWeek.FRIDAY to "جمع", DayOfWeek.SATURDAY to "سبت", DayOfWeek.SUNDAY to "أحد",
+    )
+    private val FULL_AR = mapOf(
+        DayOfWeek.MONDAY to "الاثنين", DayOfWeek.TUESDAY to "الثلاثاء", DayOfWeek.WEDNESDAY to "الأربعاء", DayOfWeek.THURSDAY to "الخميس",
+        DayOfWeek.FRIDAY to "الجمعة", DayOfWeek.SATURDAY to "السبت", DayOfWeek.SUNDAY to "الأحد",
+    )
+    private val FULL_EN = mapOf(
         DayOfWeek.MONDAY to "Monday", DayOfWeek.TUESDAY to "Tuesday", DayOfWeek.WEDNESDAY to "Wednesday", DayOfWeek.THURSDAY to "Thursday",
         DayOfWeek.FRIDAY to "Friday", DayOfWeek.SATURDAY to "Saturday", DayOfWeek.SUNDAY to "Sunday",
     )
