@@ -206,7 +206,7 @@ object WidgetText {
     /** The greeting over the brief: by the hour. */
     fun greeting(hour: Int): String = when (hour) {
         in 5..10 -> tr("Good morning", "좋은 아침이에요", "صباح الخير")
-        in 11..16 -> tr("Good afternoon", "좋은 오후예요", "مساء الخير")
+        in 11..16 -> tr("Good afternoon", "좋은 오후예요", "نهارك سعيد")
         in 17..21 -> tr("Good evening", "좋은 저녁이에요", "مساء الخير")
         else -> tr("Tonight", "오늘 밤", "الليلة")
     }
