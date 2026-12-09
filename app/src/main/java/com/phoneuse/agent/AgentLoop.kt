@@ -858,6 +858,9 @@ class AgentLoop(
             "media_control" to "التحكم بالوسائط",
             "device_status" to "حالة الجهاز",
             "battery_status" to "حالة البطارية",
+            "delegate" to "تفويض المهمة",
+            "get_screen" to "فحص الشاشة",
+            "show_card" to "عرض بطاقة",
         )
     }
 }
