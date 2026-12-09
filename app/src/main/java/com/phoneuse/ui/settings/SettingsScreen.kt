@@ -1212,7 +1212,7 @@ private fun PermissionRow(p: PermissionStatus, first: Boolean, onOpen: () -> Uni
                 )
             }
             Spacer(Modifier.width(8.dp))
-            PuButton(tr("Open", "열기"), onOpen, kind = if (p.granted) ButtonKind.OUTLINE else ButtonKind.PRIMARY, height = 36.dp, radius = 12.dp, fontSize = 13)
+            PuButton(tr("Open", "열기", "فتح"), onOpen, kind = if (p.granted) ButtonKind.OUTLINE else ButtonKind.PRIMARY, height = 36.dp, radius = 12.dp, fontSize = 13)
         }
         val hint = p.hint
         if (hint != null && (!p.granted || p.key == PermissionKey.ASSISTANT)) {
