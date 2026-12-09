@@ -110,7 +110,7 @@ internal class MemoryModule(
                     val found = a.store!!.search(args.str("query") ?: throw IllegalArgumentException("query required"), RECALL_LIMIT * 3)
                         .filter { it.confidence == Confidence.SURE }
                         .take(RECALL_LIMIT)
-                    if (found.isEmpty()) ok("기억 없음") else ok(found.joinToString("\n") { MemoryRanker.line(it) })
+                    if (found.isEmpty()) ok(tr("No memories found", "기억 없음", "لا توجد ذكريات")) else ok(found.joinToString("\n") { MemoryRanker.line(it) })
                 }
                 "search_conversations" -> {
                     val query = args.str("query") ?: throw IllegalArgumentException("query required")
@@ -154,7 +154,7 @@ internal class MemoryModule(
             ),
         )
         // Already stored: nothing new to undo, so no "기억했어요 … [취소]" line (취소 would delete the old memory).
-        if (!result.created) return ok("OK: 이미 기억하고 있어요 [${result.id}]")
+        if (!result.created) return ok("OK: " + tr("I already remember this", "이미 기억하고 있어요", "أتذكّر هذا بالفعل") + " [${result.id}]")
         val note = if (confidence == Confidence.GUESS) " 사용자가 확인하기 전까지는 '맞나요?'로 두고 답에 쓰지 않아요." else ""
         return ToolResult(
             "OK: 기억했어요 [${result.id}].$note 채팅에 취소 버튼과 함께 보여요.", null, null, null,
