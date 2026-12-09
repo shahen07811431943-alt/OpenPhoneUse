@@ -286,8 +286,16 @@ class PhotosTool(
             return readPermission()
         }
         if (copied == 0) return PhoneReply.Failed(tr("Could not copy the photos", "사진을 복사하지 못했어요", "تعذّر نسخ الصور"))
-        val missed = if (copied < wanted.size) " (${wanted.size - copied}장은 읽지 못했어요)" else ""
-        return PhoneReply.Ok("OK: 앨범 '$clean'에 ${copied}장을 복사했어요 (Pictures/$clean, 원본은 그대로)$missed.")
+        val missed = if (copied < wanted.size) tr(
+            " (${wanted.size - copied} could not be read)",
+            " (${wanted.size - copied}장은 읽지 못했어요)",
+            " (تعذرت قراءة ${wanted.size - copied})",
+        ) else ""
+        return PhoneReply.Ok(tr(
+            "OK: Copied $copied photos to album '$clean' (Pictures/$clean; originals unchanged)$missed.",
+            "OK: 앨범 '$clean'에 ${copied}장을 복사했어요 (Pictures/$clean, 원본은 그대로)$missed.",
+            "تم نسخ $copied صورة إلى الألبوم '$clean' (Pictures/$clean؛ مع الاحتفاظ بالصور الأصلية)$missed.",
+        ))
     }
 
     suspend fun wallpaper(uri: String, confirm: suspend (String) -> Boolean): PhoneReply {
