@@ -87,7 +87,13 @@ object DigestText {
     fun lead(total: Int, reply: Int): String {
         val grouped = if (total == 1) "Grouped 1 notification." else "Grouped $total notifications."
         val look = if (reply == 1) " The one above needs a look." else " The $reply above need a look."
-        return if (reply > 0) tr(grouped + look, "알림 ${total}개를 묶었어요. 꼭 볼 건 위의 ${reply}개예요.") else tr(grouped, "알림 ${total}개를 묶었어요.")
+        val groupedAr = if (total == 1) "تم تجميع إشعار واحد." else "تم تجميع $total إشعارات."
+        val lookAr = if (reply == 1) " يحتاج الإشعار أعلاه إلى المراجعة." else " تحتاج الإشعارات الـ$reply أعلاه إلى المراجعة."
+        return if (reply > 0) {
+            tr(grouped + look, "알림 ${total}개를 묶었어요. 꼭 볼 건 위의 ${reply}개예요.", groupedAr + lookAr)
+        } else {
+            tr(grouped, "알림 ${total}개를 묶었어요.", groupedAr)
+        }
     }
 
     fun replyPrompt(index: Int, at: String) =
