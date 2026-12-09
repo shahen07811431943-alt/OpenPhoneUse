@@ -332,7 +332,7 @@ private fun TopBar(
                     .height(34.dp)
                     .clip(RoundedCornerShape(17.dp))
                     .clickable(role = Role.Button, onClick = onModelChip)
-                    .semantics { contentDescription = tr("Model: ${modelDisplayName(model)}${if (fast) ", fast mode" else ""}. Change", "모델: ${modelDisplayName(model)}${if (fast) ", 빠른 모드" else ""}. 바꾸기", "النموذج: ${modelDisplayName(model)}${if (fast) \", الوضع السريع\" else \"\"}. تغيير") }
+                    .semantics { contentDescription = tr("Model: ${modelDisplayName(model)}${if (fast) ", fast mode" else ""}. Change", "모델: ${modelDisplayName(model)}${if (fast) ", 빠른 모드" else ""}. 바꾸기", "النموذج: ${modelDisplayName(model)}${if (fast) ", الوضع السريع" else ""}. تغيير") }
                     .padding(horizontal = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
