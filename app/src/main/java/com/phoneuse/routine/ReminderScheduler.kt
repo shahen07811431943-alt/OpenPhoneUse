@@ -66,6 +66,7 @@ object ReminderTime {
             else -> tr(
                 "${day.format(java.time.format.DateTimeFormatter.ofPattern("MMM d", java.util.Locale.ENGLISH))} $clock",
                 "${day.monthValue}월 ${day.dayOfMonth}일 $clock",
+                "${day.format(java.time.format.DateTimeFormatter.ofPattern("d MMM", java.util.Locale("ar")))} $clock",
             )
         }
     }
