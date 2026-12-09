@@ -237,7 +237,7 @@ fun SettingsScreen(
         ) {
             AccountCard(settings, http, account, scope = scope, onAccountChanged = onAccountChanged, onOpenUsage = onOpenUsage)
 
-            Section("AI")
+            Section(tr("AI", "AI", "الذكاء الاصطناعي"))
             Group {
                 // An OpenAI-compatible server has no default to follow: until one is picked there is nothing to show.
                 val modelValue = when {
@@ -300,8 +300,8 @@ fun SettingsScreen(
                     confirmSend,
                 ) { v -> scope.launch { settings.setConfirmSend(v) } }
                 SwitchRow(
-                    tr("AI safety check", "AI 안전 검사", "فحص أمان AI"),
-                    tr("The AI judges from the screen whether a step pays, sends or deletes, and asks you then. Off: keyword checks only", "AI가 조작하면서 화면을 보고 결제·전송·삭제인지 직접 판단해 그때 확인을 받아요. 끄면 키워드 검사만 해요", "يحدد AI من الشاشة ما إذا كانت الخطوة تتضمن دفعاً أو إرسالاً أو حذفاً، ثم يطلب تأكيدك. عند الإيقاف، يعتمد على فحص الكلمات المفتاحية فقط."),
+                    tr("AI safety check", "AI 안전 검사", "فحص أمان الذكاء الاصطناعي"),
+                    tr("The AI judges from the screen whether a step pays, sends or deletes, and asks you then. Off: keyword checks only", "AI가 조작하면서 화면을 보고 결제·전송·삭제인지 직접 판단해 그때 확인을 받아요. 끄면 키워드 검사만 해요", "يحدد الذكاء الاصطناعي من الشاشة ما إذا كانت الخطوة تتضمن دفعاً أو إرسالاً أو حذفاً، ثم يطلب تأكيدك. عند الإيقاف، يعتمد على فحص الكلمات المفتاحية فقط."),
                     riskJudge,
                 ) { v -> scope.launch { settings.setRiskJudge(v) } }
                 ValueRow(tr("Press and hold side button", "측면 버튼 길게 누르기", "اضغط مطولاً على الزر الجانبي"), label(ASSIST_LABELS, assistAction), onClick = { choice = Choice.ASSIST })
@@ -715,7 +715,7 @@ private fun AccountCard(
             title = { Text(tr("You're using your ChatGPT plan", "ChatGPT 요금제를 사용하고 있어요", "أنت تستخدم خطة ChatGPT"), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = c.text) },
             text = {
                 Text(
-                    tr("Eligible AI requests in this app use your ChatGPT plan. You can manage usage in ChatGPT settings. ", "이 앱의 AI 요청은 ChatGPT 요금제를 사용해요. 사용량은 ChatGPT 설정에서 관리할 수 있어요. ", "تستخدم طلبات AI المؤهلة في هذا التطبيق خطة ChatGPT الخاصة بك. يمكنك إدارة الاستخدام من إعدادات ChatGPT. ") + backgroundUseNote(),
+                    tr("Eligible AI requests in this app use your ChatGPT plan. You can manage usage in ChatGPT settings. ", "이 앱의 AI 요청은 ChatGPT 요금제를 사용해요. 사용량은 ChatGPT 설정에서 관리할 수 있어요. ",  "تستخدم طلبات الذكاء الاصطناعي المؤهلة في هذا التطبيق خطة ChatGPT الخاصة بك. يمكنك إدارة الاستخدام من إعدادات ChatGPT. ") + backgroundUseNote(),
                     fontSize = 14.sp, lineHeight = 20.sp, color = c.text2,
                 )
             },
@@ -820,7 +820,7 @@ private fun AccountCard(
                 } else {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(tr("ChatGPT account", "ChatGPT 계정", "حساب ChatGPT"), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = c.text)
-                        Text(tr("Use your ChatGPT plan: the AI requests of this app use the usage included in your ChatGPT plan, managed in ChatGPT settings. You sign in in the browser.", "ChatGPT 요금제 사용: 이 앱의 AI 요청은 ChatGPT 요금제에 포함된 사용량을 쓰고, ChatGPT 설정에서 관리해요. 브라우저에서 로그인해요.", "استخدم خطة ChatGPT: تستهلك طلبات AI في هذا التطبيق من الاستخدام المشمول في خطتك، ويمكن إدارته من إعدادات ChatGPT. يتم تسجيل الدخول في المتصفح.") + " " + backgroundUseNote(), fontSize = 12.5.sp, lineHeight = 18.sp, color = c.textSub)
+                        Text(tr("Use your ChatGPT plan: the AI requests of this app use the usage included in your ChatGPT plan, managed in ChatGPT settings. You sign in in the browser.", "ChatGPT 요금제 사용: 이 앱의 AI 요청은 ChatGPT 요금제에 포함된 사용량을 쓰고, ChatGPT 설정에서 관리해요. 브라우저에서 로그인해요.", "استخدم خطة ChatGPT: تستهلك طلبات الذكاء الاصطناعي في هذا التطبيق من الاستخدام المشمول في خطتك، ويمكن إدارته من إعدادات ChatGPT. يتم تسجيل الدخول في المتصفح.") + " " + backgroundUseNote(), fontSize = 12.5.sp, lineHeight = 18.sp, color = c.textSub)
                     }
                     // A saved account signs in under its own registration; any other account registers its own.
                     for (saved in savedAccounts) {
