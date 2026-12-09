@@ -1,6 +1,7 @@
 package com.phoneuse.today
 
 import com.phoneuse.phone.StoredNotification
+import com.phoneuse.i18n.Lang
 import com.phoneuse.understand.NoticeFact
 import com.phoneuse.understand.NoticeJudgment
 import com.phoneuse.understand.NoticeKind
@@ -40,6 +41,24 @@ class TodaySummaryTest {
             nextAlarm = now.plusDays(2).toInstant().toEpochMilli(),
         )
         assertTrue(TodaySummary.build(now, stale).isEmpty())
+    }
+
+    @Test
+    fun alarmLabelUsesArabicWhenArabicIsSelected() {
+        val wasArabic = Lang.arabic
+        val wasKorean = Lang.korean
+        try {
+            Lang.arabic = true
+            Lang.korean = false
+            val alarmAt = ZonedDateTime.of(2026, 11, 16, 7, 0, 0, 0, seoul).toInstant().toEpochMilli()
+            assertEquals(
+                listOf(TodayTile.Alarm("صباح الغد", "07:00")),
+                TodaySummary.build(now, TodaySources(nextAlarm = alarmAt)),
+            )
+        } finally {
+            Lang.arabic = wasArabic
+            Lang.korean = wasKorean
+        }
     }
 
     @Test
