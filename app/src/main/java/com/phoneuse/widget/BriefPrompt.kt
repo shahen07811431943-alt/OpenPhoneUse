@@ -50,7 +50,7 @@ object BriefPrompt {
     /** The facts, one per line, in the app's language (times as HH:mm in the phone's zone). */
     fun lines(f: BriefFacts): List<String> = buildList {
         val d = f.now.toLocalDate()
-        add(tr("Now: ", "지금: ", "الآن: ") + "${d.dayOfWeek.getDisplayName(TextStyle.SHORT, if (Lang.korean) Locale.KOREAN else Locale.ENGLISH)} $d ${hm(f.now)}")
+        add(tr("Now: ", "지금: ", "الآن: ") + "${d.dayOfWeek.getDisplayName(TextStyle.SHORT, when { Lang.arabic -> Locale("ar"); Lang.korean -> Locale.KOREAN; else -> Locale.ENGLISH })} $d ${hm(f.now)}")
         val nowMs = f.now.toInstant().toEpochMilli()
         val left = upcoming(f)
         if (left.isEmpty()) add(tr("Events left today: none", "오늘 남은 일정: 없음", "لا توجد مواعيد متبقية اليوم"))
