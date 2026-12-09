@@ -98,7 +98,7 @@ internal class MemoryModule(
                     }
                     if (!store.delete(id)) return fail("no memory [$id]")
                     ToolResult(
-                        "OK: 기억 [$id]을 지웠어요. 채팅에 되돌리기 버튼과 함께 보여요.", null, null, null,
+                        tr("OK: Deleted memory [$id]. It will appear in chat with a Restore button.", "OK: 기억 [$id]을 지웠어요. 채팅에 되돌리기 버튼과 함께 보여요.", "تم حذف الذاكرة [$id]. ستظهر في المحادثة مع زر للاستعادة."), null, null, null,
                         forgotten = ForgottenMemory(
                             memory.id, memory.text, memory.kind.name, memory.confidence.name,
                             memory.date, memory.due, memory.conversationId, memory.origin,
@@ -155,9 +155,9 @@ internal class MemoryModule(
         )
         // Already stored: nothing new to undo, so no "기억했어요 … [취소]" line (취소 would delete the old memory).
         if (!result.created) return ok("OK: " + tr("I already remember this", "이미 기억하고 있어요", "أتذكّر هذا بالفعل") + " [${result.id}]")
-        val note = if (confidence == Confidence.GUESS) " 사용자가 확인하기 전까지는 '맞나요?'로 두고 답에 쓰지 않아요." else ""
+        val note = if (confidence == Confidence.GUESS) tr(" Keep it marked as unconfirmed until the user confirms it, and do not use it in answers.", " 사용자가 확인하기 전까지는 '맞나요?'로 두고 답에 쓰지 않아요.", " أبقِها غير مؤكدة حتى يؤكدها المستخدم، ولا تستخدمها في الإجابات.") else ""
         return ToolResult(
-            "OK: 기억했어요 [${result.id}].$note 채팅에 취소 버튼과 함께 보여요.", null, null, null,
+            tr("OK: Remembered [${result.id}].$note It will appear in chat with an Undo button.", "OK: 기억했어요 [${result.id}].$note 채팅에 취소 버튼과 함께 보여요.", "تم حفظ المعلومة [${result.id}].$note ستظهر في المحادثة مع زر للتراجع."), null, null, null,
             remembered = MemoryRef(result.id, text),
         )
     }
