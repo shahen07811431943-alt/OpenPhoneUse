@@ -124,7 +124,7 @@ data class AccountInfo(
             AuthMode.CHATGPT -> if (chatGptSignedIn) tr("Signed in to ChatGPT", "ChatGPT 로그인됨", "تم تسجيل الدخول إلى ChatGPT") + (email?.let { " · $it" } ?: "") else tr("Sign-in needed", "로그인이 필요해요", "يلزم تسجيل الدخول")
             AuthMode.API_KEY -> if (hasApiKey) tr("Using API key", "API 키 사용 중", "يستخدم مفتاح API") else tr("Enter an API key", "API 키를 넣어 주세요", "أدخل مفتاح API")
             AuthMode.CLAUDE, AuthMode.GROK, AuthMode.GEMINI -> ModelProviders.label(mode) + " · " +
-                if (hasApiKey) tr("Using API key", "API 키 사용 중", "يستخدم API key") else tr("Enter an API key", "API 키를 넣어 주세요", "أدخل API key")
+                if (hasApiKey) tr("Using API key", "API 키 사용 중", "يستخدم مفتاح API") else tr("Enter an API key", "API 키를 넣어 주세요", "أدخل مفتاح API")
             AuthMode.COMPATIBLE -> ModelProviders.label(mode) + " · " + when {
                 compatibleBaseUrl.isBlank() -> tr("Enter the server address", "서버 주소를 넣어 주세요", "أدخل عنوان الخادم")
                 !hasModel -> tr("Choose a model", "모델을 골라 주세요", "اختر نموذجاً")
