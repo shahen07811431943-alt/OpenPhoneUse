@@ -9,7 +9,7 @@
     <string name="widget_live_description">تابع المهمة الحالية خطوة بخطوة وأوقفها من الشاشة الرئيسية</string>
     <string name="widget_live_preview">جارٍ تشغيل توفير البطارية · الخطوة 2</string>
     <string name="widget_brief_label">موجز اليوم</string>
-    <string name="widget_brief_description">ملخص AI لبقية يومك، يتم تحديثه في الخلفية</string>
+    <string name="widget_brief_description">ملخص الذكاء الاصطناعي لبقية يومك، يتم تحديثه في الخلفية</string>
     <string name="widget_brief_preview">التالي: اجتماع الفريق الساعة 15:00، وبعده موعد آخر. المنبه 07:00.</string>
     <string name="widget_actions_label">إجراءات سريعة</string>
     <string name="widget_actions_description">اختصارات بنقرة واحدة للطلبات المحفوظة</string>
@@ -29,7 +29,7 @@
     <string name="widget_live_preview_title">توفير البطارية</string>
     <string name="widget_live_preview_stop">إيقاف</string>
     <string name="widget_brief_preview_date">الثلاثاء، 11 نوفمبر · قبل 5 دقائق</string>
-    <string name="widget_brief_preview_source">كتبه AI اعتماداً على هاتفك</string>
+    <string name="widget_brief_preview_source">كتبه الذكاء الاصطناعي اعتماداً على بيانات هاتفك</string>
     <string name="widget_brief_preview_more">المزيد</string>
     <string name="widget_routines_preview_count">2 مفعّلان</string>
     <string name="widget_routines_preview_1_title">موجز الصباح</string>
