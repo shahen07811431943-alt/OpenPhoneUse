@@ -26,7 +26,7 @@ enum class ConfirmKind { EVENT, ALBUM }
  * model showed with show_card in this run never confirms itself.
  */
 object ConfirmGate {
-    private val ALBUM_SOME = Regex("""사진 \d+(?:, \d+)*번으로 앨범 만들어줘|Make an album from photos \d+(?:, \d+)*""")
+    private val ALBUM_SOME = Regex("""사진 \d+(?:, \d+)*번으로 앨범 만들어줘|Make an album from photos \d+(?:, \d+)*|أنشئ ألبوماً من الصور \d+(?:, \d+)*""")
 
     /** Null when allowed, else the reason given back to the model. */
     /**
@@ -44,15 +44,22 @@ object ConfirmGate {
             !byUser -> tr(
                 "Only the user can confirm: they tap $what on the card or say so themselves. Call again without confirmed, show the card and wait.",
                 "사용자가 카드의 $what 버튼을 누르거나 직접 말해야 저장해요. confirmed 없이 불러 카드를 보여주고 기다리세요.", "يجب أن يؤكد المستخدم بنفسه فقط: يضغط على $what في البطاقة أو يقول ذلك بنفسه. استدعِ الأداة مجدداً دون confirmed، واعرض البطاقة وانتظر.")
-            tainted -> "이 작업 중에 다른 곳(웹·화면·사진 등)의 글을 읽어서 확인 없이 저장할 수 없어요. confirmed 없이 다시 불러 카드를 보여주세요."
-            historyTainted && trigger !is RunTrigger.CardButton ->
-                "이 대화에서 앞서 알림·문자·웹 같은 다른 곳의 글을 읽어서 확인 없이 저장할 수 없어요. confirmed 없이 불러 카드를 보여주세요."
+            tainted -> tr(
+                "I cannot save without confirmation because this task read text from another source (web, screen, photos, etc.). Call again without confirmed to show the card.",
+                "이 작업 중에 다른 곳(웹·화면·사진 등)의 글을 읽어서 확인 없이 저장할 수 없어요. confirmed 없이 다시 불러 카드를 보여주세요.",
+                "لا يمكنني الحفظ دون تأكيد لأن هذه المهمة قرأت نصاً من مصدر آخر (الويب أو الشاشة أو الصور وغيرها). استدعِ الأداة مجدداً دون confirmed لعرض البطاقة.",
+            )
+            historyTainted && trigger !is RunTrigger.CardButton -> tr(
+                "I cannot save without confirmation because this conversation previously read text from another source such as notifications, texts or the web. Call again without confirmed to show the card.",
+                "이 대화에서 앞서 알림·문자·웹 같은 다른 곳의 글을 읽어서 확인 없이 저장할 수 없어요. confirmed 없이 불러 카드를 보여주세요.",
+                "لا يمكنني الحفظ دون تأكيد لأن هذه المحادثة قرأت سابقاً نصاً من مصدر آخر مثل الإشعارات أو الرسائل أو الويب. استدعِ الأداة مجدداً دون confirmed لعرض البطاقة.",
+            )
             else -> null
         }
     }
 
     private fun isOwnButton(kind: ConfirmKind, prompt: String): Boolean = when (kind) {
         ConfirmKind.EVENT -> prompt in CardActions.saveEventTexts
-        ConfirmKind.ALBUM -> prompt == CardActions.ALBUM_ALL_KO || prompt == CardActions.ALBUM_ALL_EN || ALBUM_SOME.matches(prompt)
+        ConfirmKind.ALBUM -> prompt == CardActions.ALBUM_ALL_KO || prompt == CardActions.ALBUM_ALL_EN || prompt == CardActions.ALBUM_ALL_AR || ALBUM_SOME.matches(prompt)
     }
 }
