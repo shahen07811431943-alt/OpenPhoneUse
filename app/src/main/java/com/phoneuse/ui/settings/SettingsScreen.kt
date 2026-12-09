@@ -122,7 +122,7 @@ data class AccountInfo(
     val summary: String
         get() = when (mode) {
             AuthMode.CHATGPT -> if (chatGptSignedIn) tr("Signed in to ChatGPT", "ChatGPT 로그인됨", "تم تسجيل الدخول إلى ChatGPT") + (email?.let { " · $it" } ?: "") else tr("Sign-in needed", "로그인이 필요해요", "يلزم تسجيل الدخول")
-            AuthMode.API_KEY -> if (hasApiKey) tr("Using API key", "API 키 사용 중", "يستخدم API key") else tr("Enter an API key", "API 키를 넣어 주세요", "أدخل API key")
+            AuthMode.API_KEY -> if (hasApiKey) tr("Using API key", "API 키 사용 중", "يستخدم مفتاح API") else tr("Enter an API key", "API 키를 넣어 주세요", "أدخل مفتاح API")
             AuthMode.CLAUDE, AuthMode.GROK, AuthMode.GEMINI -> ModelProviders.label(mode) + " · " +
                 if (hasApiKey) tr("Using API key", "API 키 사용 중", "يستخدم API key") else tr("Enter an API key", "API 키를 넣어 주세요", "أدخل API key")
             AuthMode.COMPATIBLE -> ModelProviders.label(mode) + " · " + when {
@@ -340,7 +340,7 @@ fun SettingsScreen(
                             exporting = true
                             scope.launch {
                                 val message = try {
-                                    tr("Saved to Downloads · ${onExport()}", "다운로드 폴더에 저장했어요 · ${onExport()}", "تم الحفظ في Downloads · ${onExport()}")
+                                    tr("Saved to Downloads · ${onExport()}", "다운로드 폴더에 저장했어요 · ${onExport()}", "تم الحفظ في مجلد التنزيلات · ${onExport()}")
                                 } catch (e: CancellationException) {
                                     throw e
                                 } catch (e: Exception) {
@@ -842,7 +842,7 @@ private fun AccountCard(
             AuthMode.COMPATIBLE -> CompatibleServerFields(settings, account, scope, onAccountChanged)
             AuthMode.API_KEY, AuthMode.CLAUDE, AuthMode.GROK, AuthMode.GEMINI -> {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    val title = if (account.mode == AuthMode.API_KEY) tr("OpenAI API key", "OpenAI API 키", "مفتاح OpenAI API") else ModelProviders.label(account.mode) + tr(" API key", " API 키", " API key")
+                    val title = if (account.mode == AuthMode.API_KEY) tr("OpenAI API key", "OpenAI API 키", "مفتاح OpenAI API") else ModelProviders.label(account.mode) + tr(" API key", " API 키", " مفتاح API")
                     Text(title, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = c.text)
                     Text(tr("The key is stored encrypted on this device.", "키는 기기 안에 암호화해서 저장해요.", "يُخزّن المفتاح مشفّراً على هذا الجهاز."), fontSize = 12.5.sp, color = c.textSub)
                 }
@@ -935,7 +935,7 @@ private fun CompatibleServerFields(settings: SettingsStore, account: AccountInfo
     CompatibleField(urlText, { urlText = it; saved = false; urlError = null }, "https://…/v1", secret = false)
     CompatibleField(
         keyText, { keyText = it; saved = false },
-        if (preset?.needsKey == false) tr("API key (leave empty for a local server)", "API 키 (로컬 서버는 비워 두세요)", "API key (اتركه فارغاً للخادم المحلي)") else tr("API key", "API 키", "API key"),
+        if (preset?.needsKey == false) tr("API key (leave empty for a local server)", "API 키 (로컬 서버는 비워 두세요)", "مفتاح API (اتركه فارغاً للخادم المحلي)") else tr("API key", "API 키", "مفتاح API"),
         secret = true,
     )
     urlError?.let { Text(it, fontSize = 12.5.sp, color = c.danger) }
