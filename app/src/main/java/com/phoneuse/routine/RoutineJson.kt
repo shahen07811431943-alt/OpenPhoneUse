@@ -118,7 +118,8 @@ object RoutineJson {
             Trigger.Notification(pkg, keyword?.take(MAX_TEXT))
         }
         "device" -> {
-            val kind = DeviceKind.fromWire(t.str("kind")) ?: throw Bad(tr("trigger.kind must be one of charger|bluetooth|headset|wifi (${t.str("kind")})", "trigger.kind는 charger|bluetooth|headset|wifi 중 하나여야 해요 (${t.str("kind")})", "يجب أن تكون قيمة trigger.kind واحدة من charger|bluetooth|headset|wifi (${t.str(\"kind\")})"))
+            val kindWire = t.str("kind")
+            val kind = DeviceKind.fromWire(kindWire) ?: throw Bad(tr("trigger.kind must be one of charger|bluetooth|headset|wifi ($kindWire)", "trigger.kind는 charger|bluetooth|headset|wifi 중 하나여야 해요 ($kindWire)", "يجب أن تكون قيمة trigger.kind واحدة من charger|bluetooth|headset|wifi ($kindWire)"))
             Trigger.Device(kind, t.str("detail")?.trim()?.takeIf { it.isNotEmpty() }?.take(MAX_TEXT))
         }
         "before_event" -> {
