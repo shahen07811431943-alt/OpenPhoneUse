@@ -101,7 +101,7 @@ fun ResultsCardView(card: ResultsCard, onAction: (CardAction) -> Unit, modifier:
     }
 }
 
-private val TONES get() = listOf(tr("Softer", "더 부드럽게", "ألطف"), tr("Shorter", "더 짧게", "أقصر"), tr("More formal", "격식 있게", "أكثر رسمية"), tr("In Korean", "영어로", "بالكورية"))
+private val TONES get() = listOf(tr("Softer", "더 부드럽게", "ألطف"), tr("Shorter", "더 짧게", "أقصر"), tr("More formal", "격식 있게", "أكثر رسمية"), tr("In English", "영어로", "بالإنجليزية"))
 
 /** Board "ChatWriting": the draft, tone chips, then copy / edit / send. */
 @Composable
