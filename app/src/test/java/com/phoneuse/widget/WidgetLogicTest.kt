@@ -86,7 +86,7 @@ class WidgetLogicTest {
             Lang.arabic = true
             Lang.korean = false
             val date = WidgetText.date(now)
-            assertTrue(date.any { it in '\\u0600'..'\\u06FF' })
+            assertTrue(date.any { it in '\u0600'..'\u06FF' })
             assertFalse(date.contains("Mon") || date.contains("Nov"))
         } finally {
             Lang.arabic = wasArabic
