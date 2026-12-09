@@ -18,7 +18,7 @@ val ASSIST_LABELS get() = listOf(AssistAction.SUGGEST to tr("Ideas for this scre
 val SPEED_LABELS get() = listOf(ControlSpeed.FAST to tr("Fast", "빠르게", "سريع"), ControlSpeed.NORMAL to tr("Normal", "보통", "عادي"), ControlSpeed.SLOW to tr("Slow", "천천히", "بطيء"))
 val FONT_LABELS get() = listOf(FontSize.DEFAULT to tr("Default", "기본", "افتراضي"), FontSize.LARGE to tr("Large", "크게", "كبير"), FontSize.LARGEST to tr("Largest", "아주 크게", "كبير جداً"))
 val UNFOLDED_LABELS get() = listOf(UnfoldedLayout.SIDE_BY_SIDE to tr("Chat + result side by side", "대화 + 결과 나란히", "المحادثة والنتيجة جنباً إلى جنب"), UnfoldedLayout.CHAT_ONLY to tr("Chat only", "대화만", "المحادثة فقط"))
-val VOICE_LABELS get() = listOf(VoiceLanguage.KOREAN to "한국어", VoiceLanguage.ENGLISH to "English", VoiceLanguage.SYSTEM to tr("Device language", "기기 언어", "لغة الجهاز"))
+val VOICE_LABELS get() = listOf(VoiceLanguage.KOREAN to "한국어", VoiceLanguage.ENGLISH to "English", VoiceLanguage.ARABIC to "العربية", VoiceLanguage.SYSTEM to tr("Device language", "기기 언어", "لغة الجهاز"))
 val DICTATION_WAIT_LABELS get() = SettingsStore.DICTATION_WAIT_OPTIONS.map { it to tr("$it seconds", "${it}초", "$it ثانية") }
 val SCREEN_LABELS get() = listOf(ScreenContent.ALL to tr("Everything", "전부", "الكل"), ScreenContent.TEXT_ONLY to tr("Text only", "글자만", "النص فقط"))
 
