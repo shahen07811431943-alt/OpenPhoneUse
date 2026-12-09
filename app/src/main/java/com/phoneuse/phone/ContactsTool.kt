@@ -29,7 +29,7 @@ class ContactsTool(private val source: ContactsSource) {
             // Revoked between the check and the read.
             return PhoneReply.PermissionNeeded(LABEL, PERMISSIONS)
         }
-        if (hits.isEmpty()) return PhoneReply.Ok("결과 없음: '$query' 이름의 연락처가 없어요.")
+        if (hits.isEmpty()) return PhoneReply.Ok(tr("No results: no contact named '$query' was found.", "결과 없음: '$query' 이름의 연락처가 없어요.", "لا توجد نتائج: لم يتم العثور على جهة اتصال باسم '$query'."))
         return PhoneReply.Ok(
             buildJsonArray {
                 for (c in hits.take(MAX)) {
