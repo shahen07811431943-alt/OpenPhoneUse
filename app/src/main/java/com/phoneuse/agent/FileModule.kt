@@ -65,26 +65,28 @@ internal class FileModule(private val files: FileTools?, private val gate: UserG
 
         private const val TRASH_EN = "Move to trash: "
         private const val TRASH_KO = "휴지통으로 이동: "
-        private val MORE_TAIL = Regex("""\s*(?:\(\+(\d{1,9}) more\)|\(외 (\d{1,9})개\))$""")
+        private const val TRASH_AR = "نقل إلى سلة المهملات: "
+        private val MORE_TAIL = Regex("""\s*(?:\(\+(\d{1,9}) more\)|\(외 (\d{1,9})개\)|\((\d{1,9}) إضافية\))$""")
 
         /** The DELETE card's summary; [parseTrash] reads it back in either language. */
         fun trashSummary(paths: List<String>): String {
             val shown = paths.take(MAX_SHOWN).joinToString(", ") { clip(it) }
             val extra = paths.size - MAX_SHOWN
-            val more = if (extra > 0) tr(" (+$extra more)", "(외 ${extra}개)") else ""
-            return tr(TRASH_EN, TRASH_KO) + shown + more
+            val more = if (extra > 0) tr(" (+$extra more)", "(외 ${extra}개)", "($extra إضافية)") else ""
+            return tr(TRASH_EN, TRASH_KO, TRASH_AR) + shown + more
         }
 
         /** Paths and the count of paths not listed, or null when [summary] is not a trash summary. */
         fun parseTrash(summary: String): Pair<List<String>, Int>? {
             val list = when {
                 summary.startsWith(TRASH_KO) -> summary.removePrefix(TRASH_KO)
+                summary.startsWith(TRASH_AR) -> summary.removePrefix(TRASH_AR)
                 summary.startsWith(TRASH_EN) -> summary.removePrefix(TRASH_EN)
                 else -> return null
             }
             val more = MORE_TAIL.find(list)
             val body = if (more != null) list.substring(0, more.range.first) else list
-            val extra = more?.let { (it.groups[1] ?: it.groups[2])?.value?.toInt() } ?: 0
+            val extra = more?.let { (it.groups[1] ?: it.groups[2] ?: it.groups[3])?.value?.toInt() } ?: 0
             return body.split(", ").map { it.trim() }.filter { it.isNotEmpty() } to extra
         }
 
