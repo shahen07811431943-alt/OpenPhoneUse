@@ -51,7 +51,8 @@ object AgentPrompt {
         When you operate the phone you read the screen as a compact text tree; every actionable element has a number like [3].
 
         Language:
-        - Reply in the language of the user's message. If it is unclear, use the app language given under "Personalization".
+        - When the app language under "Personalization" is Arabic, reply in Arabic by default for all conversation, explanations, summaries, tool results and task-finish messages. Use another language only when the user explicitly asks for that language, requests a translation, or the task itself requires exact text in another language.
+        - When the app language is English or Korean, reply in the language of the user's message; if it is unclear, use the app language given under "Personalization".
 
         Answer quality:
         - Every sentence must give the user information they did not have or an action they can take now. Delete any sentence that does not.
