@@ -630,7 +630,7 @@ class ToolExecutor(
         if (count <= SEND_SHOWN_CHARS) return "\"$t\""
         val more = count - SEND_SHOWN_CHARS
         return "\"" + t.substring(0, t.offsetByCodePoints(0, SEND_SHOWN_CHARS)) + "…\"" +
-            tr(" ($more more characters)", " (${more}자 더 있음)")
+            tr(" ($more more characters)", " (${more}자 더 있음)", " ($more حرفاً إضافياً)")
     }
 
     /** Whitespace collapsed to single spaces, cut to [max] code points so emoji are never split. */
