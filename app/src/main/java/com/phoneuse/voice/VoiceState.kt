@@ -4,6 +4,7 @@ import com.phoneuse.app.SettingsStore
 import com.phoneuse.app.VoiceLanguage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withTimeoutOrNull
+import com.phoneuse.i18n.Lang
 import com.phoneuse.i18n.tr
 import java.util.Locale
 
@@ -137,7 +138,11 @@ internal data class VoiceStart(
  * The recognition language: Settings "음성으로 말하기" (the same choice the old system dialog used), or the
  * device language when it is set to follow the device.
  */
-fun speechLanguageTag(setting: VoiceLanguage, device: Locale): String = setting.tag ?: device.toLanguageTag()
+fun speechLanguageTag(setting: VoiceLanguage, device: Locale): String = setting.tag ?: when {
+    Lang.arabic -> "ar"
+    Lang.korean -> "ko"
+    else -> device.toLanguageTag()
+}
 
 /** How long a start waits for the saved dictation language before it follows the device. */
 const val VOICE_READ_MS = 1_000L
