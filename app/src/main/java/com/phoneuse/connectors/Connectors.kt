@@ -191,7 +191,7 @@ class Connectors(
             val keys = args.keys.joinToString(", ") { McpRegistry.clean(it).take(NAME_PREVIEW) }
             val all = McpRegistry.clean(args.toString())
             val body = if (all.length > ARGS_PREVIEW) {
-                all.take(ARGS_PREVIEW) + tr("… (${all.length - ARGS_PREVIEW} more characters)", "… (${all.length - ARGS_PREVIEW}자 더 있음", "… (${all.length - ARGS_PREVIEW} حرفاً إضافياً)")
+                all.take(ARGS_PREVIEW) + tr("… (${all.length - ARGS_PREVIEW} more characters)", "… (${all.length - ARGS_PREVIEW}자 더 있음)", "… (${all.length - ARGS_PREVIEW} حرفاً إضافياً)")
             } else {
                 all
             }
