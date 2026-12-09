@@ -18,7 +18,7 @@ object UnderstandText {
     fun subtitle(mode: AuthMode): String =
         if (ModelProviders.lightModel(mode) == null) "$EXPLAIN " + tr("Uses your main model.", "기본 모델로 분석해요.", "يستخدم نموذجك الرئيسي.") else EXPLAIN
 
-    val NOTICE_TITLE: String get() = tr("Notifications are sorted by AI", "알림을 AI가 정리해요", "يصنّف AI الإشعارات")
+    val NOTICE_TITLE: String get() = tr("Notifications are sorted by AI", "알림을 AI가 정리해요", "يصنّف الذكاء الاصطناعي الإشعارات")
     val KEEP: String get() = tr("OK", "확인", "موافق")
     val TURN_OFF: String get() = tr("Turn off", "끄기", "إيقاف")
 
