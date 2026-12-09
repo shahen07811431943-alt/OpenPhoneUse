@@ -252,8 +252,8 @@ internal class PhoneModule(
             return ToolResult("CANCELLED by user", null, null, null)
         }
         val exact = scheduler.oneShot(at.toInstant(), text.take(MAX_TEXT))
-        val late = if (exact) "" else " 정확한 시각 알림이 허용되지 않아 몇 분 늦게 울릴 수 있어요. 사용자에게 그렇게 알려 주세요."
-        return ok("OK: ${ReminderTime.describe(at, now)}에 알림을 예약했어요 (알람이 아니라 앱 알림).$late")
+        val late = if (exact) "" else tr(" Exact-time notifications are not allowed, so it may sound a few minutes late. Tell the user.", " 정확한 시각 알림이 허용되지 않아 몇 분 늦게 울릴 수 있어요. 사용자에게 그렇게 알려 주세요.", " لا يُسمح بالإشعارات في الوقت الدقيق، لذا قد يصدر التنبيه متأخراً ببضع دقائق. أخبر المستخدم بذلك.")
+        return ok(tr("OK: reminder scheduled for ${ReminderTime.describe(at, now)} (an app notification, not an alarm).$late", "OK: ${ReminderTime.describe(at, now)}에 알림을 예약했어요 (알람이 아니라 앱 알림).$late", "حسناً: تمت جدولة التذكير عند ${ReminderTime.describe(at, now)} (إشعار من التطبيق وليس منبهاً).$late"))
     }
 
     private suspend fun <T> io(block: suspend () -> T): T = withContext(Dispatchers.IO) { block() }
