@@ -358,6 +358,7 @@ object ProactiveEngine {
 
     const val PARCEL_PROMPT_KO = "오늘 오는 택배 어디쯤 왔어?"
     const val PARCEL_PROMPT_EN = "Where are the parcels arriving today?"
+    const val PARCEL_PROMPT_AR = "أين وصلت الطرود التي ستصل اليوم؟"
     val PARCEL_PROMPT: String get() = tr(PARCEL_PROMPT_EN, PARCEL_PROMPT_KO, PARCEL_PROMPT_AR)
     private const val MEMORY_CHARS = 60
 
@@ -374,9 +375,11 @@ object ProactiveEngine {
     private fun weekday(d: LocalDate) = d.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.KOREAN)
 
     /** "11월 5일 목요일", or "Thu, Nov 5". */
-    private fun dayText(day: LocalDate): String =
-        if (Lang.korean) "${day.monthValue}월 ${day.dayOfMonth}일 ${weekday(day)}"
-        else day.format(java.time.format.DateTimeFormatter.ofPattern("EEE, MMM d", Locale.ENGLISH))
+    private fun dayText(day: LocalDate): String = when {
+        Lang.korean -> "${day.monthValue}월 ${day.dayOfMonth}일 ${weekday(day)}"
+        Lang.arabic -> day.format(java.time.format.DateTimeFormatter.ofPattern("EEE, d MMM", Locale("ar")))
+        else -> day.format(java.time.format.DateTimeFormatter.ofPattern("EEE, MMM d", Locale.ENGLISH))
+    }
 
     /** AskKinds.band (kept Korean in the data) as "in the morning". */
     private fun bandEn(band: String): String = when (band) {
@@ -384,6 +387,13 @@ object ProactiveEngine {
         "낮" -> "in the afternoon"
         "저녁" -> "in the evening"
         else -> "at night"
+    }
+
+    private fun bandAr(band: String): String = when (band) {
+        "아침" -> "في الصباح"
+        "낮" -> "بعد الظهر"
+        "저녁" -> "في المساء"
+        else -> "ليلاً"
     }
 
     /** The currency most of [payments] are in (KRW when there are none). */
@@ -399,9 +409,12 @@ object BriefingText {
     val TITLE: String get() = tr("Good morning", "좋은 아침이에요", "صباح الخير")
     const val TODAY_PROMPT_KO = "오늘 날씨, 일정, 택배, 밤사이 알림 한눈에 정리해줘"
     const val TODAY_PROMPT_EN = "Give me today's weather, schedule, parcels and overnight notifications at a glance"
+    const val TODAY_PROMPT_AR = "أعطني نظرة سريعة على طقس اليوم ومواعيده وطروده وإشعارات الليلة الماضية"
     const val REPLY_PROMPT_KO = "답장 필요한 알림 요약해줘"
     const val REPLY_PROMPT_EN = "Summarize the notifications that need a reply"
+    const val REPLY_PROMPT_AR = "لخّص الإشعارات التي تحتاج إلى رد"
     const val ROUTINE_PROMPT_EN = "Make a routine: every day"
+    const val ROUTINE_PROMPT_AR = "أنشئ روتيناً يومياً:"
     val TODAY_PROMPT: String get() = tr(TODAY_PROMPT_EN, TODAY_PROMPT_KO, TODAY_PROMPT_AR)
     val REPLY_PROMPT: String get() = tr(REPLY_PROMPT_EN, REPLY_PROMPT_KO, REPLY_PROMPT_AR)
 
