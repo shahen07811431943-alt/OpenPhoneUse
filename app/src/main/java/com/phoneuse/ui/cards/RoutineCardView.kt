@@ -58,9 +58,9 @@ fun RoutineCardView(card: RoutineCard, onAction: (CardAction) -> Unit, modifier:
     val missing = system.missingPermission(routine)
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        CardBox(padding = PaddingValues(0.dp), label = tr("Routine preview ${routine.title}", "루틴 미리보기 ${routine.title}")) {
+        CardBox(padding = PaddingValues(0.dp), label = tr("Routine preview ${routine.title}", "루틴 미리보기 ${routine.title}", "معاينة الروتين ${routine.title}")) {
             Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 8.dp)) {
-                Text(tr("New routine", "새 루틴"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = c.textSub)
+                Text(tr("New routine", "새 루틴", "روتين جديد"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = c.textSub)
                 Text(RoutineText.whenText(routine.trigger), Modifier.padding(top = 6.dp), fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = c.textSub)
                 Text(routine.title, Modifier.padding(top = 2.dp), fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold, color = c.text)
             }
@@ -68,9 +68,9 @@ fun RoutineCardView(card: RoutineCard, onAction: (CardAction) -> Unit, modifier:
             if (place != null) {
                 RadiusMap(place.lat, place.lng, place.radiusM, Modifier.fillMaxWidth().height(128.dp))
                 Column(Modifier.padding(horizontal = 16.dp)) {
-                    InfoRow(tr("Place", "장소"), listOfNotNull(place.name, card.placeAddress).joinToString(" · "), PlaceResolver.label(card.placeFrom), top = false)
-                    InfoRow(tr("Arrive / leave", "도착 / 떠날 때"), if (place.on == PlaceEdge.ENTER) tr("On arrival", "도착하면") else tr("On leaving", "떠나면"))
-                    InfoRow(tr("Radius", "범위"), radiusText(place.radiusM), mono = true)
+                    InfoRow(tr("Place", "장소", "مكان"), listOfNotNull(place.name, card.placeAddress).joinToString(" · "), PlaceResolver.label(card.placeFrom), top = false)
+                    InfoRow(tr("Arrive / leave", "도착 / 떠날 때", "الوصول / المغادرة"), if (place.on == PlaceEdge.ENTER) tr("On arrival", "도착하면", "عند الوصول") else tr("On leaving", "떠나면", "عند المغادرة"))
+                    InfoRow(tr("Radius", "범위", "نصف القطر"), radiusText(place.radiusM), mono = true)
                 }
             }
             val chips = RoutineText.conditionChips(routine.conditions)
@@ -83,10 +83,10 @@ fun RoutineCardView(card: RoutineCard, onAction: (CardAction) -> Unit, modifier:
                 val ask = routine.action as? RoutineAction.Ask
                 if (ask != null) {
                     // What actually runs on every trigger: the prompt itself; the model's steps only summarize it.
-                    Text(tr("What to run each time", "매번 실행할 내용"), Modifier.padding(top = 6.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = c.textSub)
+                    Text(tr("What to run each time", "매번 실행할 내용", "ما الذي يتم تشغيله في كل مرة"), Modifier.padding(top = 6.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = c.textSub)
                     Text(ask.prompt, Modifier.padding(top = 4.dp, bottom = 4.dp), fontSize = 14.sp, color = c.text)
                     if (ask.steps.isNotEmpty()) {
-                        Text(tr("Summary", "요약"), Modifier.padding(top = 4.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = c.textSub)
+                        Text(tr("Summary", "요약", "ملخص"), Modifier.padding(top = 4.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = c.textSub)
                         Steps(ask.steps)
                     }
                 } else {
@@ -94,16 +94,16 @@ fun RoutineCardView(card: RoutineCard, onAction: (CardAction) -> Unit, modifier:
                 }
             }
             Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 14.dp, top = 2.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                CardButton(tr("Edit", "고치기"), { onAction(CardAction.Prompt(tr("I want to edit this routine", "이 루틴 고칠래"))) }, Modifier.weight(1f))
+                CardButton(tr("Edit", "고치기", "تعديل"), { onAction(CardAction.Prompt(tr("I want to edit this routine", "이 루틴 고칠래", "أريد تعديل هذا الروتين"))) }, Modifier.weight(1f))
                 CardButton(
-                    if (saved) tr("Saved", "저장됨") else tr("Save routine", "루틴 저장"),
+                    if (saved) tr("Saved", "저장됨", "تم الحفظ") else tr("Save routine", "루틴 저장", "حفظ الروتين"),
                     {
                         if (!saved) {
                             scope.launch {
                                 if (system.edit { save(routine) }) {
-                                    Toast.makeText(context, tr("Routine saved. You can switch it on or off under Routines in the menu", "루틴을 저장했어요. 메뉴의 루틴에서 켜고 끌 수 있어요"), Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, tr("Routine saved. You can switch it on or off under Routines in the menu", "루틴을 저장했어요. 메뉴의 루틴에서 켜고 끌 수 있어요", "تم حفظ الروتين. يمكنك تشغيله أو إيقافه من قسم الروتينات في القائمة"), Toast.LENGTH_SHORT).show()
                                 } else {
-                                    Toast.makeText(context, tr("Couldn't save", "저장하지 못했어요"), Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, tr("Couldn't save", "저장하지 못했어요", "تعذّر الحفظ"), Toast.LENGTH_SHORT).show()
                                 }
                             }
                         }
