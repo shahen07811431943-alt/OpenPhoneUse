@@ -198,7 +198,7 @@ private fun Sheet(
     }
     val hint = when (mode) {
         QuickAskMode.FOLLOW_UP -> tr("Ask about the last result", "방금 결과에 이어서 물어보세요", "اسأل عن النتيجة السابقة")
-        QuickAskMode.REMEMBER -> tr("e.g. My locker code is on the fridge", "예: 우리 집 와이파이는 거실 공유기", "مثال: رمز خزانتي موجود على الثلاجة")
+        QuickAskMode.REMEMBER -> tr("e.g. Our home Wi-Fi router is in the living room", "예: 우리 집 와이파이는 거실 공유기", "مثال: جهاز توجيه شبكة Wi-Fi المنزلية في غرفة المعيشة")
         else -> tr("What should I do?", "무엇을 해 드릴까요?", "ما الذي تريد مني فعله؟")
     }
     Box(
