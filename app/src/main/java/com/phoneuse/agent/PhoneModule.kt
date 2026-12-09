@@ -216,7 +216,7 @@ internal class PhoneModule(
         if ((lat == null) != (lng == null)) throw IllegalArgumentException("near_lat and near_lng go together")
         if (lat != null && lat !in -90.0..90.0 || lng != null && lng !in -180.0..180.0) throw IllegalArgumentException("near_lat/near_lng out of range")
         val hits = places.search(query, lat, lng)
-        if (hits.isEmpty()) return ok("결과 없음. 더 정확한 이름이나 주소로 다시 찾아보세요.")
+        if (hits.isEmpty()) return ok(tr("No results. Try a more precise name or address.", "결과 없음. 더 정확한 이름이나 주소로 다시 찾아보세요.", "لم يتم العثور على نتائج. جرّب اسماً أو عنواناً أكثر دقة."))
         return ok(
             buildJsonArray {
                 for (p in hits) {
@@ -239,7 +239,7 @@ internal class PhoneModule(
         val text = args.str("text")?.replace(Regex("\\s+"), " ")?.trim()?.takeIf { it.isNotEmpty() }
             ?: throw IllegalArgumentException("text required")
         val at = ReminderTime.parse(time, now) ?: throw IllegalArgumentException("time must be HH:mm or ISO 8601 date-time ($time)")
-        if (!at.isAfter(now)) return fail("지난 시간이에요 ($time)")
+        if (!at.isAfter(now)) return fail(tr("That time has already passed ($time)", "지난 시간이에요 ($time)", "لقد مضى هذا الوقت ($time)"))
         if (!scheduler.canNotify()) {
             return permissionNeeded(
                 ReminderScheduler.PERMISSION_NEEDED, tr("Notifications", "알림", "الإشعارات"), scheduler.notifyPermissions(), PermissionCard.SETTINGS_NOTIFICATIONS,
