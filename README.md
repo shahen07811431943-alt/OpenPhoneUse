@@ -273,7 +273,7 @@ Issues and pull requests are welcome. Read **[CONTRIBUTING.md](CONTRIBUTING.md)*
 4. Test it with `ToolExecutor(..., registry = { ToolRegistry.modules(it) + MyModule(fake) })`.
 5. Update the expected names and hashes in `ToolSpecsPinTest`.
 
-You can also add a [benchmark task](CONTRIBUTING.md#add-a-benchmark-task) or a translation. App text is written as `tr("English", "한국어")`, so both languages sit side by side.
+You can also add a [benchmark task](CONTRIBUTING.md#add-a-benchmark-task) or a translation. App text is written as `tr("English", "한국어", "العربية")`, so English, Korean and Arabic translations sit side by side.
 
 ## License
 
