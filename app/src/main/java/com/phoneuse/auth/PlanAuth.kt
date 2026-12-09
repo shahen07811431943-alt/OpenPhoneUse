@@ -320,7 +320,7 @@ class PlanTokenClient(
                 val text = r.body?.string().orEmpty()
                 if (!r.isSuccessful) {
                     val code = errorCode(text)
-                    throw AuthException(tr("Sign-in server error (HTTP ${r.code}${code?.let { ", $it" }.orEmpty()})", "로그인 서버 오류 (HTTP ${r.code}${code?.let { ", $it" }.orEmpty()})", "خطأ في خادم تسجيل الدخول (HTTP ${r.code}${code?.let { \", $it\" }.orEmpty()})"), r.code, code)
+                    throw AuthException(tr("Sign-in server error (HTTP ${r.code}${code?.let { ", $it" }.orEmpty()})", "로그인 서버 오류 (HTTP ${r.code}${code?.let { ", $it" }.orEmpty()})", "خطأ في خادم تسجيل الدخول (HTTP ${r.code}${code?.let { ", $it" }.orEmpty()})"), r.code, code)
                 }
                 try {
                     json.parseToJsonElement(text).jsonObject
