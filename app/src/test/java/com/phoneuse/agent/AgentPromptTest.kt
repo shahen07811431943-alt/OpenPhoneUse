@@ -95,7 +95,8 @@ class AgentPromptTest {
         val i = AgentPrompt.INSTRUCTIONS
         assertTrue(i.startsWith("You are OpenPhoneUse, the user's everyday AI assistant on their phone."))
         assertTrue("Answer quality:" in i)
-        assertTrue("Reply in the language of the user's message" in i)
+        assertTrue("When the app language under \"Personalization\" is Arabic, reply in Arabic by default" in i)
+        assertTrue("When the app language is English or Korean, reply in the language of the user's message" in i)
         // finish's summary is the user-facing answer, not a one-liner.
         assertTrue("Never just \"Done\"" in i)
         assertFalse("call finish with a short summary" in i)
