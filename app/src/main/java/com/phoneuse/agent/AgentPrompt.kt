@@ -5,13 +5,13 @@ import com.phoneuse.i18n.tr
 import com.phoneuse.memory.MemoryRanker
 
 /** How long answers should be (settings "말투와 호칭"); [verbosity] is sent as the request's text.verbosity. */
-enum class AnswerLength(private val en: String, private val ko: String, val verbosity: String) {
-    SHORT("Short", "짧게", "low"),
-    NORMAL("Normal", "보통", "medium"),
-    LONG("Detailed", "자세히", "high"),
+enum class AnswerLength(private val en: String, private val ko: String, private val ar: String, val verbosity: String) {
+    SHORT("Short", "짧게", "قصير", "low"),
+    NORMAL("Normal", "보통", "عادي", "medium"),
+    LONG("Detailed", "자세히", "مفصّل", "high"),
     ;
 
-    val label: String get() = tr(en, ko)
+    val label: String get() = tr(en, ko, ar)
 }
 
 /** Settings "말투와 호칭" and "나에 대해 알려주기", put at the start of the prompt. */
@@ -31,7 +31,7 @@ data class Personalization(
 
 object AgentPrompt {
     /** For tool descriptions that ask for free text: the app language, unless the user writes in another. */
-    const val IN_USER_LANGUAGE = "in the user's language (the app language under Personalization unless the user writes in another)"
+    const val IN_USER_LANGUAGE = "in Arabic when the app language is Arabic; otherwise in the user's language (the app language under Personalization unless the user writes in another)"
 
     /** Settings can turn this off; then it and the remember tool are left out. */
     const val AUTO_REMEMBER = "When the user tells you a new fact about themselves, their family, places, tastes or habits, call remember."
