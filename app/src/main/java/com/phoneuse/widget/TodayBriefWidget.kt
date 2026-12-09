@@ -98,7 +98,7 @@ private fun Brief(state: BriefState) {
         if (roomy) {
             VSpace(6.dp)
             Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                WidgetSub(if (state.ai) tr("Written by AI from your phone", "폰 정보로 AI가 정리", "أعدّه AI اعتماداً على بيانات هاتفك") else tr("From your phone", "폰 정보로 정리", "من هاتفك"), modifier = GlanceModifier.defaultWeight(), size = 12.5f)
+                WidgetSub(if (state.ai) tr("Written by AI from your phone", "폰 정보로 AI가 정리", "أعدّه الذكاء الاصطناعي اعتماداً على بيانات هاتفك") else tr("From your phone", "폰 정보로 정리", "من هاتفك"), modifier = GlanceModifier.defaultWeight(), size = 12.5f)
                 HSpace(8.dp)
                 WidgetPill(
                     tr("More", "자세히", "المزيد"),
