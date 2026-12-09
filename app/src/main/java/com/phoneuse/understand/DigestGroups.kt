@@ -65,7 +65,7 @@ object DigestGroups {
     /** The one line above the digest saying why it may be incomplete, most important first; null when nothing to say. */
     fun notice(analysisOn: Boolean, hasModel: Boolean, limitReached: Boolean, pending: Int): String? = when {
         !analysisOn -> tr("Notification analysis is off", "알림 분석이 꺼져 있어요", "تحليل الإشعارات متوقف")
-        !hasModel -> tr("Connect an AI model to sort your notifications", "AI 모델을 연결하면 알림을 정리해 드려요", "اربط نموذج AI لتصنيف إشعاراتك")
+        !hasModel -> tr("Connect an AI model to sort your notifications", "AI 모델을 연결하면 알림을 정리해 드려요", "اربط نموذجاً للذكاء الاصطناعي لتصنيف إشعاراتك")
         limitReached -> tr("Today's analysis limit is reached", "오늘 분석 한도에 도달했어요", "تم بلوغ حد التحليل اليوم")
         pending > 0 -> tr("Sorting $pending", "${pending}개 정리 중", "جارٍ تصنيف $pending")
         else -> null
