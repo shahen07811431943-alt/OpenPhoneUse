@@ -197,7 +197,11 @@ internal class PhoneModule(
         if (!device.openUri(MapsIntents.launchUri(target)) && !(target.packageName != null && device.openUri(target.uri))) {
             return fail("$ROUTE failed")
         }
-        return context.settled("OK: ${MapsIntents.appName(target.packageName)}에서 경로를 열었어요", ROUTE, launched = target.packageName)
+        return context.settled(tr(
+            "OK: Opened directions in ${MapsIntents.appName(target.packageName)}.",
+            "OK: ${MapsIntents.appName(target.packageName)}에서 경로를 열었어요",
+            "تم فتح الاتجاهات في ${MapsIntents.appName(target.packageName)}.",
+        ), ROUTE, launched = target.packageName)
     }
 
     private suspend fun location(tool: LocationTool): ToolResult = when (val reply = tool.get()) {
