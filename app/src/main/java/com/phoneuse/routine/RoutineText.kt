@@ -17,7 +17,7 @@ object RoutineText {
     )
     private val SHORT_AR = mapOf(
         DayOfWeek.MONDAY to "اث", DayOfWeek.TUESDAY to "ثلا", DayOfWeek.WEDNESDAY to "أرب", DayOfWeek.THURSDAY to "خمي",
-        DayOfWeek.FRIDAY to "جمع", DayOfWeek.SATURDAY to "سبت", DayOfWeek.SUNDAY to "أحد",
+        DayOfWeek.FRIDAY to "جم", DayOfWeek.SATURDAY to "سبت", DayOfWeek.SUNDAY to "أحد",
     )
     private val FULL_AR = mapOf(
         DayOfWeek.MONDAY to "الاثنين", DayOfWeek.TUESDAY to "الثلاثاء", DayOfWeek.WEDNESDAY to "الأربعاء", DayOfWeek.THURSDAY to "الخميس",
