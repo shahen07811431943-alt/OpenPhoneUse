@@ -86,9 +86,9 @@ object UsageText {
 
     val KIND_NAMES get() = mapOf(
         RequestKind.DEVICE to tr("Phone control", "폰 조작", "التحكم بالهاتف"),
-        RequestKind.CHAT to tr("Chat", "대화", "المحادثة"),
+        RequestKind.CHAT to tr("Chat", "대화", "المحادثة", "المحادثة"),
         RequestKind.SEARCH to tr("Search", "검색", "البحث"),
-        RequestKind.ROUTINE to tr("Routines", "루틴", "الروتينات"),
+        RequestKind.ROUTINE to tr("Routines", "루틴", "الروتينات", "الروتينات"),
         RequestKind.UNDERSTAND to tr("Notification analysis", "알림 분석", "تحليل الإشعارات"),
     )
 
@@ -97,7 +97,7 @@ object UsageText {
         val input = days.sumOf { it.inputTokens }
         val output = days.sumOf { it.outputTokens }
         if (input == 0 && output == 0) return null
-        return tr("%,d tokens in, %,d out".format(input, output), "입력 %,d · 출력 %,d 토큰".format(input, output), "\"%,d رمزاً وارداً، %,d رمزاً صادراً\".format(input, output)")
+        return tr("%,d tokens in, %,d out".format(input, output), "입력 %,d · 출력 %,d 토큰".format(input, output), "\"%,d رمزاً وارداً، %,d رمزاً صادراً\".format(input, output)", "%,d رمزاً وارداً، %,d رمزاً صادراً".format(input, output))
     }
 }
 
@@ -127,7 +127,7 @@ fun UsageScreen(
             Modifier.fillMaxWidth().height(56.dp).padding(start = 6.dp, end = 6.dp, top = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconBtn(PuIcons.Back, tr("Back", "뒤로", "رجوع"), onBack)
+            IconBtn(PuIcons.Back, tr("Back", "뒤로", "رجوع", "رجوع"), onBack)
             Text(tr("Usage", "사용량", "الاستخدام"), Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = c.text, textAlign = TextAlign.Center)
             Spacer(Modifier.width(44.dp))
         }
