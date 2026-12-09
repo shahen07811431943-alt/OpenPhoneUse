@@ -28,7 +28,7 @@ object RoutineText {
         days == WEEKDAYS -> tr("Weekdays", "평일", "أيام الأسبوع")
         days == WEEKEND -> tr("Weekends", "주말", "عطلة نهاية الأسبوع")
         days.size == 1 -> tr(FULL_EN.getValue(days.first()) + "s", SHORT.getValue(days.first()) + "요일", FULL_AR.getValue(days.first()))
-        else -> days.sorted().joinToString(tr(", ", "·")) { dayLabel(it) }
+        else -> days.sorted().joinToString(tr(", ", "·", " · ")) { dayLabel(it) }
     }
 
     fun clock(hour: Int, minute: Int) = "%02d:%02d".format(hour, minute)
@@ -57,7 +57,7 @@ object RoutineText {
     /** "30분", "1시간", "1시간 30분". */
     fun minutes(m: Int): String = when {
         m < 60 -> tr("$m min", "${m}분", "${m} دقيقة")
-        m % 60 == 0 -> tr(if (m / 60 == 1) "1 hour" else "${m / 60} hours", "${m / 60}시간")
+        m % 60 == 0 -> tr(if (m / 60 == 1) "1 hour" else "${m / 60} hours", "${m / 60}시간", if (m / 60 == 1) "ساعة واحدة" else "${m / 60} ساعة")
         else -> tr("${m / 60} h ${m % 60} min", "${m / 60}시간 ${m % 60}분", "${m / 60} ساعة و${m % 60} دقيقة")
     }
 
