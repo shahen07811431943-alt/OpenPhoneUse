@@ -52,7 +52,7 @@ internal class RoutineModule(private val access: RoutineAccess?) : ToolModule {
             if (trigger.number("lat") == null || trigger.number("lng") == null) {
                 val name = trigger.text("name")?.trim()?.takeIf { it.isNotEmpty() } ?: return fail(tr("Routine error: trigger.name is empty", "루틴 오류: trigger.name이 비었어요", "خطأ في الروتين: قيمة trigger.name فارغة"))
                 val found = PlaceResolver(a.places, a.memories).resolve(name) ?: return fail(
-                    tr("Could not find the location for '$name' in memory or map search. Ask the user for an address, then call again with lat/lng.", "장소 '$name'의 위치를 기억에서도 지도 검색에서도 찾지 못했어요. 사용자에게 주소를 물어본 뒤 lat/lng를 넣어 다시 부르세요.", "تعذّر العثور على موقع «$name» في الذاكرة أو عبر البحث على الخريطة. اطلب من المستخدم عنواناً، ثم أعد الاستدعاء باستخدام lat/lng."),
+                    "장소 '$name'의 위치를 기억에서도 지도 검색에서도 찾지 못했어요. 사용자에게 주소를 물어본 뒤 lat/lng를 넣어 다시 부르세요.",
                 )
                 placeFrom = found.from
                 placeAddress = found.address
