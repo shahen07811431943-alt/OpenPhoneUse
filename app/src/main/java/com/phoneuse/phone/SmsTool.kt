@@ -44,7 +44,7 @@ class SmsTool(
         } catch (e: SecurityException) {
             return READ_NEEDED
         }
-        if (hits.isEmpty()) return MessagingReply.Ok(if (q == null) "최근 ${d}일 동안 문자가 없어요." else "최근 ${d}일 문자 중 '$q'가 들어간 것이 없어요.")
+        if (hits.isEmpty()) return MessagingReply.Ok(if (q == null) tr("No text messages in the last $d days.", "최근 ${d}일 동안 문자가 없어요.", "لا توجد رسائل نصية خلال آخر $d يوماً.") else tr("No text messages containing '$q' in the last $d days.", "최근 ${d}일 문자 중 '$q'가 들어간 것이 없어요.", "لا توجد رسائل نصية تحتوي على '$q' خلال آخر $d يوماً."))
         return MessagingReply.Ok(
             buildJsonArray {
                 for (m in hits) {
@@ -71,18 +71,18 @@ class SmsTool(
             Recipient.NeedsContacts -> return MessagingReply.PermissionNeeded(ContactsTool.LABEL, ContactsTool.PERMISSIONS)
         }
         val text = body.trim()
-        if (text.isEmpty()) return MessagingReply.Failed("body가 비었어요")
-        if (text.length > MAX_SEND) return MessagingReply.Failed("문자가 너무 길어요 (최대 ${MAX_SEND}자)")
+        if (text.isEmpty()) return MessagingReply.Failed(tr("The message body is empty.", "body가 비었어요", "نص الرسالة فارغ."))
+        if (text.length > MAX_SEND) return MessagingReply.Failed(tr("The text message is too long (maximum $MAX_SEND characters).", "문자가 너무 길어요 (최대 ${MAX_SEND}자)", "الرسالة النصية طويلة جداً (الحد الأقصى $MAX_SEND حرفاً)."))
         if (!source.canSend()) return SEND_NEEDED
         // The whole text and the number actually sent: the card is the only check on what goes out.
         if (!confirm(who, confirmSummary(who.shown, text))) return MessagingReply.Cancelled
         return try {
             source.send(who.number, text)
-            MessagingReply.Ok("OK: ${who.shown}에 문자를 보냈어요.")
+            MessagingReply.Ok(tr("OK: Sent a text message to ${who.shown}.", "OK: ${who.shown}에 문자를 보냈어요.", "تم إرسال رسالة نصية إلى ${who.shown}."))
         } catch (e: SecurityException) {
             SEND_NEEDED
         } catch (e: java.io.IOException) {
-            MessagingReply.Failed("문자를 보내지 못했어요 (${e.message ?: "전송 실패"})")
+            MessagingReply.Failed(tr("Could not send the text message (${e.message ?: "send failed"}).", "문자를 보내지 못했어요 (${e.message ?: "전송 실패"})", "تعذّر إرسال الرسالة النصية (${e.message ?: "فشل الإرسال"})."))
         }
     }
 
