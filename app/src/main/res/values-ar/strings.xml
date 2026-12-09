@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="accessibility_service_description">يقرأ OpenPhoneUse الشاشة ويتحكم بالتطبيقات نيابةً عنك.</string>
+    <!-- أدوات الشاشة الرئيسية -->
+    <string name="widget_ask_label">شريط السؤال</string>
+    <string name="widget_ask_description">اكتب مهمة أو قلها، وتقترح عليك الاختصارات ما يمكنك طلبه الآن</string>
+    <string name="widget_ask_preview">اسألني عن أي شيء</string>
+    <string name="widget_live_label">المهمة الحالية</string>
+    <string name="widget_live_description">تابع المهمة الحالية خطوة بخطوة وأوقفها من الشاشة الرئيسية</string>
+    <string name="widget_live_preview">جارٍ تشغيل توفير البطارية · الخطوة 2</string>
+    <string name="widget_brief_label">موجز اليوم</string>
+    <string name="widget_brief_description">ملخص AI لبقية يومك، يتم تحديثه في الخلفية</string>
+    <string name="widget_brief_preview">التالي: اجتماع الفريق الساعة 15:00، وبعده موعد آخر. المنبه 07:00.</string>
+    <string name="widget_actions_label">إجراءات سريعة</string>
+    <string name="widget_actions_description">اختصارات بنقرة واحدة للطلبات المحفوظة</string>
+    <string name="widget_actions_preview">صامت لمدة ساعة · الانتقال إلى المنزل</string>
+    <string name="widget_routines_label">الروتين</string>
+    <string name="widget_routines_description">روتيناتك مع موعد التشغيل التالي وزر للتشغيل</string>
+    <string name="widget_memory_label">تذكّر هذا</string>
+    <string name="widget_memory_description">دوّن شيئاً ليحتفظ به OpenPhoneUse في ذاكرته</string>
+    <string name="widget_memory_preview">تذكّر هذا</string>
+    <string name="widget_actions_preview_1">صامت لمدة ساعة</string>
+    <string name="widget_actions_preview_2">العودة إلى المنزل</string>
+    <string name="widget_actions_preview_3">التنبيهات</string>
+    <string name="widget_actions_preview_4">غداً</string>
+    <string name="widget_actions_preview_5">منبه 7:00</string>
+    <string name="widget_actions_preview_6">توفير البطارية</string>
+    <string name="widget_live_preview_title">توفير البطارية</string>
+    <string name="widget_live_preview_stop">إيقاف</string>
+    <string name="widget_brief_preview_date">الثلاثاء، 11 نوفمبر · قبل 5 دقائق</string>
+    <string name="widget_brief_preview_source">كتبه AI اعتماداً على هاتفك</string>
+    <string name="widget_brief_preview_more">المزيد</string>
+    <string name="widget_routines_preview_count">2 مفعّلان</string>
+    <string name="widget_routines_preview_1_title">موجز الصباح</string>
+    <string name="widget_routines_preview_1_when">اليوم 07:00 · كل يوم 07:00</string>
+    <string name="widget_routines_preview_2_title">الاستعداد للنوم</string>
+    <string name="widget_routines_preview_2_when">اليوم 23:00 · كل يوم 23:00</string>
+    <string name="widget_memory_preview_title">الذاكرة</string>
+    <string name="widget_memory_preview_1">عيد ميلاد أمي: 12 مارس</string>
+    <string name="widget_memory_preview_2">المكتب: غانغنام</string>
+    <string name="widget_memory_preview_count">24 محفوظة</string>
+</resources>
