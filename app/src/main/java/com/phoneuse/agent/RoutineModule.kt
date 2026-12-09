@@ -48,9 +48,9 @@ internal class RoutineModule(private val access: RoutineAccess?) : ToolModule {
         var placeAddress: String? = null
         val trigger = raw["trigger"] as? JsonObject
         if (trigger != null && trigger.text("type")?.lowercase() == "place") {
-            if (!a.placesSupported) return fail("이 기기에서 못 씀: 장소 루틴은 Google Play 서비스가 필요해요. 사용자에게 그렇게 말하고 다른 트리거(시간 등)를 제안하세요.")
+            if (!a.placesSupported) return fail(tr("Not supported on this device: place-based routines require Google Play services. Tell the user and suggest another trigger, such as time.", "이 기기에서 못 씀: 장소 루틴은 Google Play 서비스가 필요해요. 사용자에게 그렇게 말하고 다른 트리거(시간 등)를 제안하세요.", "غير مدعوم على هذا الجهاز: تتطلب الروتينات المعتمدة على الموقع خدمات Google Play. أخبر المستخدم واقترح مشغّلاً آخر مثل الوقت."))
             if (trigger.number("lat") == null || trigger.number("lng") == null) {
-                val name = trigger.text("name")?.trim()?.takeIf { it.isNotEmpty() } ?: return fail("루틴 오류: trigger.name이 비었어요")
+                val name = trigger.text("name")?.trim()?.takeIf { it.isNotEmpty() } ?: return fail(tr("Routine error: trigger.name is empty", "루틴 오류: trigger.name이 비었어요", "خطأ في الروتين: قيمة trigger.name فارغة"))
                 val found = PlaceResolver(a.places, a.memories).resolve(name) ?: return fail(
                     "장소 '$name'의 위치를 기억에서도 지도 검색에서도 찾지 못했어요. 사용자에게 주소를 물어본 뒤 lat/lng를 넣어 다시 부르세요.",
                 )
@@ -67,7 +67,7 @@ internal class RoutineModule(private val access: RoutineAccess?) : ToolModule {
         if (sentence != null) routine = JsonObject(routine + ("sentence" to JsonPrimitive(sentence.take(MAX_SENTENCE))))
         val parsed = when (val p = RoutineJson.parse(routine, fromModel = true)) {
             is RoutineParse.Ok -> p.routine
-            is RoutineParse.Error -> return fail("루틴 오류: ${p.reason}. 고쳐서 다시 부르세요.")
+            is RoutineParse.Error -> return fail(tr("Routine error: ${p.reason}. Fix it and try again.", "루틴 오류: ${p.reason}. 고쳐서 다시 부르세요.", "خطأ في الروتين: ${p.reason}. أصلح الخطأ وحاول مرة أخرى."))
         }
         val permission = try {
             a.permissionFor(parsed)
@@ -76,12 +76,13 @@ internal class RoutineModule(private val access: RoutineAccess?) : ToolModule {
         }
         val card = RoutineCard(RoutineJson.encode(parsed, forModel = true), placeFrom, placeAddress, permission)
         val steps = RoutineText.steps(parsed.action).joinToString(", ") { it.text }
-        val need = permission?.let { tr(" This routine also needs the ${it.label} permission to fire (the [Allow permission] button under the card).", " 이 루틴이 울리려면 ${it.label} 권한도 필요해요(카드 아래 [권한 허용]).") }.orEmpty()
+        val need = permission?.let { tr(" This routine also needs the ${it.label} permission to fire (the [Allow permission] button under the card).", " 이 루틴이 울리려면 ${it.label} 권한도 필요해요(카드 아래 [권한 허용]).", " ويحتاج هذا الروتين أيضاً إلى إذن ${it.label} ليعمل (زر [السماح بالإذن] أسفل البطاقة).") }.orEmpty()
         return ToolResult(
             tr(
                 "OK: a preview card is showing (${RoutineText.whenText(parsed.trigger)} -> $steps). Not saved yet: the user must tap [Save routine] on the card.$need Tell them briefly, then call finish.",
                 "OK: 미리보기 카드를 띄웠어요 (${RoutineText.whenText(parsed.trigger)} → $steps). 아직 저장 안 됐어요: 사용자가 카드의 " +
                     "[루틴 저장]을 눌러야 저장돼요.$need 짧게 안내하고 finish 하세요.",
+                "حسناً: تظهر بطاقة معاينة (${RoutineText.whenText(parsed.trigger)} → $steps). لم يُحفظ الروتين بعد: يجب الضغط على [حفظ الروتين] في البطاقة.$need أخبر المستخدم بذلك باختصار، ثم أنهِ المهمة.",
             ),
             null, null, null,
             card = card,

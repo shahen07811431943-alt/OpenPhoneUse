@@ -176,11 +176,11 @@ class AgentLoop(
         } catch (e: CancellationException) {
             throw e
         } catch (e: ServiceUnavailableException) {
-            AgentEvent.Failed(tr("Accessibility service was turned off", "접근성 서비스가 꺼졌어요"))
+            AgentEvent.Failed(tr("Accessibility service was turned off", "접근성 서비스가 꺼졌어요", "تم إيقاف خدمة إمكانية الوصول"))
         } catch (e: Fail) {
             AgentEvent.Failed(e.message, e.code)
         } catch (e: Exception) {
-            AgentEvent.Failed(tr("Error: ${e.message}", "오류: ${e.message}"))
+            AgentEvent.Failed(tr("Error: ${e.message}", "오류: ${e.message}", "خطأ: ${e.message}"))
         } finally {
             steering.close()
         }
@@ -229,7 +229,7 @@ class AgentLoop(
             emit(AgentEvent.DeviceUse)
             deviceUsed = true
             val observed = executor.observe()
-            current = observed.screen ?: throw Fail(tr("Error: couldn't read the screen", "오류: 화면을 읽지 못했어요"))
+            current = observed.screen ?: throw Fail(tr("Error: couldn't read the screen", "오류: 화면을 읽지 못했어요", "خطأ: تعذّرت قراءة الشاشة"))
             journal.revisit(0, "start", observed.screen)
             addOutput(InputItem.UserText(observed.output), observed.screen)
             observed.screenshot?.let { addImage(input, it) }
@@ -293,7 +293,7 @@ class AgentLoop(
         var overflowRetried = false
         while (true) {
             addSteering(input)
-            if (step >= maxSteps) throw Fail(tr("Step limit exceeded", "단계 한도 초과"))
+            if (step >= maxSteps) throw Fail(tr("Step limit exceeded", "단계 한도 초과", "تم تجاوز الحد الأقصى للخطوات"))
             step++
             emit(AgentEvent.Thinking)
             trimToBudget()
@@ -353,7 +353,7 @@ class AgentLoop(
             if (turn.calls.isEmpty()) {
                 reportTimings()
                 // An empty reply is a fault (a response we failed to read), never a silent success.
-                val text = turn.text ?: throw Fail(tr("Error: the model's reply was empty. Please try again", "오류: 모델 답이 비어 있어요. 다시 시도해 주세요"))
+                val text = turn.text ?: throw Fail(tr("Error: the model's reply was empty. Please try again", "오류: 모델 답이 비어 있어요. 다시 시도해 주세요", "خطأ: رد النموذج فارغ. حاول مرة أخرى"))
                 // The user wrote while this answer was being written: it goes on with the new instruction.
                 if (!steering.closeIfEmpty()) {
                     input += turn.reasoning
@@ -389,7 +389,7 @@ class AgentLoop(
                 if (call.name in WORK_TOOLS) worked = true
                 // finish is reported once, by the Finished event below; a card shows itself.
                 val description = describe(call, current)
-                val tipDescription = if (Lang.korean) description else describe(call, current, korean = true)
+                val tipDescription = if (Lang.korean || Lang.arabic) description else describe(call, current, korean = true, arabic = false)
                 if (call.name !in QUIET_TOOLS) emit(AgentEvent.Acting(description))
 
                 val screenBefore = current
@@ -484,7 +484,7 @@ class AgentLoop(
         val doneWhen = (args["done_when"] as? JsonPrimitive)?.content
         val steps = ((args["max_steps"] as? JsonPrimitive)?.content?.toIntOrNull() ?: Helper.DEFAULT_STEPS)
             .coerceIn(1, Helper.MAX_STEPS)
-        emit(AgentEvent.Acting(tr("Quick helper: ${task.take(60)}", "빠른 도우미: ${task.take(60)}")))
+        emit(AgentEvent.Acting(tr("Quick helper: ${task.take(60)}", "빠른 도우미: ${task.take(60)}", "المساعد السريع: ${task.take(60)}")))
         return helper.run(
             task, doneWhen, steps,
             onAction = { c, screen -> emit(AgentEvent.Acting("⚡ " + describe(c, screen))) },
@@ -623,7 +623,7 @@ class AgentLoop(
     } catch (e: ModelException) {
         val status = e.status
         when {
-            status == 401 || status == 403 -> throw Fail(e.message ?: tr("Authentication failed", "인증에 실패했어요"))
+            status == 401 || status == 403 -> throw Fail(e.message ?: tr("Authentication failed", "인증에 실패했어요", "فشل التحقق من الهوية"))
             ModelRetry.contextOverflow(e) -> throw Overflow(e)
             else -> throw Fail(ModelRetry.message(e), e.code)
         }
@@ -683,21 +683,25 @@ class AgentLoop(
                 if (node?.password == true || SECRET_FIELD.containsMatchIn(hay)) return null
                 val label = listOfNotNull(node?.hint, node?.contentDescription).firstOrNull { it.isNotBlank() }
                     ?: node?.viewId?.substringAfterLast('/')?.takeIf { it.isNotBlank() }
-                if (label != null) "입력: ${label.trim().take(30)}" else "입력"
+                if (label != null) if (Lang.arabic) "إدخال: ${label.trim().take(30)}" else "입력: ${label.trim().take(30)}" else if (Lang.arabic) "إدخال" else "입력"
             }
             "open_uri" -> {
                 val uri = (args?.get("uri") as? JsonPrimitive)?.content.orEmpty()
                 val head = Regex("^[A-Za-z][A-Za-z0-9+.-]*:(//[^/?#]*)?").find(uri)?.value
-                if (head != null) "링크 열기: $head" else "링크 열기"
+                if (head != null) if (Lang.arabic) "فتح رابط: $head" else "링크 열기: $head" else if (Lang.arabic) "فتح رابط" else "링크 열기"
             }
             // A batch may type; keep only that it was one.
-            "batch" -> VERBS["batch"]?.second
+            "batch" -> if (Lang.arabic) ARABIC_VERBS["batch"] else VERBS["batch"]?.second
             else -> description
         }
     }
 
-    private fun describe(call: InputItem.FunctionCall, current: CompressedScreen?, korean: Boolean = Lang.korean): String {
-        val verb = VERBS[call.name]?.let { if (korean) it.second else it.first } ?: call.name
+    private fun describe(call: InputItem.FunctionCall, current: CompressedScreen?, korean: Boolean = Lang.korean, arabic: Boolean = Lang.arabic): String {
+        val verb = when {
+            arabic -> ARABIC_VERBS[call.name] ?: "استخدام أداة متصلة"
+            korean -> VERBS[call.name]?.second ?: call.name
+            else -> VERBS[call.name]?.first ?: call.name
+        }
         val args = try {
             Json.parseToJsonElement(call.argumentsJson) as? JsonObject
         } catch (e: Exception) {
@@ -789,6 +793,74 @@ class AgentLoop(
             "move_file" to ("Move file" to "파일 옮기기"), "move_files" to ("Move files" to "파일 여러 개 옮기기"),
             "copy_file" to ("Copy file" to "파일 복사"), "rename_file" to ("Rename file" to "이름 바꾸기"),
             "trash_files" to ("Move to trash" to "휴지통으로 옮기기"),
+        )
+
+        /** Arabic labels for user-visible action progress; tool names and wire identifiers stay unchanged. */
+        val ARABIC_VERBS: Map<String, String> = mapOf(
+            "update_plan" to "الخطة",
+            "tap" to "نقر",
+            "long_press" to "ضغط مطوّل",
+            "type_text" to "كتابة",
+            "scroll" to "تمرير",
+            "swipe" to "سحب",
+            "pinch" to "تكبير/تصغير",
+            "rotate" to "تدوير",
+            "two_finger_swipe" to "سحب بإصبعين",
+            "press_key" to "ضغط مفتاح",
+            "open_app" to "فتح تطبيق",
+            "open_uri" to "فتح رابط",
+            "list_apps" to "قائمة التطبيقات",
+            "screenshot" to "لقطة شاشة",
+            "wait" to "انتظار",
+            "batch" to "تنفيذ سلسلة إجراءات",
+            "ask_user" to "سؤال",
+            "hand_to_user" to "إعادة التحكم إليك",
+            "finish" to "إنهاء",
+            "remember" to "حفظ في الذاكرة",
+            "forget" to "حذف من الذاكرة",
+            "recall" to "استرجاع من الذاكرة",
+            "search_conversations" to "البحث في المحادثات السابقة",
+            "get_location" to "تحديد موقعي",
+            "geocode" to "البحث عن مكان",
+            "open_route" to "فتح الاتجاهات",
+            "remind_at" to "جدولة تذكير",
+            "make_routine" to "إنشاء روتين",
+            "list_dir" to "عرض المجلد",
+            "search_files" to "البحث عن ملفات",
+            "file_info" to "تفاصيل الملف",
+            "mkdir" to "إنشاء مجلد",
+            "move_file" to "نقل ملف",
+            "move_files" to "نقل ملفات",
+            "copy_file" to "نسخ ملف",
+            "rename_file" to "إعادة تسمية ملف",
+            "trash_files" to "نقل إلى سلة المهملات",
+            "get_location" to "تحديد الموقع",
+            "geocode" to "البحث عن مكان",
+            "find_contact" to "البحث عن جهة اتصال",
+            "call" to "إجراء مكالمة",
+            "calendar_list" to "عرض مواعيد التقويم",
+            "calendar_add" to "إضافة موعد إلى التقويم",
+            "next_alarm" to "عرض المنبه التالي",
+            "set_alarm" to "ضبط منبه",
+            "set_timer" to "تشغيل مؤقت",
+            "photos_find" to "البحث عن صور",
+            "photos_look" to "فحص الصور",
+            "photos_album" to "إنشاء ألبوم صور",
+            "set_wallpaper" to "تغيير خلفية الشاشة",
+            "notifications_recent" to "عرض الإشعارات",
+            "dismiss_notifications" to "مسح الإشعارات",
+            "sms_search" to "البحث في الرسائل النصية",
+            "send_sms" to "إرسال رسالة نصية",
+            "recent_calls" to "عرض سجل المكالمات",
+            "add_contact" to "إضافة جهة اتصال",
+            "flashlight" to "التحكم بالمصباح",
+            "set_volume" to "ضبط مستوى الصوت",
+            "media_control" to "التحكم بالوسائط",
+            "device_status" to "حالة الجهاز",
+            "battery_status" to "حالة البطارية",
+            "delegate" to "تفويض المهمة",
+            "get_screen" to "فحص الشاشة",
+            "show_card" to "عرض بطاقة",
         )
     }
 }

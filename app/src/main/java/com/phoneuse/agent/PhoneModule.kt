@@ -197,7 +197,11 @@ internal class PhoneModule(
         if (!device.openUri(MapsIntents.launchUri(target)) && !(target.packageName != null && device.openUri(target.uri))) {
             return fail("$ROUTE failed")
         }
-        return context.settled("OK: ${MapsIntents.appName(target.packageName)}에서 경로를 열었어요", ROUTE, launched = target.packageName)
+        return context.settled(tr(
+            "OK: Opened directions in ${MapsIntents.appName(target.packageName)}.",
+            "OK: ${MapsIntents.appName(target.packageName)}에서 경로를 열었어요",
+            "تم فتح الاتجاهات في ${MapsIntents.appName(target.packageName)}.",
+        ), ROUTE, launched = target.packageName)
     }
 
     private suspend fun location(tool: LocationTool): ToolResult = when (val reply = tool.get()) {
@@ -205,7 +209,7 @@ internal class PhoneModule(
             lastLocation = LatLng(reply.lat, reply.lng)
             ok(reply.text)
         }
-        LocationReply.PermissionNeeded -> permissionNeeded(reply.text, tr("Location", "위치"), LocationTool.PERMISSIONS)
+        LocationReply.PermissionNeeded -> permissionNeeded(reply.text, tr("Location", "위치", "الموقع"), LocationTool.PERMISSIONS)
         is LocationReply.Failed -> ok(reply.text)
     }
 
@@ -216,7 +220,7 @@ internal class PhoneModule(
         if ((lat == null) != (lng == null)) throw IllegalArgumentException("near_lat and near_lng go together")
         if (lat != null && lat !in -90.0..90.0 || lng != null && lng !in -180.0..180.0) throw IllegalArgumentException("near_lat/near_lng out of range")
         val hits = places.search(query, lat, lng)
-        if (hits.isEmpty()) return ok("결과 없음. 더 정확한 이름이나 주소로 다시 찾아보세요.")
+        if (hits.isEmpty()) return ok(tr("No results. Try a more precise name or address.", "결과 없음. 더 정확한 이름이나 주소로 다시 찾아보세요.", "لم يتم العثور على نتائج. جرّب اسماً أو عنواناً أكثر دقة."))
         return ok(
             buildJsonArray {
                 for (p in hits) {
@@ -239,21 +243,21 @@ internal class PhoneModule(
         val text = args.str("text")?.replace(Regex("\\s+"), " ")?.trim()?.takeIf { it.isNotEmpty() }
             ?: throw IllegalArgumentException("text required")
         val at = ReminderTime.parse(time, now) ?: throw IllegalArgumentException("time must be HH:mm or ISO 8601 date-time ($time)")
-        if (!at.isAfter(now)) return fail("지난 시간이에요 ($time)")
+        if (!at.isAfter(now)) return fail(tr("That time has already passed ($time)", "지난 시간이에요 ($time)", "لقد مضى هذا الوقت ($time)"))
         if (!scheduler.canNotify()) {
             return permissionNeeded(
-                ReminderScheduler.PERMISSION_NEEDED, tr("Notifications", "알림"), scheduler.notifyPermissions(), PermissionCard.SETTINGS_NOTIFICATIONS,
+                ReminderScheduler.PERMISSION_NEEDED, tr("Notifications", "알림", "الإشعارات"), scheduler.notifyPermissions(), PermissionCard.SETTINGS_NOTIFICATIONS,
             )
         }
         // In a run that read third-party text, the user sees the text before it becomes our own notification.
         if ((tainted() || historyTainted) &&
-            gate?.confirm(RiskCategory.CHANGE, tr("Schedule reminder: ${ReminderTime.describe(at, now)} \"${text.take(MAX_TEXT)}\"", "알림 예약: ${ReminderTime.describe(at, now)} \"${text.take(MAX_TEXT)}\"")) == false
+            gate?.confirm(RiskCategory.CHANGE, tr("Schedule reminder: ${ReminderTime.describe(at, now)} \"${text.take(MAX_TEXT)}\"", "알림 예약: ${ReminderTime.describe(at, now)} \"${text.take(MAX_TEXT)}\"", "جدولة تذكير: ${ReminderTime.describe(at, now)} \"${text.take(MAX_TEXT)}\"")) == false
         ) {
             return ToolResult("CANCELLED by user", null, null, null)
         }
         val exact = scheduler.oneShot(at.toInstant(), text.take(MAX_TEXT))
-        val late = if (exact) "" else " 정확한 시각 알림이 허용되지 않아 몇 분 늦게 울릴 수 있어요. 사용자에게 그렇게 알려 주세요."
-        return ok("OK: ${ReminderTime.describe(at, now)}에 알림을 예약했어요 (알람이 아니라 앱 알림).$late")
+        val late = if (exact) "" else tr(" Exact-time notifications are not allowed, so it may sound a few minutes late. Tell the user.", " 정확한 시각 알림이 허용되지 않아 몇 분 늦게 울릴 수 있어요. 사용자에게 그렇게 알려 주세요.", " لا يُسمح بالإشعارات في الوقت الدقيق، لذا قد يصدر التنبيه متأخراً ببضع دقائق. أخبر المستخدم بذلك.")
+        return ok(tr("OK: reminder scheduled for ${ReminderTime.describe(at, now)} (an app notification, not an alarm).$late", "OK: ${ReminderTime.describe(at, now)}에 알림을 예약했어요 (알람이 아니라 앱 알림).$late", "حسناً: تمت جدولة التذكير عند ${ReminderTime.describe(at, now)} (إشعار من التطبيق وليس منبهاً).$late"))
     }
 
     private suspend fun <T> io(block: suspend () -> T): T = withContext(Dispatchers.IO) { block() }

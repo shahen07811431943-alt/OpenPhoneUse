@@ -5,8 +5,11 @@ import com.phoneuse.routine.RoutineAction
 import com.phoneuse.routine.Trigger
 import com.phoneuse.routine.DeviceKind
 import com.phoneuse.ui.LaunchToken
+import com.phoneuse.i18n.Lang
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Assert.assertFalse
 import org.junit.Test
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -73,6 +76,22 @@ class WidgetLogicTest {
         assertEquals("5분 전", WidgetText.ago(t, t - 5 * 60_000))
         assertEquals("3시간 전", WidgetText.ago(t, t - 3 * 3_600_000))
         assertEquals("방금", WidgetText.ago(t, t + 60_000))
+    }
+
+    @Test
+    fun widgetDateUsesArabicWeekdayAndMonthWhenArabicIsSelected() {
+        val wasArabic = Lang.arabic
+        val wasKorean = Lang.korean
+        try {
+            Lang.arabic = true
+            Lang.korean = false
+            val date = WidgetText.date(now)
+            assertTrue(date.any { it in '\u0600'..'\u06FF' })
+            assertFalse(date.contains("Mon") || date.contains("Nov"))
+        } finally {
+            Lang.arabic = wasArabic
+            Lang.korean = wasKorean
+        }
     }
 
     @Test

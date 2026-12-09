@@ -1,6 +1,7 @@
 package com.phoneuse.voice
 
 import com.phoneuse.app.VoiceLanguage
+import com.phoneuse.i18n.Lang
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -154,7 +155,24 @@ class VoiceStateTest {
     @Test fun languageFollowsTheVoiceSettingThenTheDevice() {
         assertEquals("ko-KR", speechLanguageTag(VoiceLanguage.KOREAN, Locale.US))
         assertEquals("en-US", speechLanguageTag(VoiceLanguage.ENGLISH, Locale.KOREA))
+        assertEquals("ar", speechLanguageTag(VoiceLanguage.ARABIC, Locale.US))
         assertEquals("ja-JP", speechLanguageTag(VoiceLanguage.SYSTEM, Locale.JAPAN))
+    }
+
+    @Test fun systemDictationFollowsTheSelectedArabicOrKoreanAppLanguage() {
+        val wasArabic = Lang.arabic
+        val wasKorean = Lang.korean
+        try {
+            Lang.arabic = true
+            Lang.korean = false
+            assertEquals("ar", speechLanguageTag(VoiceLanguage.SYSTEM, Locale.US))
+            Lang.arabic = false
+            Lang.korean = true
+            assertEquals("ko", speechLanguageTag(VoiceLanguage.SYSTEM, Locale.US))
+        } finally {
+            Lang.arabic = wasArabic
+            Lang.korean = wasKorean
+        }
     }
 
     @Test fun googleRecognizerIsNamedExplicitlyNeverOurStub() {
