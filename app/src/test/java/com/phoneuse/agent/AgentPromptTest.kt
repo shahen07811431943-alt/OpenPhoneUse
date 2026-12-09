@@ -1,5 +1,6 @@
 package com.phoneuse.agent
 
+import com.phoneuse.i18n.Lang
 import com.phoneuse.memory.Confidence
 import com.phoneuse.memory.Memory
 import com.phoneuse.memory.MemoryKind
@@ -69,6 +70,21 @@ class AgentPromptTest {
         assertTrue("detailed enough, key point first" in plain)
         assertTrue("App language: Korean" in plain)
         assertTrue(plain.contains(AgentPrompt.INSTRUCTIONS))
+    }
+
+    @Test fun answerLengthLabelsHaveArabicTranslations() {
+        val wasArabic = Lang.arabic
+        val wasKorean = Lang.korean
+        try {
+            Lang.arabic = true
+            Lang.korean = false
+            assertEquals("قصير", AnswerLength.SHORT.label)
+            assertEquals("عادي", AnswerLength.NORMAL.label)
+            assertEquals("مفصّل", AnswerLength.LONG.label)
+        } finally {
+            Lang.arabic = wasArabic
+            Lang.korean = wasKorean
+        }
     }
 
     @Test fun harnessFavorsFinishedAndCheckedWorkOverSpeed() {
