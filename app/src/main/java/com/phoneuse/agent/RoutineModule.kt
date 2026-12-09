@@ -48,9 +48,9 @@ internal class RoutineModule(private val access: RoutineAccess?) : ToolModule {
         var placeAddress: String? = null
         val trigger = raw["trigger"] as? JsonObject
         if (trigger != null && trigger.text("type")?.lowercase() == "place") {
-            if (!a.placesSupported) return fail("이 기기에서 못 씀: 장소 루틴은 Google Play 서비스가 필요해요. 사용자에게 그렇게 말하고 다른 트리거(시간 등)를 제안하세요.")
+            if (!a.placesSupported) return fail(tr("Not supported on this device: place-based routines require Google Play services. Tell the user and suggest another trigger, such as time.", "이 기기에서 못 씀: 장소 루틴은 Google Play 서비스가 필요해요. 사용자에게 그렇게 말하고 다른 트리거(시간 등)를 제안하세요.", "غير مدعوم على هذا الجهاز: تتطلب الروتينات المعتمدة على الموقع خدمات Google Play. أخبر المستخدم واقترح مشغّلاً آخر مثل الوقت."))
             if (trigger.number("lat") == null || trigger.number("lng") == null) {
-                val name = trigger.text("name")?.trim()?.takeIf { it.isNotEmpty() } ?: return fail("루틴 오류: trigger.name이 비었어요")
+                val name = trigger.text("name")?.trim()?.takeIf { it.isNotEmpty() } ?: return fail(tr("Routine error: trigger.name is empty", "루틴 오류: trigger.name이 비었어요", "خطأ في الروتين: قيمة trigger.name فارغة"))
                 val found = PlaceResolver(a.places, a.memories).resolve(name) ?: return fail(
                     "장소 '$name'의 위치를 기억에서도 지도 검색에서도 찾지 못했어요. 사용자에게 주소를 물어본 뒤 lat/lng를 넣어 다시 부르세요.",
                 )
@@ -67,7 +67,7 @@ internal class RoutineModule(private val access: RoutineAccess?) : ToolModule {
         if (sentence != null) routine = JsonObject(routine + ("sentence" to JsonPrimitive(sentence.take(MAX_SENTENCE))))
         val parsed = when (val p = RoutineJson.parse(routine, fromModel = true)) {
             is RoutineParse.Ok -> p.routine
-            is RoutineParse.Error -> return fail("루틴 오류: ${p.reason}. 고쳐서 다시 부르세요.")
+            is RoutineParse.Error -> return fail(tr("Routine error: ${p.reason}. Fix it and try again.", "루틴 오류: ${p.reason}. 고쳐서 다시 부르세요.", "خطأ في الروتين: ${p.reason}. أصلح الخطأ وحاول مرة أخرى."))
         }
         val permission = try {
             a.permissionFor(parsed)
