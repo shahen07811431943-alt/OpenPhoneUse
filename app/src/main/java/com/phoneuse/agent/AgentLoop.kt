@@ -389,7 +389,7 @@ class AgentLoop(
                 if (call.name in WORK_TOOLS) worked = true
                 // finish is reported once, by the Finished event below; a card shows itself.
                 val description = describe(call, current)
-                val tipDescription = if (Lang.korean) description else describe(call, current, korean = true)
+                val tipDescription = if (Lang.korean || Lang.arabic) description else describe(call, current, korean = true, arabic = false)
                 if (call.name !in QUIET_TOOLS) emit(AgentEvent.Acting(description))
 
                 val screenBefore = current
@@ -683,21 +683,25 @@ class AgentLoop(
                 if (node?.password == true || SECRET_FIELD.containsMatchIn(hay)) return null
                 val label = listOfNotNull(node?.hint, node?.contentDescription).firstOrNull { it.isNotBlank() }
                     ?: node?.viewId?.substringAfterLast('/')?.takeIf { it.isNotBlank() }
-                if (label != null) "입력: ${label.trim().take(30)}" else "입력"
+                if (label != null) when { Lang.arabic -> "إدخال: ${label.trim().take(30)}"; Lang.korean -> "입력: ${label.trim().take(30)}"; else -> "Type: ${label.trim().take(30)}" } else when { Lang.arabic -> "إدخال"; Lang.korean -> "입력"; else -> "Type" }
             }
             "open_uri" -> {
                 val uri = (args?.get("uri") as? JsonPrimitive)?.content.orEmpty()
                 val head = Regex("^[A-Za-z][A-Za-z0-9+.-]*:(//[^/?#]*)?").find(uri)?.value
-                if (head != null) "링크 열기: $head" else "링크 열기"
+                if (head != null) when { Lang.arabic -> "فتح رابط: $head"; Lang.korean -> "링크 열기: $head"; else -> "Open link: $head" } else when { Lang.arabic -> "فتح رابط"; Lang.korean -> "링크 열기"; else -> "Open link" }
             }
             // A batch may type; keep only that it was one.
-            "batch" -> VERBS["batch"]?.second
+            "batch" -> if (Lang.arabic) ARABIC_VERBS["batch"] else VERBS["batch"]?.second
             else -> description
         }
     }
 
-    private fun describe(call: InputItem.FunctionCall, current: CompressedScreen?, korean: Boolean = Lang.korean): String {
-        val verb = VERBS[call.name]?.let { if (korean) it.second else it.first } ?: call.name
+    private fun describe(call: InputItem.FunctionCall, current: CompressedScreen?, korean: Boolean = Lang.korean, arabic: Boolean = Lang.arabic): String {
+        val verb = when {
+            arabic -> ARABIC_VERBS[call.name] ?: VERBS[call.name]?.first ?: call.name
+            korean -> VERBS[call.name]?.second ?: call.name
+            else -> VERBS[call.name]?.first ?: call.name
+        }
         val args = try {
             Json.parseToJsonElement(call.argumentsJson) as? JsonObject
         } catch (e: Exception) {
@@ -789,6 +793,47 @@ class AgentLoop(
             "move_file" to ("Move file" to "파일 옮기기"), "move_files" to ("Move files" to "파일 여러 개 옮기기"),
             "copy_file" to ("Copy file" to "파일 복사"), "rename_file" to ("Rename file" to "이름 바꾸기"),
             "trash_files" to ("Move to trash" to "휴지통으로 옮기기"),
+        )
+
+        /** Arabic labels for user-visible action progress; tool names and wire identifiers stay unchanged. */
+        val ARABIC_VERBS: Map<String, String> = mapOf(
+            "update_plan" to "الخطة",
+            "tap" to "نقر",
+            "long_press" to "ضغط مطوّل",
+            "type_text" to "كتابة",
+            "scroll" to "تمرير",
+            "swipe" to "سحب",
+            "pinch" to "تكبير/تصغير",
+            "rotate" to "تدوير",
+            "two_finger_swipe" to "سحب بإصبعين",
+            "press_key" to "ضغط مفتاح",
+            "open_app" to "فتح تطبيق",
+            "open_uri" to "فتح رابط",
+            "list_apps" to "قائمة التطبيقات",
+            "screenshot" to "لقطة شاشة",
+            "wait" to "انتظار",
+            "batch" to "تنفيذ سلسلة إجراءات",
+            "ask_user" to "سؤال",
+            "hand_to_user" to "إعادة التحكم إليك",
+            "finish" to "إنهاء",
+            "remember" to "حفظ في الذاكرة",
+            "forget" to "حذف من الذاكرة",
+            "recall" to "استرجاع من الذاكرة",
+            "search_conversations" to "البحث في المحادثات السابقة",
+            "get_location" to "تحديد موقعي",
+            "geocode" to "البحث عن مكان",
+            "open_route" to "فتح الاتجاهات",
+            "remind_at" to "جدولة تذكير",
+            "make_routine" to "إنشاء روتين",
+            "list_dir" to "عرض المجلد",
+            "search_files" to "البحث عن ملفات",
+            "file_info" to "تفاصيل الملف",
+            "mkdir" to "إنشاء مجلد",
+            "move_file" to "نقل ملف",
+            "move_files" to "نقل ملفات",
+            "copy_file" to "نسخ ملف",
+            "rename_file" to "إعادة تسمية ملف",
+            "trash_files" to "نقل إلى سلة المهملات",
         )
     }
 }
