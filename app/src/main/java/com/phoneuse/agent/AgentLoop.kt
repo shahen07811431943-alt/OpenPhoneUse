@@ -683,12 +683,12 @@ class AgentLoop(
                 if (node?.password == true || SECRET_FIELD.containsMatchIn(hay)) return null
                 val label = listOfNotNull(node?.hint, node?.contentDescription).firstOrNull { it.isNotBlank() }
                     ?: node?.viewId?.substringAfterLast('/')?.takeIf { it.isNotBlank() }
-                if (label != null) when { Lang.arabic -> "إدخال: ${label.trim().take(30)}"; Lang.korean -> "입력: ${label.trim().take(30)}"; else -> "Type: ${label.trim().take(30)}" } else when { Lang.arabic -> "إدخال"; Lang.korean -> "입력"; else -> "Type" }
+                if (label != null) if (Lang.arabic) "إدخال: ${label.trim().take(30)}" else "입력: ${label.trim().take(30)}" else if (Lang.arabic) "إدخال" else "입력"
             }
             "open_uri" -> {
                 val uri = (args?.get("uri") as? JsonPrimitive)?.content.orEmpty()
                 val head = Regex("^[A-Za-z][A-Za-z0-9+.-]*:(//[^/?#]*)?").find(uri)?.value
-                if (head != null) when { Lang.arabic -> "فتح رابط: $head"; Lang.korean -> "링크 열기: $head"; else -> "Open link: $head" } else when { Lang.arabic -> "فتح رابط"; Lang.korean -> "링크 열기"; else -> "Open link" }
+                if (head != null) if (Lang.arabic) "فتح رابط: $head" else "링크 열기: $head" else if (Lang.arabic) "فتح رابط" else "링크 열기"
             }
             // A batch may type; keep only that it was one.
             "batch" -> if (Lang.arabic) ARABIC_VERBS["batch"] else VERBS["batch"]?.second
