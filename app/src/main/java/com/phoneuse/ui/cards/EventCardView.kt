@@ -36,7 +36,6 @@ import com.phoneuse.ui.theme.pu
 import java.time.LocalDateTime
 import java.time.format.TextStyle
 import java.time.temporal.ChronoUnit
-import java.util.Locale
 
 /** Board "Calendar": the event preview, any overlap, then 고치기 / 그대로 저장. */
 @Composable
@@ -58,9 +57,9 @@ fun EventCardView(card: EventCard, onAction: (CardAction) -> Unit, modifier: Mod
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
                     ) {
-                        Text(start.dayOfWeek.getDisplayName(TextStyle.SHORT, if (Lang.korean) Locale.KOREAN else Locale.ENGLISH), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = c.onPrimary)
+                        Text(eventWeekday(start), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = c.onPrimary)
                         Text("${start.dayOfMonth}", style = MonoStyle, fontSize = 24.sp, lineHeight = 26.sp, fontWeight = FontWeight.SemiBold, color = c.onPrimary)
-                        Text(if (Lang.korean) "${start.monthValue}월" else start.month.getDisplayName(TextStyle.SHORT, Locale.ENGLISH), fontSize = 11.sp, color = c.onPrimary.copy(alpha = 0.8f))
+                        Text(eventMonth(start), fontSize = 11.sp, color = c.onPrimary.copy(alpha = 0.8f))
                     }
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically)) {
@@ -93,8 +92,28 @@ private fun timeRange(start: LocalDateTime?, end: LocalDateTime?, card: EventCar
     return if (start.toLocalDate() == end.toLocalDate()) {
         "${hm(start)} – ${hm(end)}"
     } else {
-        "${hm(start)} – ${end.monthValue}/${end.dayOfMonth} ${hm(end)}"
+        val endDate = when {
+            Lang.arabic -> "${end.dayOfMonth} ${eventMonth(end)}"
+            Lang.korean -> "${end.monthValue}월 ${end.dayOfMonth}일"
+            else -> "${end.monthValue}/${end.dayOfMonth}"
+        }
+        "${hm(start)} – $endDate ${hm(end)}"
     }
+}
+
+private val ARABIC_WEEKDAYS_SHORT = arrayOf("اثن", "ثلا", "أرب", "خمي", "جمع", "سبت", "أحد")
+private val ARABIC_MONTHS_SHORT = arrayOf("ينا", "فبر", "مار", "أبر", "ماي", "يون", "يول", "أغس", "سبت", "أكت", "نوف", "ديس")
+
+private fun eventWeekday(date: LocalDateTime): String = when {
+    Lang.arabic -> ARABIC_WEEKDAYS_SHORT[date.dayOfWeek.value - 1]
+    Lang.korean -> date.dayOfWeek.getDisplayName(TextStyle.SHORT, java.util.Locale.KOREAN)
+    else -> date.dayOfWeek.getDisplayName(TextStyle.SHORT, java.util.Locale.ENGLISH)
+}
+
+private fun eventMonth(date: LocalDateTime): String = when {
+    Lang.arabic -> ARABIC_MONTHS_SHORT[date.monthValue - 1]
+    Lang.korean -> "${date.monthValue}월"
+    else -> date.month.getDisplayName(TextStyle.SHORT, java.util.Locale.ENGLISH)
 }
 
 @Composable
