@@ -49,6 +49,15 @@ class LangTest {
         assertEquals("AccessibilityService", tr("AccessibilityService", "AccessibilityService"))
     }
 
+    @Test fun floatingPanelAndMemoryWidgetStringsAreArabic() {
+        Lang.korean = false
+        Lang.arabic = true
+        assertEquals("أضف توجيهاً…", tr("Add instruction…", "지시 추가…"))
+        assertEquals("أتحكم بالهاتف", tr("Operating the phone", "폰 조작 중"))
+        assertEquals("رفض", tr("Deny", "거부"))
+        assertEquals("الذاكرة متوقفة في الإعدادات.", tr("Memory is off in Settings.", "설정에서 기억이 꺼져 있어요."))
+    }
+
     @Test fun otherLanguagesRemainEnglishAndKoreanRemainsUnchanged() {
         assertTrue(Lang.isKorean(Locale.KOREA))
         assertFalse(Lang.isKorean(Locale.US))
