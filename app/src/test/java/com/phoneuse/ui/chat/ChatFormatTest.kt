@@ -91,10 +91,10 @@ class ChatFormatTest {
         Lang.korean = false
         Lang.arabic = true
         try {
-            assertEquals("1 نوفمبر الأحد · مساءً 7:40", homeDateLine(now, zone))
-            assertEquals("2 نوفمبر الاثنين · صباحاً 9:05", homeDateLine(at(2026, 11, 2, 9, 5), zone))
-            assertEquals("2 نوفمبر الاثنين · فجراً 12:30", homeDateLine(at(2026, 11, 2, 0, 30), zone))
-            assertEquals("2 نوفمبر الاثنين · ظهراً 12:00", homeDateLine(at(2026, 11, 2, 12, 0), zone))
+            assertEquals("الأحد، 1 نوفمبر · مساءً 7:40", homeDateLine(now, zone))
+            assertEquals("الاثنين، 2 نوفمبر · صباحاً 9:05", homeDateLine(at(2026, 11, 2, 9, 5), zone))
+            assertEquals("الاثنين، 2 نوفمبر · فجراً 12:30", homeDateLine(at(2026, 11, 2, 0, 30), zone))
+            assertEquals("الاثنين، 2 نوفمبر · ظهراً 12:00", homeDateLine(at(2026, 11, 2, 12, 0), zone))
             assertEquals("سبت", conversationTime(at(2026, 10, 31, 9, 0), now, zone))
             assertEquals("25 أكتوبر", conversationTime(at(2026, 10, 25, 9, 0), now, zone))
             assertEquals("25 أكتوبر", relativeDay(at(2026, 10, 25, 9, 0), now, zone))
