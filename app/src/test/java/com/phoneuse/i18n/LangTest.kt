@@ -41,6 +41,14 @@ class LangTest {
         assertEquals("AccessibilityService", tr("AccessibilityService", "AccessibilityService", "AccessibilityService"))
     }
 
+    @Test fun twoLanguageCallSitesUseArabicCatalogWithoutChangingTechnicalIdentifiers() {
+        Lang.korean = false
+        Lang.arabic = true
+        assertEquals("محادثة جديدة", tr("New chat", "새 대화"))
+        assertEquals("إيقاف", tr("Stop", "중지"))
+        assertEquals("AccessibilityService", tr("AccessibilityService", "AccessibilityService"))
+    }
+
     @Test fun otherLanguagesRemainEnglishAndKoreanRemainsUnchanged() {
         assertTrue(Lang.isKorean(Locale.KOREA))
         assertFalse(Lang.isKorean(Locale.US))
