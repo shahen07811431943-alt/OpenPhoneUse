@@ -46,8 +46,12 @@ object Lang {
         }
 }
 
-/** Existing two-language call sites keep their exact behavior; Arabic uses the English fallback until translated. */
-fun tr(en: String, ko: String): String = if (Lang.korean) ko else en
+/** Existing two-language call sites use the shared Arabic catalog when Arabic is selected. */
+fun tr(en: String, ko: String): String = when {
+    Lang.korean -> ko
+    Lang.arabic -> ArabicStrings.translate(en)
+    else -> en
+}
 
 /** [en], [ko], or [ar] according to the current app/device language. */
 fun tr(en: String, ko: String, ar: String): String = when {
