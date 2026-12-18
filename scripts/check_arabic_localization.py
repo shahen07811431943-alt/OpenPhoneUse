@@ -24,6 +24,29 @@ STRING_CALL = re.compile(
 CATALOG_KEY = re.compile(r'^\s*"((?:\\.|[^"\\])*)"\s+to\s+"', re.MULTILINE)
 IDENTIFIER = re.compile(r"^[A-Za-z_][A-Za-z0-9_.:$/-]*$")
 DYNAMIC_MARKERS = ("$", "%", "\n")
+# Dynamic two-language calls must have a corresponding Template in ArabicStrings.kt.
+DYNAMIC_TEMPLATES = {
+    "Remembered: ${event.memory.text}",
+    "Forgot: ${event.memory.text}",
+    "Done: ${event.summary}",
+    "Failed: ${event.message}",
+    "Me: $text",
+    "Start: $text",
+    "Routine · ${it.title}",
+    "Couldn't erase some items: ${failed.joinToString(", ")}",
+    "Routine preview '${r.title}': ",
+    "Permission card: ${card.label} [Allow permission]",
+    "MCP server error (HTTP ${r.code})",
+    "MCP error: $msg",
+    "App registration failed (HTTP ${r.code})",
+    "Usage limit reached for your ChatGPT plan or this app. See $manage",
+    "The ChatGPT plan sign-in isn't set up right (${e.code}). Please sign in again",
+    "photo $index on the '$album' card",
+    "$name p.${i + 1}",
+    "Attached only the first $PDF_PAGES pages of the PDF",
+    "$name (first 20,000 characters)",
+    "A preview card is showing. Nothing is saved yet. $clash When the user taps [Save as is] on the card, call calendar_add(confirmed=true) with the same values. Only ask briefly for confirmation.",
+}
 
 
 def unescape_kotlin(value: str) -> str:
@@ -74,7 +97,14 @@ def main() -> int:
             # An explicit third argument is the Arabic translation at the call site.
             if arabic is not None and arabic.strip():
                 continue
-            if not english or any(marker in english for marker in DYNAMIC_MARKERS):
+            if not english:
+                continue
+            if any(marker in english for marker in DYNAMIC_MARKERS):
+                if english not in DYNAMIC_TEMPLATES:
+                    line = source.count("\n", 0, match.start()) + 1
+                    errors.append(f"{path.relative_to(ROOT)}:{line}: dynamic Arabic tr() call has no checked template: {english!r}")
+                else:
+                    scanned += 1
                 continue
             if is_intentionally_technical(english):
                 continue
