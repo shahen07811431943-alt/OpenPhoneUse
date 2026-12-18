@@ -68,7 +68,9 @@ class ChatFormatTest {
     @Test
     fun englishFormats() {
         val was = Lang.korean
+        val wasArabic = Lang.arabic
         Lang.korean = false
+        Lang.arabic = false
         try {
             assertEquals("Sun, Nov 1 · 7:40 PM", homeDateLine(now, zone))
             assertEquals("Mon, Nov 2 · 3:21 AM", homeDateLine(at(2026, 11, 2, 3, 21), zone))
@@ -78,6 +80,28 @@ class ChatFormatTest {
             assertEquals("6d ago", relativeDay(at(2026, 10, 26, 9, 0), now, zone))
         } finally {
             Lang.korean = was
+            Lang.arabic = wasArabic
+        }
+    }
+
+    @Test
+    fun arabicFormats() {
+        val was = Lang.korean
+        val wasArabic = Lang.arabic
+        Lang.korean = false
+        Lang.arabic = true
+        try {
+            assertEquals("1 نوفمبر الأحد · مساءً 7:40", homeDateLine(now, zone))
+            assertEquals("2 نوفمبر الاثنين · صباحاً 9:05", homeDateLine(at(2026, 11, 2, 9, 5), zone))
+            assertEquals("2 نوفمبر الاثنين · فجراً 12:30", homeDateLine(at(2026, 11, 2, 0, 30), zone))
+            assertEquals("2 نوفمبر الاثنين · ظهراً 12:00", homeDateLine(at(2026, 11, 2, 12, 0), zone))
+            assertEquals("سبت", conversationTime(at(2026, 10, 31, 9, 0), now, zone))
+            assertEquals("25 أكتوبر", conversationTime(at(2026, 10, 25, 9, 0), now, zone))
+            assertEquals("25 أكتوبر", relativeDay(at(2026, 10, 25, 9, 0), now, zone))
+            assertEquals("أمس", relativeDay(at(2026, 10, 31, 9, 0), now, zone))
+        } finally {
+            Lang.korean = was
+            Lang.arabic = wasArabic
         }
     }
 }
