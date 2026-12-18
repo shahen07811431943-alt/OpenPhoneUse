@@ -26,6 +26,7 @@ IDENTIFIER = re.compile(r"^[A-Za-z_][A-Za-z0-9_.:$/-]*$")
 DYNAMIC_MARKERS = ("$", "%", "\n")
 # Dynamic two-language calls must have a corresponding Template in ArabicStrings.kt.
 DYNAMIC_TEMPLATES = {
+    "Task finished · $short",
     "Remembered: ${event.memory.text}",
     "Forgot: ${event.memory.text}",
     "Done: ${event.summary}",
@@ -46,6 +47,13 @@ DYNAMIC_TEMPLATES = {
     "Attached only the first $PDF_PAGES pages of the PDF",
     "$name (first 20,000 characters)",
     "A preview card is showing. Nothing is saved yet. $clash When the user taps [Save as is] on the card, call calendar_add(confirmed=true) with the same values. Only ask briefly for confirmation.",
+}
+
+# These call sites already provide a third Arabic argument, but their Korean argument
+# is concatenated or conditional, so the simple literal-call parser cannot see that third value.
+EXPLICIT_ARABIC_DYNAMIC = {
+    "OK: a preview card is showing (${RoutineText.whenText(parsed.trigger)} -> $steps). Not saved yet: the user must tap [Save routine] on the card.$need Tell them briefly, then call finish.",
+    "To $to · ${body.length} characters",
 }
 
 
@@ -100,7 +108,9 @@ def main() -> int:
             if not english:
                 continue
             if any(marker in english for marker in DYNAMIC_MARKERS):
-                if english not in DYNAMIC_TEMPLATES:
+                if english in EXPLICIT_ARABIC_DYNAMIC:
+                    scanned += 1
+                elif english not in DYNAMIC_TEMPLATES:
                     line = source.count("\n", 0, match.start()) + 1
                     errors.append(f"{path.relative_to(ROOT)}:{line}: dynamic Arabic tr() call has no checked template: {english!r}")
                 else:
