@@ -35,9 +35,14 @@ object ArabicStrings {
         Template(Regex("(\\d+) seconds")) {
             plural(it.groupValues[1].toInt(), "ثانية واحدة", "ثانيتان", "ثوانٍ", "ثانية")
         },
-        Template(Regex("(\\\\d+)d ago")) {
+        Template(Regex("(\\d+)d ago")) {
             val n = it.groupValues[1].toInt()
-            plural(n, "قبل يوم واحد", "قبل يومين", "قبل $n أيام", "قبل $n يوماً")
+            when {
+                n == 1 -> "قبل يوم واحد"
+                n == 2 -> "قبل يومين"
+                n in 3..10 -> "قبل $n أيام"
+                else -> "قبل $n يوماً"
+            }
         },
     )
 
