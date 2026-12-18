@@ -35,6 +35,10 @@ object ArabicStrings {
         Template(Regex("(\\d+) seconds")) {
             plural(it.groupValues[1].toInt(), "ثانية واحدة", "ثانيتان", "ثوانٍ", "ثانية")
         },
+        Template(Regex("(\\\\d+)d ago")) {
+            val n = it.groupValues[1].toInt()
+            plural(n, "قبل يوم واحد", "قبل يومين", "قبل $n أيام", "قبل $n يوماً")
+        },
     )
 
     fun translate(en: String): String {
