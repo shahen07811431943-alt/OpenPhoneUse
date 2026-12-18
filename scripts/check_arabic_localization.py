@@ -33,7 +33,7 @@ DYNAMIC_TEMPLATES = {
     "Me: $text",
     "Start: $text",
     "Routine · ${it.title}",
-    "Couldn't erase some items: ${failed.joinToString(", ")}",
+    'Couldn\'t erase some items: ${failed.joinToString(", ")}',
     "Routine preview '${r.title}': ",
     "Permission card: ${card.label} [Allow permission]",
     "MCP server error (HTTP ${r.code})",
