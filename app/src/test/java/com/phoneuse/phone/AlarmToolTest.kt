@@ -1,5 +1,6 @@
 package com.phoneuse.phone
 
+import com.phoneuse.i18n.Lang
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -46,6 +47,21 @@ class AlarmToolTest {
         assertEquals("07:05 (내일 11/3 화)", tool.next().text)
         source.next = ZonedDateTime.of(2026, 11, 2, 23, 0, 0, 0, seoul)
         assertEquals("23:00 (오늘 11/2 월)", tool.next().text)
+    }
+
+    @Test
+    fun nextAlarmArabic() {
+        val wasArabic = Lang.arabic
+        Lang.arabic = true
+        try {
+            source.next = null
+            assertEquals("لا يوجد منبه مجدول", tool.next().text)
+            source.next = ZonedDateTime.of(2026, 11, 3, 7, 5, 0, 0, seoul)
+            assertEquals("07:05 (غداً 11/3 الثلاثاء)", tool.next().text)
+        } finally {
+            Lang.arabic = wasArabic
+            source.next = null
+        }
     }
 
     @Test
@@ -147,6 +163,26 @@ class AlarmToolTest {
         assertEquals(0, asked)
         source.opens = false
         assertTrue(tool.timer(60, "") { true } is PhoneReply.Failed)
+    }
+
+    @Test
+    fun arabicAlarmAndTimerSummariesAreLocalized() {
+        val wasArabic = Lang.arabic
+        Lang.arabic = true
+        try {
+            val days = listOf(DayOfWeek.MONDAY, DayOfWeek.FRIDAY)
+            assertEquals("كل أسبوع: الاثنين، الجمعة", AlarmTool.daysTextArabic(days))
+            assertEquals("أيام الأسبوع", AlarmTool.daysTextArabic(DayOfWeek.values().take(5)))
+            assertEquals("عطلة نهاية الأسبوع", AlarmTool.daysTextArabic(DayOfWeek.values().drop(5)))
+            assertEquals("كل يوم", AlarmTool.daysTextArabic(DayOfWeek.values().toList()))
+            assertEquals("ساعة واحدة و5 دقائق و30 ثانية", AlarmTool.durationArabic(3930))
+            assertEquals("3 دقائق", AlarmTool.durationArabic(180))
+            assertEquals("دقيقة واحدة و30 ثانية", AlarmTool.durationArabic(90))
+            assertEquals("ضبط المنبه: 07:00\\nكل أسبوع: الاثنين، الجمعة\\nاستيقاظ", AlarmTool.alarmSummary("07:00", days, "استيقاظ"))
+            assertEquals("بدء المؤقت: 3 دقائق\\nشاي", AlarmTool.timerSummary(180, "شاي"))
+        } finally {
+            Lang.arabic = wasArabic
+        }
     }
 
     @Test
