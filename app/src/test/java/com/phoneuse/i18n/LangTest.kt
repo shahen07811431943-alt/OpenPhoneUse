@@ -56,6 +56,8 @@ class LangTest {
         assertEquals("أتحكم بالهاتف", tr("Operating the phone", "폰 조작 중"))
         assertEquals("رفض", tr("Deny", "거부"))
         assertEquals("الذاكرة متوقفة في الإعدادات.", tr("Memory is off in Settings.", "설정에서 기억이 꺼져 있어요."))
+        assertEquals("قبل 3 أيام", tr("3d ago", "3일 전"))
+        assertEquals("قبل يوم واحد", tr("1d ago", "1일 전"))
     }
 
     @Test fun otherLanguagesRemainEnglishAndKoreanRemainsUnchanged() {
