@@ -45,6 +45,28 @@ object ArabicStrings {
                 else -> "قبل $n يوماً"
             }
         },
+        Template(Regex("Remembered: (.+)")) { "تم حفظه في الذاكرة: ${it.groupValues[1]}" },
+        Template(Regex("Forgot: (.+)")) { "تم نسيانه: ${it.groupValues[1]}" },
+        Template(Regex("Done: (.+)")) { "اكتملت المهمة: ${it.groupValues[1]}" },
+        Template(Regex("Failed: (.+)")) { "تعذّر إكمال المهمة: ${it.groupValues[1]}" },
+        Template(Regex("Me: (.+)")) { "أنا: ${it.groupValues[1]}" },
+        Template(Regex("Start: (.+)")) { "ابدأ: ${it.groupValues[1]}" },
+        Template(Regex("Routine · (.+)")) { "الروتين · ${it.groupValues[1]}" },
+        Template(Regex("Couldn't erase some items: (.+)")) { "تعذّر مسح بعض العناصر: ${it.groupValues[1]}" },
+        Template(Regex("Routine preview '(.+)': ")) { "معاينة الروتين «${it.groupValues[1]}»: " },
+        Template(Regex("Permission card: (.+) \\[Allow permission\\]")) { "بطاقة الصلاحية: ${it.groupValues[1]} [السماح بالصلاحية]" },
+        Template(Regex("MCP server error \\(HTTP (\\d+)\\)")) { "خطأ خادم MCP (HTTP ${it.groupValues[1]})" },
+        Template(Regex("MCP error: (.+)")) { "خطأ MCP: ${it.groupValues[1]}" },
+        Template(Regex("App registration failed \\(HTTP (\\d+)\\)")) { "فشل تسجيل التطبيق (HTTP ${it.groupValues[1]})" },
+        Template(Regex("Usage limit reached for your ChatGPT plan or this app\\. See (.+)")) { "وصلت إلى حد الاستخدام في خطة ChatGPT أو هذا التطبيق. راجع ${it.groupValues[1]}" },
+        Template(Regex("The ChatGPT plan sign-in isn't set up right \\((.+)\\)\\. Please sign in again")) { "إعداد تسجيل الدخول بخطة ChatGPT غير صحيح (${it.groupValues[1]}). سجّل الدخول مجدداً" },
+        Template(Regex("photo (\\d+) on the '(.+)' card")) { "الصورة ${it.groupValues[1]} في بطاقة «${it.groupValues[2]}»" },
+        Template(Regex("(.+) p\\.(\\d+)")) { "${it.groupValues[1]}، الصفحة ${it.groupValues[2]}" },
+        Template(Regex("Attached only the first (\\d+) pages of the PDF")) { "تم إرفاق أول ${it.groupValues[1]} صفحات فقط من ملف PDF" },
+        Template(Regex("(.+) \\(first 20,000 characters\\)")) { "${it.groupValues[1]} (أول 20,000 حرف)" },
+        Template(Regex("A preview card is showing\\. Nothing is saved yet\\. (.+) When the user taps \\[Save as is\\] on the card, call calendar_add\\(confirmed=true\\) with the same values\\. Only ask briefly for confirmation\\.")) {
+            "تظهر بطاقة معاينة. لم يُحفظ شيء بعد. ${it.groupValues[1]} عندما يضغط المستخدم على [حفظ كما هو] في البطاقة، استدعِ calendar_add(confirmed=true) بالقيم نفسها. اطلب تأكيداً مختصراً فقط."
+        },
     )
 
     fun translate(en: String): String {
