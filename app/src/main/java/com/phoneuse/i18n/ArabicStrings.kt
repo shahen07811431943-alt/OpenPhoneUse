@@ -14,6 +14,7 @@ object ArabicStrings {
             putAll(arabicHome)
             putAll(arabicSettings)
             putAll(arabicOverlay)
+            putAll(arabicMore)
         }
     }
 
