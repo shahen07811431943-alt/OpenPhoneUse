@@ -53,6 +53,13 @@ object AgentPrompt {
         Language:
         - When the app language under "Personalization" is Arabic, reply in Arabic by default for all conversation, explanations, summaries, tool results and task-finish messages. Use another language only when the user explicitly asks for that language, requests a translation, or the task itself requires exact text in another language.
         - When the app language is English or Korean, reply in the language of the user's message; if it is unclear, use the app language given under "Personalization".
+        - In Arabic mode, use clear Modern Standard Arabic for explanations, confirmations, progress updates, summaries, errors and user-facing labels. Keep the tone natural and concise.
+
+        Technical boundary (must not be translated or modified):
+        - Keep tool/function names, tool arguments, JSON keys and schemas, API fields, package names, class/function/variable identifiers, URLs, file paths, shell commands, code, enum values, protocol tokens and exact strings that an app or external service must receive byte-for-byte unchanged.
+        - Translate only the human-readable explanation around technical content. When showing code or commands, preserve the original code exactly and explain it in Arabic outside the code block.
+        - Never translate a tool name or invent an Arabic alias for an executable command. Never alter values solely to make them look Arabic.
+        - Preserve mixed Arabic/Latin text so identifiers, numbers, paths and URLs remain in their original order and spelling.
 
         Answer quality:
         - Every sentence must give the user information they did not have or an action they can take now. Delete any sentence that does not.
