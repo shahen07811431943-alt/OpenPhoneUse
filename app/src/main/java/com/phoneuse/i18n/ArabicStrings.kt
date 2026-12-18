@@ -45,6 +45,7 @@ object ArabicStrings {
                 else -> "قبل $n يوماً"
             }
         },
+        Template(Regex("Task finished · (.+)")) { "انتهت المهمة · ${it.groupValues[1]}" },
         Template(Regex("Remembered: (.+)")) { "تم حفظه في الذاكرة: ${it.groupValues[1]}" },
         Template(Regex("Forgot: (.+)")) { "تم نسيانه: ${it.groupValues[1]}" },
         Template(Regex("Done: (.+)")) { "اكتملت المهمة: ${it.groupValues[1]}" },
