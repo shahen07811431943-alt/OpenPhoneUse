@@ -63,7 +63,7 @@ fun homeDateLine(now: Long, zone: ZoneId): String {
             else -> "مساءً"
         }
         val h12 = (t.hour % 12).let { if (it == 0) 12 else it }
-        return "${t.dayOfMonth} ${MONTHS_AR[t.monthValue - 1]} ${WEEKDAYS_AR_FULL[t.dayOfWeek.value - 1]} · $period %d:%02d".format(h12, t.minute)
+        return "${WEEKDAYS_AR_FULL[t.dayOfWeek.value - 1]}، ${t.dayOfMonth} ${MONTHS_AR[t.monthValue - 1]} · $period %d:%02d".format(h12, t.minute)
     }
     if (!Lang.korean) return HOME_DATE_EN.format(t)
     val period = when (t.hour) {
