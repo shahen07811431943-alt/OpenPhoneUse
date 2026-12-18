@@ -60,6 +60,26 @@ class LangTest {
         assertEquals("قبل يوم واحد", tr("1d ago", "1일 전"))
     }
 
+    @Test fun remainingStaticUiLabelsAreArabic() {
+        Lang.korean = false
+        Lang.arabic = true
+        assertEquals("التقويم", tr("Calendar", "캘린더"))
+        assertEquals("خطأ", tr("Error", "오류"))
+        assertEquals("تم الإيقاف", tr("Stopped", "중단됨"))
+        assertEquals("المحادثات", tr("Chats", "대화"))
+        assertEquals("ملف", tr("file", "파일"))
+        assertEquals("الإنجليزية", tr("English", "영어"))
+    }
+
+    @Test fun dynamicAgentMessagesAreArabic() {
+        Lang.korean = false
+        Lang.arabic = true
+        assertEquals("تم حفظه في الذاكرة: موعد الطبيب", tr("Remembered: موعد الطبيب", "기억: موعد الطبيب"))
+        assertEquals("انتهت المهمة · تم الحفظ", tr("Task finished · تم الحفظ", "작업 끝 · تم الحفظ"))
+        assertEquals("خطأ خادم MCP (HTTP 429)", tr("MCP server error (HTTP 429)", "MCP 서버 오류 (HTTP 429)"))
+        assertEquals("الصورة 2 في بطاقة «السفر»", tr("photo 2 on the 'السفر' card", "사진 카드 2"))
+    }
+
     @Test fun otherLanguagesRemainEnglishAndKoreanRemainsUnchanged() {
         assertTrue(Lang.isKorean(Locale.KOREA))
         assertFalse(Lang.isKorean(Locale.US))
