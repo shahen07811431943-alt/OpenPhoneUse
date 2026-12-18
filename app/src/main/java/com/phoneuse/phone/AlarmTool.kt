@@ -1,5 +1,6 @@
 package com.phoneuse.phone
 
+import com.phoneuse.i18n.Lang
 import com.phoneuse.i18n.tr
 import kotlinx.coroutines.delay
 import java.time.DayOfWeek
@@ -38,14 +39,16 @@ class AlarmTool(
     private val now: () -> ZonedDateTime = ZonedDateTime::now,
 ) {
     fun next(): PhoneReply {
-        val at = source.next()?.withZoneSameInstant(now().zone) ?: return PhoneReply.Ok("예약된 알람 없음")
+        val at = source.next()?.withZoneSameInstant(now().zone)
+            ?: return PhoneReply.Ok(if (Lang.arabic) "لا يوجد منبه مجدول" else "예약된 알람 없음")
         val today = now().toLocalDate()
         val day = when (at.toLocalDate()) {
-            today -> "오늘 "
-            today.plusDays(1) -> "내일 "
+            today -> if (Lang.arabic) "اليوم " else "오늘 "
+            today.plusDays(1) -> if (Lang.arabic) "غداً " else "내일 "
             else -> ""
         }
-        val weekday = at.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.KOREAN)
+        val weekday = if (Lang.arabic) arabicWeekday(at.dayOfWeek)
+        else at.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.KOREAN)
         return PhoneReply.Ok("${hm(at.hour, at.minute)} ($day${at.monthValue}/${at.dayOfMonth} $weekday)")
     }
 
@@ -138,11 +141,55 @@ class AlarmTool(
         /** Starts the card summary of a timer: the length, then the label on its own line. */
         val TIMER_PREFIX get() = "" + tr("Start timer: ", "타이머 시작: ")
 
-        fun alarmSummary(time: String, days: List<DayOfWeek>, label: String) =
-            "$ALARM_PREFIX$time\n${if (days.isEmpty()) "" else tr(daysText(days, korean = false), daysText(days, korean = true))}\n$label"
+        fun alarmSummary(time: String, days: List<DayOfWeek>, label: String): String {
+            val repeatDays = when {
+                days.isEmpty() -> ""
+                Lang.arabic -> daysTextArabic(days)
+                else -> tr(daysText(days, korean = false), daysText(days, korean = true))
+            }
+            return "$ALARM_PREFIX$time\n$repeatDays\n$label"
+        }
 
-        fun timerSummary(seconds: Int, label: String) =
-            "$TIMER_PREFIX${tr(duration(seconds, korean = false), duration(seconds, korean = true))}\n$label"
+        fun timerSummary(seconds: Int, label: String): String {
+            val length = if (Lang.arabic) durationArabic(seconds)
+                else tr(duration(seconds, korean = false), duration(seconds, korean = true))
+            return "$TIMER_PREFIX$length\n$label"
+        }
+
+        fun daysTextArabic(days: List<DayOfWeek>): String = when {
+            days.size == 7 -> "كل يوم"
+            days == WEEKDAYS -> "أيام الأسبوع"
+            days == WEEKEND -> "عطلة نهاية الأسبوع"
+            else -> "كل أسبوع: " + days.joinToString("، ") { arabicWeekday(it) }
+        }
+
+        fun durationArabic(seconds: Int): String {
+            fun quantity(n: Int, one: String, two: String, few: String, many: String): String = when (n) {
+                1 -> one
+                2 -> two
+                in 3..10 -> "$n $few"
+                else -> "$n $many"
+            }
+            val parts = buildList {
+                val hours = seconds / 3600
+                val minutes = seconds % 3600 / 60
+                val secs = seconds % 60
+                if (hours > 0) add(quantity(hours, "ساعة واحدة", "ساعتان", "ساعات", "ساعة"))
+                if (minutes > 0) add(quantity(minutes, "دقيقة واحدة", "دقيقتان", "دقائق", "دقيقة"))
+                if (secs > 0) add(quantity(secs, "ثانية واحدة", "ثانيتان", "ثوانٍ", "ثانية"))
+            }
+            return parts.joinToString(" و ")
+        }
+
+        private fun arabicWeekday(day: DayOfWeek): String = when (day) {
+            DayOfWeek.MONDAY -> "الاثنين"
+            DayOfWeek.TUESDAY -> "الثلاثاء"
+            DayOfWeek.WEDNESDAY -> "الأربعاء"
+            DayOfWeek.THURSDAY -> "الخميس"
+            DayOfWeek.FRIDAY -> "الجمعة"
+            DayOfWeek.SATURDAY -> "السبت"
+            DayOfWeek.SUNDAY -> "الأحد"
+        }
 
         private fun hm(h: Int, m: Int) = "%02d:%02d".format(h, m)
 

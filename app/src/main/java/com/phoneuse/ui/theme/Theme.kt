@@ -12,7 +12,9 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -21,6 +23,7 @@ import androidx.compose.ui.text.googlefonts.GoogleFont
 import androidx.compose.ui.unit.sp
 import com.phoneuse.R
 import com.phoneuse.app.ThemeMode
+import com.phoneuse.i18n.Lang
 
 /** Design tokens for the light and dark themes. */
 @Immutable
@@ -244,6 +247,7 @@ fun PhoneUseTheme(dark: Boolean, fontScale: Float = 1f, content: @Composable () 
     val selection = TextSelectionColors(handleColor = c.accent, backgroundColor = c.accent.copy(alpha = 0.3f))
     MaterialTheme(colorScheme = scheme, typography = PuTypography) {
         CompositionLocalProvider(
+            LocalLayoutDirection provides if (Lang.arabic) LayoutDirection.Rtl else LayoutDirection.Ltr,
             LocalPu provides c,
             androidx.compose.foundation.text.selection.LocalTextSelectionColors provides selection,
         ) {

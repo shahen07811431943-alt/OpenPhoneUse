@@ -1,5 +1,6 @@
 package com.phoneuse.agent
 
+import com.phoneuse.i18n.Lang
 import com.phoneuse.memory.Confidence
 import com.phoneuse.memory.Memory
 import com.phoneuse.memory.MemoryKind
@@ -71,6 +72,21 @@ class AgentPromptTest {
         assertTrue(plain.contains(AgentPrompt.INSTRUCTIONS))
     }
 
+    @Test fun answerLengthLabelsHaveArabicTranslations() {
+        val wasArabic = Lang.arabic
+        val wasKorean = Lang.korean
+        try {
+            Lang.arabic = true
+            Lang.korean = false
+            assertEquals("قصير", AnswerLength.SHORT.label)
+            assertEquals("عادي", AnswerLength.NORMAL.label)
+            assertEquals("مفصّل", AnswerLength.LONG.label)
+        } finally {
+            Lang.arabic = wasArabic
+            Lang.korean = wasKorean
+        }
+    }
+
     @Test fun harnessFavorsFinishedAndCheckedWorkOverSpeed() {
         val i = AgentPrompt.INSTRUCTIONS
         // The task is done for real: verified end state, no handing the last tap to the user, no early give-up.
@@ -95,7 +111,8 @@ class AgentPromptTest {
         val i = AgentPrompt.INSTRUCTIONS
         assertTrue(i.startsWith("You are OpenPhoneUse, the user's everyday AI assistant on their phone."))
         assertTrue("Answer quality:" in i)
-        assertTrue("Reply in the language of the user's message" in i)
+        assertTrue("When the app language under \"Personalization\" is Arabic, reply in Arabic by default" in i)
+        assertTrue("When the app language is English or Korean, reply in the language of the user's message" in i)
         // finish's summary is the user-facing answer, not a one-liner.
         assertTrue("Never just \"Done\"" in i)
         assertFalse("call finish with a short summary" in i)

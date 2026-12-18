@@ -76,7 +76,8 @@ object TodaySummary {
 
     const val PARCEL_PROMPT_KO = "택배 어디쯤 왔어?"
     const val PARCEL_PROMPT_EN = "Where is my parcel?"
-    val PARCEL_PROMPT: String get() = tr(PARCEL_PROMPT_EN, PARCEL_PROMPT_KO)
+    const val PARCEL_PROMPT_AR = "أين وصل طردي؟"
+    val PARCEL_PROMPT: String get() = tr(PARCEL_PROMPT_EN, PARCEL_PROMPT_KO, PARCEL_PROMPT_AR)
 
     fun build(now: ZonedDateTime, s: TodaySources): List<TodayTile> = listOfNotNull(
         parcels(now, s),
@@ -116,6 +117,13 @@ object TodaySummary {
                 else -> if (sameDay) "Tonight" else "Tomorrow night"
             },
             "$day $period",
+            when (t.hour) {
+                in 0..4 -> if (sameDay) "فجر اليوم" else "فجر الغد"
+                in 5..10 -> if (sameDay) "صباح اليوم" else "صباح الغد"
+                in 11..16 -> if (sameDay) "بعد ظهر اليوم" else "بعد ظهر الغد"
+                in 17..20 -> if (sameDay) "مساء اليوم" else "مساء الغد"
+                else -> if (sameDay) "الليلة" else "ليلة الغد"
+            },
         )
         return TodayTile.Alarm(label, "%02d:%02d".format(t.hour, t.minute))
     }
@@ -159,7 +167,7 @@ object TodaySummary {
         val since = s.coverageStart?.takeIf { it > ms(thisStart) }
         val total = thisMonth.sumOf { it.amountMinor }
         return TodayTile.Spending(
-            tr("Spending this month", "이번 달 지출"),
+            tr("Spending this month", "이번 달 지출", "إنفاق هذا الشهر"),
             total,
             currency,
             // Last month is compared only when the history covers all of it (from its 1st).

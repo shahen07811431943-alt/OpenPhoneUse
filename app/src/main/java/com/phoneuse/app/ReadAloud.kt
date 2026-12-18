@@ -7,6 +7,7 @@ import android.util.Log
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import com.phoneuse.i18n.Lang
 import java.util.Locale
 
 /**
@@ -37,7 +38,11 @@ object ReadAloud {
     fun speak(context: Context, text: String, language: String? = null) {
         val plain = plain(text)
         if (plain.isBlank()) return
-        val locale = language?.let { Locale.forLanguageTag(it) } ?: Locale.getDefault()
+        val locale = language?.let { Locale.forLanguageTag(it) } ?: when {
+            Lang.arabic -> Locale("ar")
+            Lang.korean -> Locale.KOREAN
+            else -> Locale.getDefault()
+        }
         val engine = tts
         if (engine == null) {
             pending = plain to locale

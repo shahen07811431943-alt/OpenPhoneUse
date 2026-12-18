@@ -45,27 +45,28 @@ object BriefPrompt {
         """.trimIndent()
 
     /** The request: the facts as lines inside <today>. */
-    fun input(f: BriefFacts): List<InputItem> = listOf(InputItem.UserText("<today>\n${lines(f).joinToString("\n")}\n</today>\n" + tr("Write the brief.", "브리핑을 써줘.")))
+    fun input(f: BriefFacts): List<InputItem> = listOf(InputItem.UserText("<today>\n${lines(f).joinToString("\n")}\n</today>\n" + tr("Write the brief.", "브리핑을 써줘.", "اكتب الموجز.")))
 
     /** The facts, one per line, in the app's language (times as HH:mm in the phone's zone). */
     fun lines(f: BriefFacts): List<String> = buildList {
         val d = f.now.toLocalDate()
-        add(tr("Now: ", "지금: ") + "${d.dayOfWeek.getDisplayName(TextStyle.SHORT, if (Lang.korean) Locale.KOREAN else Locale.ENGLISH)} $d ${hm(f.now)}")
+        val dayLocale = when { Lang.arabic -> Locale("ar"); Lang.korean -> Locale.KOREAN; else -> Locale.ENGLISH }
+        add(tr("Now: ", "지금: ", "الآن: ") + "${d.dayOfWeek.getDisplayName(TextStyle.SHORT, dayLocale)} $d ${hm(f.now)}")
         val nowMs = f.now.toInstant().toEpochMilli()
         val left = upcoming(f)
-        if (left.isEmpty()) add(tr("Events left today: none", "오늘 남은 일정: 없음"))
+        if (left.isEmpty()) add(tr("Events left today: none", "오늘 남은 일정: 없음", "لا توجد مواعيد متبقية اليوم"))
         left.forEach { e ->
             val where = e.location?.trim()?.takeIf { it.isNotEmpty() }?.let { " @ ${it.take(40)}" }.orEmpty()
-            add(tr("Event: ", "일정: ") + (if (e.allDay) tr("all day", "종일") else hm(e.startsAt, f)) + " " + e.title.trim().take(60) + where)
+            add(tr("Event: ", "일정: ", "موعد: ") + (if (e.allDay) tr("all day", "종일", "طوال اليوم") else hm(e.startsAt, f)) + " " + e.title.trim().take(60) + where)
         }
-        f.nextAlarm?.takeIf { it > nowMs && it - nowMs <= DAY_MS }?.let { add(tr("Next alarm: ", "다음 알람: ") + dayHm(it, f)) }
+        f.nextAlarm?.takeIf { it > nowMs && it - nowMs <= DAY_MS }?.let { add(tr("Next alarm: ", "다음 알람: ", "المنبه التالي: ") + dayHm(it, f)) }
         f.reminders.filter { it.at > nowMs && it.at - nowMs <= DAY_MS }.sortedBy { it.at }.take(3).forEach {
-            add(tr("Reminder: ", "리마인더: ") + "${dayHm(it.at, f)} ${it.text.trim().take(60)}")
+            add(tr("Reminder: ", "리마인더: ", "تذكير: ") + "${dayHm(it.at, f)} ${it.text.trim().take(60)}")
         }
-        f.parcels?.let { add(tr("Parcels today: ${it.count} (${it.line})", "오늘 택배: ${it.count}개 (${it.line})")) }
-        if (f.replies > 0) add(tr("Messages needing a reply: ${f.replies}", "답장 필요한 메시지: ${f.replies}개"))
-        if (f.unread > 0) add(tr("Unread notifications today: ${f.unread}", "오늘 안 읽은 알림: ${f.unread}개"))
-        f.routines.sortedBy { it.second }.take(3).forEach { add(tr("Routine: ", "루틴: ") + "${hm(it.second, f)} ${it.first.take(40)}") }
+        f.parcels?.let { add(tr("Parcels today: ${it.count} (${it.line})", "오늘 택배: ${it.count}개 (${it.line})", "طرود اليوم: ${it.count} (${it.line})")) }
+        if (f.replies > 0) add(tr("Messages needing a reply: ${f.replies}", "답장 필요한 메시지: ${f.replies}개", "رسائل تحتاج إلى رد: ${f.replies}"))
+        if (f.unread > 0) add(tr("Unread notifications today: ${f.unread}", "오늘 안 읽은 알림: ${f.unread}개", "الإشعارات غير المقروءة اليوم: ${f.unread}"))
+        f.routines.sortedBy { it.second }.take(3).forEach { add(tr("Routine: ", "루틴: ", "روتين: ") + "${hm(it.second, f)} ${it.first.take(40)}") }
     }
 
     /** Timed events still to come today and all-day ones, soonest first. */
@@ -85,17 +86,17 @@ object BriefPrompt {
         val next = timed.firstOrNull()
         if (next != null) {
             val more = timed.size - 1
-            parts += tr("Next up: ${next.title.trim().take(40)} at ${hm(next.startsAt, f)}", "다음 일정은 ${hm(next.startsAt, f)} ${next.title.trim().take(40)}") +
-                if (more > 0) tr(", then $more more today.", ", 그 뒤로 ${more}개 더 있어요.") else tr(".", "이에요.")
+            parts += tr("Next up: ${next.title.trim().take(40)} at ${hm(next.startsAt, f)}", "다음 일정은 ${hm(next.startsAt, f)} ${next.title.trim().take(40)}", "التالي: ${next.title.trim().take(40)} عند ${hm(next.startsAt, f)}") +
+                if (more > 0) tr(", then $more more today.", ", 그 뒤로 ${more}개 더 있어요.", "، ثم $more أخرى اليوم.") else tr(".", "이에요.", ".")
         } else {
-            parts += tr("Nothing else on your calendar today.", "오늘 남은 일정은 없어요.")
+            parts += tr("Nothing else on your calendar today.", "오늘 남은 일정은 없어요.", "لا توجد مواعيد أخرى في تقويمك اليوم.")
         }
         f.reminders.filter { it.at > nowMs && it.at - nowMs <= DAY_MS }.minByOrNull { it.at }?.let {
-            parts += tr("Reminder at ${dayHm(it.at, f)}: ${it.text.trim().take(40)}.", "${dayHm(it.at, f)} 리마인더: ${it.text.trim().take(40)}.")
+            parts += tr("Reminder at ${dayHm(it.at, f)}: ${it.text.trim().take(40)}.", "${dayHm(it.at, f)} 리마인더: ${it.text.trim().take(40)}.", "تذكير عند ${dayHm(it.at, f)}: ${it.text.trim().take(40)}.")
         }
-        f.parcels?.let { parts += tr("${it.count} parcel(s) on the way (${it.line}).", "택배 ${it.count}개가 오고 있어요 (${it.line}).") }
-        if (f.replies > 0) parts += tr("${f.replies} message(s) need a reply.", "답장할 메시지가 ${f.replies}개 있어요.")
-        f.nextAlarm?.takeIf { it > nowMs && it - nowMs <= DAY_MS }?.let { parts += tr("Alarm ${dayHm(it, f)}.", "알람은 ${dayHm(it, f)}.") }
+        f.parcels?.let { parts += tr("${it.count} parcel(s) on the way (${it.line}).", "택배 ${it.count}개가 오고 있어요 (${it.line}).", "${it.count} طرد في الطريق (${it.line}).") }
+        if (f.replies > 0) parts += tr("${f.replies} message(s) need a reply.", "답장할 메시지가 ${f.replies}개 있어요.", "${f.replies} رسالة تحتاج إلى رد.")
+        f.nextAlarm?.takeIf { it > nowMs && it - nowMs <= DAY_MS }?.let { parts += tr("Alarm ${dayHm(it, f)}.", "알람은 ${dayHm(it, f)}.", "منبه ${dayHm(it, f)}.") }
         return LiveTask.clip(parts.joinToString(" "), MAX_CHARS)
     }
 
@@ -117,6 +118,6 @@ object BriefPrompt {
     /** "07:00", or "tomorrow 07:00" when not today. */
     private fun dayHm(at: Long, f: BriefFacts): String {
         val t = Instant.ofEpochMilli(at).atZone(f.now.zone)
-        return if (t.toLocalDate() == f.now.toLocalDate()) hm(t) else tr("tomorrow ", "내일 ") + hm(t)
+        return if (t.toLocalDate() == f.now.toLocalDate()) hm(t) else tr("tomorrow ", "내일 ", "غداً ") + hm(t)
     }
 }

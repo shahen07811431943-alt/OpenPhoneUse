@@ -5,23 +5,23 @@ import com.phoneuse.i18n.tr
 import java.time.DayOfWeek
 
 /** The builder's "언제" chips (board RoutineBuilder). */
-enum class TriggerKind(private val en: String, private val ko: String) {
-    TIME("Time", "시간"),
-    PLACE("Place", "장소"),
-    NOTIFICATION("On notification", "알림이 오면"),
-    DEVICE("Charger, earphones, car", "충전·이어폰·차"),
-    BEFORE_EVENT("Before event", "일정 전");
+enum class TriggerKind(private val en: String, private val ko: String, private val ar: String) {
+    TIME("Time", "시간", "الوقت"),
+    PLACE("Place", "장소", "المكان"),
+    NOTIFICATION("On notification", "알림이 오면", "عند وصول إشعار"),
+    DEVICE("Charger, earphones, car", "충전·이어폰·차", "الشاحن وسماعات الأذن والسيارة"),
+    BEFORE_EVENT("Before event", "일정 전", "قبل الموعد");
 
-    val label: String get() = tr(en, ko)
+    val label: String get() = tr(en, ko, ar)
 }
 
 /** The builder's "할 일" kinds. */
-enum class ActionKind(private val en: String, private val ko: String) {
-    ASK("Ask", "부탁하기"),
-    NOTIFY("Notify only", "알림만"),
-    OPEN_APP("Open app", "앱 열기");
+enum class ActionKind(private val en: String, private val ko: String, private val ar: String) {
+    ASK("Ask", "부탁하기", "طلب"),
+    NOTIFY("Notify only", "알림만", "إشعار فقط"),
+    OPEN_APP("Open app", "앱 열기", "فتح تطبيق");
 
-    val label: String get() = tr(en, ko)
+    val label: String get() = tr(en, ko, ar)
 }
 
 /**
@@ -65,14 +65,14 @@ data class RoutineDraft(
     val hasPlace: Boolean get() = lat != null && lng != null
 
     fun toRoutine(): RoutineParse {
-        if (trigger == TriggerKind.PLACE && !hasPlace) return RoutineParse.Error(tr("Pick a place", "장소를 골라 주세요"))
+        if (trigger == TriggerKind.PLACE && !hasPlace) return RoutineParse.Error(tr("Pick a place", "장소를 골라 주세요", "اختر مكاناً"))
         val skipConfirm = sendWithoutConfirm && action == ActionKind.ASK
         if (skipConfirm && (sendTo.isBlank() || sendBody.isBlank())) {
-            return RoutineParse.Error(tr("To send without confirming, enter a recipient and a message", "확인 없이 보내려면 받는 사람과 보낼 내용을 적어 주세요"))
+            return RoutineParse.Error(tr("To send without confirming, enter a recipient and a message", "확인 없이 보내려면 받는 사람과 보낼 내용을 적어 주세요", "لإرسال رسالة دون تأكيد، أدخل المستلم ونص الرسالة."))
         }
         val t: Trigger = when (trigger) {
             TriggerKind.TIME -> Trigger.Time(hour, minute, timeDays)
-            TriggerKind.PLACE -> Trigger.Place(placeName.trim().ifEmpty { tr("Place", "장소") }, lat!!, lng!!, radiusM, edge)
+            TriggerKind.PLACE -> Trigger.Place(placeName.trim().ifEmpty { tr("Place", "장소", "مكان") }, lat!!, lng!!, radiusM, edge)
             TriggerKind.NOTIFICATION -> Trigger.Notification(notifPackage.trim().ifEmpty { null }, notifKeyword.trim().ifEmpty { null })
             TriggerKind.DEVICE -> Trigger.Device(deviceKind, deviceDetail.trim().ifEmpty { null })
             TriggerKind.BEFORE_EVENT -> Trigger.BeforeEvent(eventMinutes)
@@ -136,7 +136,7 @@ data class RoutineDraft(
 
         private fun defaultTitle(t: Trigger, a: RoutineAction): String = when (a) {
             is RoutineAction.Notify -> a.text
-            is RoutineAction.OpenApp -> tr("Open ${a.label ?: "app"}", "${a.label ?: "앱"} 열기")
+            is RoutineAction.OpenApp -> tr("Open ${a.label ?: "app"}", "${a.label ?: "앱"} 열기", "فتح ${a.label ?: "تطبيق"}")
             is RoutineAction.Ask -> a.steps.firstOrNull()?.text ?: a.prompt
         }.ifBlank { RoutineText.whenText(t) }.take(Routine.MAX_TITLE)
     }
@@ -152,67 +152,67 @@ object RoutineTemplates {
 
     val all: List<RoutineTemplate> get() = listOf(
         RoutineTemplate(
-            tr("Morning briefing", "아침 브리핑"), tr("Daily 07:30 · weather, today's schedule, important overnight notifications", "매일 07:30 · 날씨, 오늘 일정, 밤사이 중요한 알림"),
+            tr("Morning briefing", "아침 브리핑", "موجز الصباح"), tr("Daily 07:30 · weather, today's schedule, important overnight notifications", "매일 07:30 · 날씨, 오늘 일정, 밤사이 중요한 알림", "يومياً 07:30 · الطقس ومواعيد اليوم والإشعارات المهمة خلال الليل"),
             RoutineDraft(
-                title = tr("Morning briefing", "아침 브리핑"), trigger = TriggerKind.TIME, hour = 7, minute = 30,
-                prompt = tr("Give me a short briefing: today's weather, today's schedule and the important notifications that came overnight.", "오늘 날씨, 오늘 일정, 밤사이 온 중요한 알림을 짧게 브리핑해줘."),
-                steps = listOf(RoutineStep(tr("Weather", "날씨")), RoutineStep(tr("Today's schedule", "오늘 일정")), RoutineStep(tr("Important notifications", "중요한 알림"))),
+                title = tr("Morning briefing", "아침 브리핑", "موجز الصباح"), trigger = TriggerKind.TIME, hour = 7, minute = 30,
+                prompt = tr("Give me a short briefing: today's weather, today's schedule and the important notifications that came overnight.", "오늘 날씨, 오늘 일정, 밤사이 온 중요한 알림을 짧게 브리핑해줘.", "أعطني موجزاً قصيراً عن طقس اليوم ومواعيده والإشعارات المهمة التي وصلت خلال الليل."),
+                steps = listOf(RoutineStep(tr("Weather", "날씨", "الطقس")), RoutineStep(tr("Today's schedule", "오늘 일정", "مواعيد اليوم")), RoutineStep(tr("Important notifications", "중요한 알림", "الإشعارات المهمة"))),
             ),
         ),
         RoutineTemplate(
-            tr("Commute music", "퇴근길 음악"), tr("When I leave work · my usual playlist in the music app", "회사를 떠나면 · 음악 앱에서 늘 듣던 재생목록"),
+            tr("Commute music", "퇴근길 음악", "موسيقى الطريق إلى العمل"), tr("When I leave work · my usual playlist in the music app", "회사를 떠나면 · 음악 앱에서 늘 듣던 재생목록", "عند مغادرتي العمل · قائمة التشغيل المعتادة في تطبيق الموسيقى"),
             RoutineDraft(
-                title = tr("Commute music", "퇴근길 음악"), trigger = TriggerKind.PLACE, placeName = tr("Work", "회사"), edge = PlaceEdge.EXIT, weekdaysOnly = true, cooldownMin = Conditions.ONCE_A_DAY,
-                prompt = tr("Open the music app and play the playlist I listen to most.", "음악 앱을 열고 내가 자주 듣는 재생목록을 틀어줘."), needsDevice = true,
-                steps = listOf(RoutineStep(tr("Open the music app", "음악 앱 열기"), true), RoutineStep(tr("Play the playlist", "재생목록 틀기"), true)),
+                title = tr("Commute music", "퇴근길 음악", "موسيقى الطريق إلى العمل"), trigger = TriggerKind.PLACE, placeName = tr("Work", "회사", "العمل"), edge = PlaceEdge.EXIT, weekdaysOnly = true, cooldownMin = Conditions.ONCE_A_DAY,
+                prompt = tr("Open the music app and play the playlist I listen to most.", "음악 앱을 열고 내가 자주 듣는 재생목록을 틀어줘.", "افتح تطبيق الموسيقى وشغّل قائمة التشغيل التي أستمع إليها غالباً."), needsDevice = true,
+                steps = listOf(RoutineStep(tr("Open the music app", "음악 앱 열기", "فتح تطبيق الموسيقى"), true), RoutineStep(tr("Play the playlist", "재생목록 틀기", "تشغيل قائمة التشغيل"), true)),
             ),
         ),
         RoutineTemplate(
-            tr("Silent mode at work", "회사 도착 시 무음"), tr("When I arrive at work · silent mode, today's meetings", "회사에 도착하면 · 무음, 오늘 회의 알려주기"),
+            tr("Silent mode at work", "회사 도착 시 무음", "الوضع الصامت في العمل"), tr("When I arrive at work · silent mode, today's meetings", "회사에 도착하면 · 무음, 오늘 회의 알려주기", "عند وصولي إلى العمل · تفعيل الصامت وإخباري بمواعيد اليوم"),
             RoutineDraft(
-                title = tr("Work mode", "일 모드"), trigger = TriggerKind.PLACE, placeName = tr("Work", "회사"), edge = PlaceEdge.ENTER, weekdaysOnly = true, cooldownMin = Conditions.ONCE_A_DAY,
-                prompt = tr("Switch the phone to silent (Do Not Disturb) and tell me when today's meetings are.", "폰을 무음(방해 금지)으로 바꾸고, 오늘 회의 시간을 알려줘."), needsDevice = true,
-                steps = listOf(RoutineStep(tr("Turn on silent mode", "무음 켜기"), true), RoutineStep(tr("Tell me today's meeting times", "오늘 회의 시간 알려주기"))),
+                title = tr("Work mode", "일 모드", "وضع العمل"), trigger = TriggerKind.PLACE, placeName = tr("Work", "회사", "العمل"), edge = PlaceEdge.ENTER, weekdaysOnly = true, cooldownMin = Conditions.ONCE_A_DAY,
+                prompt = tr("Switch the phone to silent (Do Not Disturb) and tell me when today's meetings are.", "폰을 무음(방해 금지)으로 바꾸고, 오늘 회의 시간을 알려줘.", "حوّل الهاتف إلى الوضع الصامت (عدم الإزعاج) وأخبرني بمواعيد اجتماعات اليوم."), needsDevice = true,
+                steps = listOf(RoutineStep(tr("Turn on silent mode", "무음 켜기", "تفعيل الوضع الصامت"), true), RoutineStep(tr("Tell me today's meeting times", "오늘 회의 시간 알려주기", "أخبرني بمواعيد اجتماعات اليوم"))),
             ),
         ),
         RoutineTemplate(
-            tr("Plan tomorrow when charging", "충전 시작하면 내일 일정 정리"), tr("When charging starts (once a day) · summary of tomorrow's schedule", "충전을 시작하면 (하루 한 번) · 내일 일정 요약"),
+            tr("Plan tomorrow when charging", "충전 시작하면 내일 일정 정리", "خطط للغد عند بدء الشحن"), tr("When charging starts (once a day) · summary of tomorrow's schedule", "충전을 시작하면 (하루 한 번) · 내일 일정 요약", "عند بدء الشحن (مرة واحدة يومياً) · ملخص جدول الغد"),
             RoutineDraft(
-                title = tr("Prep for tomorrow", "내일 준비"), trigger = TriggerKind.DEVICE, deviceKind = DeviceKind.CHARGER_CONNECTED, cooldownMin = Conditions.ONCE_A_DAY,
-                prompt = tr("Lay out tomorrow's schedule in time order and tell me if there is anything to prepare.", "내일 일정을 시간순으로 정리하고, 준비할 것이 있으면 알려줘."),
-                steps = listOf(RoutineStep(tr("Organize tomorrow's schedule", "내일 일정 정리"))),
+                title = tr("Prep for tomorrow", "내일 준비", "الاستعداد للغد"), trigger = TriggerKind.DEVICE, deviceKind = DeviceKind.CHARGER_CONNECTED, cooldownMin = Conditions.ONCE_A_DAY,
+                prompt = tr("Lay out tomorrow's schedule in time order and tell me if there is anything to prepare.", "내일 일정을 시간순으로 정리하고, 준비할 것이 있으면 알려줘.", "رتّب مواعيد الغد حسب الوقت وأخبرني إن كان هناك ما يجب الاستعداد له."),
+                steps = listOf(RoutineStep(tr("Organize tomorrow's schedule", "내일 일정 정리", "تنظيم جدول الغد"))),
             ),
         ),
         RoutineTemplate(
-            tr("Playlist when earphones connect", "이어폰 연결하면 플레이리스트"), tr("When earphones are plugged in or connected · play my playlist", "이어폰을 꽂거나 연결하면 · 재생목록 틀기"),
+            tr("Playlist when earphones connect", "이어폰 연결하면 플레이리스트", "قائمة التشغيل عند توصيل سماعات الأذن"), tr("When earphones are plugged in or connected · play my playlist", "이어폰을 꽂거나 연결하면 · 재생목록 틀기", "عند توصيل سماعات الأذن · تشغيل قائمة التشغيل"),
             RoutineDraft(
-                title = tr("Earphone music", "이어폰 음악"), trigger = TriggerKind.DEVICE, deviceKind = DeviceKind.HEADSET_PLUGGED,
-                prompt = tr("Open the music app and play my playlist.", "음악 앱을 열고 내 재생목록을 틀어줘."), needsDevice = true,
-                steps = listOf(RoutineStep(tr("Play the playlist", "재생목록 틀기"), true)),
+                title = tr("Earphone music", "이어폰 음악", "موسيقى سماعات الأذن"), trigger = TriggerKind.DEVICE, deviceKind = DeviceKind.HEADSET_PLUGGED,
+                prompt = tr("Open the music app and play my playlist.", "음악 앱을 열고 내 재생목록을 틀어줘.", "افتح تطبيق الموسيقى وشغّل قائمة التشغيل الخاصة بي."), needsDevice = true,
+                steps = listOf(RoutineStep(tr("Play the playlist", "재생목록 틀기", "تشغيل قائمة التشغيل"), true)),
             ),
         ),
         RoutineTemplate(
-            tr("Sort parcel messages", "택배 문자 오면 정리"), tr("When a '${parcelKeyword()}' notification arrives · courier, expected arrival, what to do", "'${parcelKeyword()}' 알림이 오면 · 택배사, 도착 예정, 할 일"),
+            tr("Sort parcel messages", "택배 문자 오면 정리", "ترتيب رسائل الطرود"), tr("When a '${parcelKeyword()}' notification arrives · courier, expected arrival, what to do", "'${parcelKeyword()}' 알림이 오면 · 택배사, 도착 예정, 할 일", "عند وصول إشعار '${parcelKeyword()}' · شركة التوصيل وموعد الوصول المتوقع وما ينبغي فعله"),
             RoutineDraft(
-                title = tr("Parcel summary", "택배 정리"), trigger = TriggerKind.NOTIFICATION, notifKeyword = parcelKeyword(),
-                prompt = tr("Sort out this parcel notification: courier, expected arrival, and what I need to do.", "이 택배 알림을 정리해줘: 택배사, 도착 예정, 내가 할 일."),
-                steps = listOf(RoutineStep(tr("Summarize parcel info", "택배 정보 정리"))),
+                title = tr("Parcel summary", "택배 정리", "ملخص الطرد"), trigger = TriggerKind.NOTIFICATION, notifKeyword = parcelKeyword(),
+                prompt = tr("Sort out this parcel notification: courier, expected arrival, and what I need to do.", "이 택배 알림을 정리해줘: 택배사, 도착 예정, 내가 할 일.", "رتّب معلومات إشعار هذا الطرد: شركة التوصيل وموعد الوصول المتوقع وما عليّ فعله."),
+                steps = listOf(RoutineStep(tr("Summarize parcel info", "택배 정보 정리", "تلخيص معلومات الطرد"))),
             ),
         ),
         RoutineTemplate(
-            tr("Leave-now alert 1 hour before", "일정 1시간 전 출발 알림"), tr("1 hour before an event with a location · route and departure time", "장소 있는 일정 1시간 전 · 가는 길과 출발 시간"),
+            tr("Leave-now alert 1 hour before", "일정 1시간 전 출발 알림", "تنبيه المغادرة قبل الموعد بساعة"), tr("1 hour before an event with a location · route and departure time", "장소 있는 일정 1시간 전 · 가는 길과 출발 시간", "قبل موعد يتضمن موقعاً بساعة · الطريق ووقت المغادرة"),
             RoutineDraft(
-                title = tr("Leave-now alert", "출발 알림"), trigger = TriggerKind.BEFORE_EVENT, eventMinutes = 60,
-                prompt = tr("Tell me how to get to this event's location and when I should leave.", "이 일정 장소까지 가는 방법과 언제 출발하면 되는지 알려줘."),
-                steps = listOf(RoutineStep(tr("Find the route", "가는 길 찾기")), RoutineStep(tr("Tell me when to leave", "출발 시간 알려주기"))),
+                title = tr("Leave-now alert", "출발 알림", "تنبيه المغادرة"), trigger = TriggerKind.BEFORE_EVENT, eventMinutes = 60,
+                prompt = tr("Tell me how to get to this event's location and when I should leave.", "이 일정 장소까지 가는 방법과 언제 출발하면 되는지 알려줘.", "أخبرني كيف أصل إلى موقع هذا الموعد ومتى ينبغي أن أغادر."),
+                steps = listOf(RoutineStep(tr("Find the route", "가는 길 찾기", "العثور على الطريق")), RoutineStep(tr("Tell me when to leave", "출발 시간 알려주기", "أخبرني بوقت المغادرة"))),
             ),
         ),
         RoutineTemplate(
-            tr("11 PM notification summary", "밤 11시 알림 요약"), tr("Daily 23:00 · summary of today's notifications", "매일 23:00 · 오늘 받은 알림 요약"),
+            tr("11 PM notification summary", "밤 11시 알림 요약", "ملخص الإشعارات عند 11 مساءً"), tr("Daily 23:00 · summary of today's notifications", "매일 23:00 · 오늘 받은 알림 요약", "يومياً 23:00 · ملخص إشعارات اليوم"),
             RoutineDraft(
-                title = tr("Notification summary", "알림 요약"), trigger = TriggerKind.TIME, hour = 23, minute = 0,
-                prompt = tr("Summarize the notifications I got today. Put the ones that need a reply first.", "오늘 받은 알림을 요약해줘. 답장이 필요한 것을 먼저."),
-                steps = listOf(RoutineStep(tr("Only the ones needing a reply, on top", "답장 필요한 것만 위로")), RoutineStep(tr("Summarize the rest", "나머지 요약"))),
+                title = tr("Notification summary", "알림 요약", "ملخص الإشعارات"), trigger = TriggerKind.TIME, hour = 23, minute = 0,
+                prompt = tr("Summarize the notifications I got today. Put the ones that need a reply first.", "오늘 받은 알림을 요약해줘. 답장이 필요한 것을 먼저.", "لخّص الإشعارات التي وصلتني اليوم، وضع الإشعارات التي تحتاج إلى رد أولاً."),
+                steps = listOf(RoutineStep(tr("Only the ones needing a reply, on top", "답장 필요한 것만 위로", "ضع الإشعارات التي تحتاج إلى رد في الأعلى فقط")), RoutineStep(tr("Summarize the rest", "나머지 요약", "لخّص البقية"))),
             ),
         ),
     )

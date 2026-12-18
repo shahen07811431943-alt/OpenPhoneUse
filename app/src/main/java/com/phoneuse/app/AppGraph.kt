@@ -143,6 +143,7 @@ object AppGraph {
                     com.phoneuse.i18n.tr(
                         "This request was interrupted (the app stopped) and may not have finished.",
                         "앱이 멈춰서 이 요청이 중간에 끊겼어요. 끝나지 않았을 수 있어요.",
+                        "انقطع هذا الطلب (توقف التطبيق) وقد لا يكون قد اكتمل.",
                     ),
                 )
             } catch (e: CancellationException) {

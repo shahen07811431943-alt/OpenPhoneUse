@@ -139,7 +139,7 @@ fun copyToClipboard(context: Context, text: String) {
     val cm = context.getSystemService(ClipboardManager::class.java) ?: return
     cm.setPrimaryClip(ClipData.newPlainText("OpenPhoneUse", text))
     // Android 13+ shows its own confirmation.
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) Toast.makeText(context, tr("Copied", "복사했어요"), Toast.LENGTH_SHORT).show()
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) Toast.makeText(context, tr("Copied", "복사했어요", "تم النسخ"), Toast.LENGTH_SHORT).show()
 }
 
 /** Long-press copies [text]; no ripple, so it does not flash the whole answer. */
@@ -154,7 +154,7 @@ private fun Modifier.copyOnLongPress(text: String): Modifier {
             interactionSource = interaction,
             indication = null,
             onClick = {},
-            onLongClickLabel = tr("Copy", "복사"),
+            onLongClickLabel = tr("Copy", "복사", "نسخ"),
             onLongClick = {
                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                 copyToClipboard(context, text)
@@ -180,7 +180,7 @@ private fun AnswerText(text: String) {
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
                     onClick = {},
-                    onLongClickLabel = tr("Copy or read aloud", "복사 또는 소리 내어 읽기"),
+                    onLongClickLabel = tr("Copy or read aloud", "복사 또는 소리 내어 읽기", "نسخ أو قراءة بصوت عالٍ"),
                     onLongClick = {
                         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                         menu = true
@@ -188,11 +188,11 @@ private fun AnswerText(text: String) {
                 ),
         )
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = c.surface) {
-            DropdownMenuItem(text = { Text(tr("Copy", "복사"), color = c.text) }, onClick = {
+            DropdownMenuItem(text = { Text(tr("Copy", "복사", "نسخ"), color = c.text) }, onClick = {
                 menu = false
                 copyToClipboard(context, NotifyText.plain(text).ifBlank { text })
             })
-            DropdownMenuItem(text = { Text(if (speaking) tr("Stop reading", "읽기 멈추기") else tr("Read aloud", "소리 내어 읽기"), color = c.text) }, onClick = {
+            DropdownMenuItem(text = { Text(if (speaking) tr("Stop reading", "읽기 멈추기", "إيقاف القراءة") else tr("Read aloud", "소리 내어 읽기", "قراءة بصوت عالٍ"), color = c.text) }, onClick = {
                 menu = false
                 if (speaking) ReadAloud.stop() else ReadAloud.speak(context, text, AppGraph.voiceLanguage.value?.tag)
             })
@@ -248,7 +248,7 @@ private fun AssistantMessage(
         if (action is com.phoneuse.cards.CardAction.Prompt) {
             Toast.makeText(
                 context,
-                tr("A newer card of this kind is below. Use that one, or say which one you mean", "아래에 더 새 카드가 있어요. 그 카드를 쓰거나 어느 것인지 말해 주세요"),
+                tr("A newer card of this kind is below. Use that one, or say which one you mean", "아래에 더 새 카드가 있어요. 그 카드를 쓰거나 어느 것인지 말해 주세요", "توجد بطاقة أحدث من هذا النوع أدناه. استخدمها أو حدّد البطاقة التي تقصدها."),
                 Toast.LENGTH_SHORT,
             ).show()
         } else {
@@ -268,7 +268,7 @@ private fun AssistantMessage(
         // The ChatGPT plan's usage limit: the one thing to do next is in its usage settings.
         if (m.extras.planUsageLimit) {
             PuButton(
-                tr("Manage usage", "사용량 관리"),
+                tr("Manage usage", "사용량 관리", "إدارة الاستخدام"),
                 { onCardAction(CardAction.OpenUrl(com.phoneuse.auth.PlanConfig.MANAGE_USAGE_URL)) },
                 height = 40.dp,
                 radius = 12.dp,
@@ -297,7 +297,7 @@ private fun UsedMemoryChips(used: List<MemoryRef>, onOpen: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(6.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(tr("Memories used", "기억 사용"), fontSize = 12.5.sp, color = pu.textSub)
+        Text(tr("Memories used", "기억 사용", "الذكريات المستخدمة"), fontSize = 12.5.sp, color = pu.textSub)
         for (m in used.take(MAX_MEMORY_CHIPS)) {
             Box(
                 Modifier
@@ -305,7 +305,7 @@ private fun UsedMemoryChips(used: List<MemoryRef>, onOpen: () -> Unit) {
                     .widthIn(max = 220.dp)
                     .clip(RoundedCornerShape(8.dp))
                     .background(pu.memorySoft)
-                    .clickable(role = Role.Button, onClickLabel = tr("Open memory", "메모리 열기"), onClick = onOpen)
+                    .clickable(role = Role.Button, onClickLabel = tr("Open memory", "메모리 열기", "فتح الذاكرة"), onClick = onOpen)
                     .padding(horizontal = 9.dp),
                 contentAlignment = Alignment.Center,
             ) {
@@ -333,7 +333,7 @@ private fun RememberedLine(memory: MemoryRef, kept: Boolean, onUndo: () -> Unit)
     ) {
         Text(
             buildAnnotatedString {
-                append(if (kept) tr("Remembered · ", "기억했어요 · ") else tr("Memory undone · ", "기억 취소됨 · "))
+                append(if (kept) tr("Remembered · ", "기억했어요 · ", "تم التذكّر · ") else tr("Memory undone · ", "기억 취소됨 · ", "تم التراجع عن الذاكرة · "))
                 withStyle(SpanStyle(fontWeight = FontWeight.SemiBold, textDecoration = if (kept) null else TextDecoration.LineThrough)) {
                     append(memory.text)
                 }
@@ -348,11 +348,11 @@ private fun RememberedLine(memory: MemoryRef, kept: Boolean, onUndo: () -> Unit)
                 Modifier
                     .heightIn(min = 32.dp)
                     .clip(RoundedCornerShape(8.dp))
-                    .clickable(role = Role.Button, onClickLabel = tr("Undo this memory", "이 기억 취소"), onClick = onUndo)
+                    .clickable(role = Role.Button, onClickLabel = tr("Undo this memory", "이 기억 취소", "التراجع عن هذه الذاكرة"), onClick = onUndo)
                     .padding(horizontal = 10.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(tr("Undo", "취소"), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = pu.memory)
+                Text(tr("Undo", "취소", "تراجع"), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = pu.memory)
             }
         }
     }
@@ -373,7 +373,7 @@ private fun ForgottenLine(memory: ForgottenMemory, restored: Boolean, onRestore:
     ) {
         Text(
             buildAnnotatedString {
-                append(if (restored) tr("Restored · ", "되돌렸어요 · ") else tr("Forgot · ", "잊었어요 · "))
+                append(if (restored) tr("Restored · ", "되돌렸어요 · ", "تمت الاستعادة · ") else tr("Forgot · ", "잊었어요 · ", "تم النسيان · "))
                 withStyle(SpanStyle(fontWeight = FontWeight.SemiBold, textDecoration = if (restored) null else TextDecoration.LineThrough)) {
                     append(memory.text)
                 }
@@ -388,11 +388,11 @@ private fun ForgottenLine(memory: ForgottenMemory, restored: Boolean, onRestore:
                 Modifier
                     .heightIn(min = 32.dp)
                     .clip(RoundedCornerShape(8.dp))
-                    .clickable(role = Role.Button, onClickLabel = tr("Restore this memory", "이 기억 되돌리기"), onClick = onRestore)
+                    .clickable(role = Role.Button, onClickLabel = tr("Restore this memory", "이 기억 되돌리기", "استعادة هذه الذاكرة"), onClick = onRestore)
                     .padding(horizontal = 10.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(tr("Restore", "되돌리기"), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = pu.memory)
+                Text(tr("Restore", "되돌리기", "استعادة"), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = pu.memory)
             }
         }
     }
@@ -407,7 +407,7 @@ private fun SearchLine(count: Int) {
     ) {
         Icon(PuIcons.Search, null, tint = pu.textSub, modifier = Modifier.size(14.dp))
         Spacer(Modifier.width(8.dp))
-        Text(tr("Checked $count site${if (count == 1) "" else "s"}", "웹 ${count}곳 확인"), fontSize = 12.5.sp, color = pu.textSub)
+        Text(tr("Checked $count site${if (count == 1) "" else "s"}", "웹 ${count}곳 확인", "تم التحقق من $count موقعاً"), fontSize = 12.5.sp, color = pu.textSub)
     }
 }
 
@@ -416,13 +416,13 @@ private fun SearchLine(count: Int) {
 @Composable
 private fun SourcesLine(sources: List<SourceLink>, onCardAction: (CardAction) -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(tr("Sources", "출처"), fontSize = 12.5.sp, color = pu.textSub, modifier = Modifier.padding(vertical = 4.dp))
+        Text(tr("Sources", "출처", "المصادر"), fontSize = 12.5.sp, color = pu.textSub, modifier = Modifier.padding(vertical = 4.dp))
         for (s in sources) {
             Text(
                 "· ${s.title}",
                 Modifier
                     .clip(RoundedCornerShape(6.dp))
-                    .clickable(role = Role.Button, onClickLabel = tr("Open source", "출처 열기")) { onCardAction(CardAction.OpenUrl(s.url)) }
+                    .clickable(role = Role.Button, onClickLabel = tr("Open source", "출처 열기", "فتح المصدر")) { onCardAction(CardAction.OpenUrl(s.url)) }
                     .padding(vertical = 4.dp, horizontal = 2.dp),
                 fontSize = 12.5.sp,
                 color = pu.textSub,
@@ -465,14 +465,14 @@ private fun StepsPanel(steps: List<StepLog>) {
             Modifier
                 .fillMaxWidth()
                 .height(40.dp)
-                .clickable(onClickLabel = if (open) tr("Collapse steps", "단계 접기") else tr("Expand steps", "단계 펼치기")) { open = !open }
+                .clickable(onClickLabel = if (open) tr("Collapse steps", "단계 접기", "طيّ الخطوات") else tr("Expand steps", "단계 펼치기", "توسيع الخطوات")) { open = !open }
                 .padding(horizontal = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(PuIcons.Check, null, tint = pu.success, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(8.dp))
             Text(
-                if (open) tr("${steps.size} step${if (steps.size == 1) "" else "s"}", "작업 ${steps.size}단계") else tr("${steps.size} step${if (steps.size == 1) "" else "s"} · ${steps.last().text}", "작업 ${steps.size}단계 · ${steps.last().text}"),
+                if (open) tr("${steps.size} step${if (steps.size == 1) "" else "s"}", "작업 ${steps.size}단계", "الخطوات: ${steps.size}") else tr("${steps.size} step${if (steps.size == 1) "" else "s"} · ${steps.last().text}", "작업 ${steps.size}단계 · ${steps.last().text}", "الخطوات: ${steps.size} · ${steps.last().text}"),
                 modifier = Modifier.weight(1f),
                 fontSize = 13.5.sp,
                 fontWeight = FontWeight.Medium,
@@ -529,14 +529,14 @@ private fun LiveStepsRow(steps: List<StepLog>) {
             Modifier
                 .fillMaxWidth()
                 .height(40.dp)
-                .clickable(onClickLabel = if (open) tr("Collapse steps", "단계 접기") else tr("Expand steps", "단계 펼치기")) { open = !open }
+                .clickable(onClickLabel = if (open) tr("Collapse steps", "단계 접기", "طيّ الخطوات") else tr("Expand steps", "단계 펼치기", "توسيع الخطوات")) { open = !open }
                 .padding(horizontal = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             AgentDot()
             Spacer(Modifier.width(10.dp))
             Text(
-                tr("Working · ${steps.last().text}", "작업 중 · ${steps.last().text}"),
+                tr("Working · ${steps.last().text}", "작업 중 · ${steps.last().text}", "جارٍ العمل · ${steps.last().text}"),
                 modifier = Modifier.weight(1f),
                 fontSize = 13.5.sp,
                 color = pu.liveText,
@@ -544,7 +544,7 @@ private fun LiveStepsRow(steps: List<StepLog>) {
                 overflow = TextOverflow.Ellipsis,
             )
             Spacer(Modifier.width(8.dp))
-            Text(tr("${steps.size} step${if (steps.size == 1) "" else "s"}", "${steps.size}단계"), style = MonoStyle, fontSize = 12.5.sp, color = pu.liveText.copy(alpha = 0.8f))
+            Text(tr("${steps.size} step${if (steps.size == 1) "" else "s"}", "${steps.size}단계", "الخطوات: ${steps.size}"), style = MonoStyle, fontSize = 12.5.sp, color = pu.liveText.copy(alpha = 0.8f))
         }
         AnimatedVisibility(open, enter = expandVertically(), exit = shrinkVertically()) {
             StepLines(steps, Modifier.padding(start = 14.dp, end = 14.dp, bottom = 8.dp))
@@ -564,7 +564,7 @@ fun AgentDot(color: Color = pu.agentDot) {
 }
 
 @Composable
-fun ThinkingDots(label: String = tr("Thinking", "생각 중")) {
+fun ThinkingDots(label: String = tr("Thinking", "생각 중", "جارٍ التفكير")) {
     val t = rememberInfiniteTransition(label = "thinking")
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(label, fontSize = 13.5.sp, color = pu.textSub)

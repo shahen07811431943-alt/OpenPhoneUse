@@ -21,17 +21,16 @@ object RoutinePermissions {
     const val LISTENER = "phoneuse:notification_listener"
 
     /** The label of the background-location card. */
-    val ALWAYS_LABEL: String get() = tr("Location: Allow all the time", "위치 '항상 허용'")
+    val ALWAYS_LABEL: String get() = tr("Location: Allow all the time", "위치 '항상 허용'", "الموقع: السماح طوال الوقت")
 
     /** Guidance shown with the background-location card. */
     val ALWAYS_HINT: String get() = tr(
         "In Settings, change the location permission to \"Allow all the time\" so arrivals and departures are noticed even when the app isn't in use.",
-        "설정에서 위치 권한을 '항상 허용'으로 바꿔 주세요. 그래야 앱을 안 쓰고 있을 때도 도착·출발을 알아요.",
-    )
+        "설정에서 위치 권한을 '항상 허용'으로 바꿔 주세요. 그래야 앱을 안 쓰고 있을 때도 도착·출발을 알아요.", "في الإعدادات، غيّر إذن الموقع إلى «السماح طوال الوقت» حتى يتم رصد الوصول والمغادرة حتى عندما لا يكون التطبيق قيد الاستخدام.")
 
     data class Need(val required: String, val card: PermissionCard)
 
-    private val location get() = Need(FINE, PermissionCard(tr("Location", "위치"), listOf(FINE, COARSE)))
+    private val location get() = Need(FINE, PermissionCard(tr("Location", "위치", "الموقع"), listOf(FINE, COARSE)))
     private val always get() = Need(BACKGROUND, PermissionCard(ALWAYS_LABEL, listOf(BACKGROUND)))
 
     fun needs(routine: Routine, sdk: Int): List<Need> = buildList {
@@ -41,7 +40,7 @@ object RoutinePermissions {
                 add(always)
             }
             is Trigger.Device -> when (t.kind) {
-                DeviceKind.BLUETOOTH_CONNECTED -> if (sdk >= 31) add(Need(BLUETOOTH, PermissionCard(tr("Nearby devices", "근처 기기"), listOf(BLUETOOTH))))
+                DeviceKind.BLUETOOTH_CONNECTED -> if (sdk >= 31) add(Need(BLUETOOTH, PermissionCard(tr("Nearby devices", "근처 기기", "الأجهزة القريبة"), listOf(BLUETOOTH))))
                 // The Wi-Fi name is location data: precise location, and in the background.
                 DeviceKind.WIFI_CONNECTED -> if (t.detail != null) {
                     add(location)
@@ -49,12 +48,12 @@ object RoutinePermissions {
                 }
                 else -> Unit
             }
-            is Trigger.BeforeEvent -> add(Need(CALENDAR, PermissionCard(tr("Calendar", "캘린더"), listOf(CALENDAR))))
-            is Trigger.Notification -> add(Need(LISTENER, PermissionCard(tr("Notification access", "알림 읽기"), emptyList(), PermissionCard.SETTINGS_NOTIFICATION_LISTENER)))
+            is Trigger.BeforeEvent -> add(Need(CALENDAR, PermissionCard(tr("Calendar", "캘린더", "التقويم"), listOf(CALENDAR))))
+            is Trigger.Notification -> add(Need(LISTENER, PermissionCard(tr("Notification access", "알림 읽기", "الوصول إلى الإشعارات"), emptyList(), PermissionCard.SETTINGS_NOTIFICATION_LISTENER)))
             else -> Unit
         }
         // Results and "잠금 해제 후 실행" are notifications.
-        if (sdk >= 33) add(Need(NOTIFICATIONS, PermissionCard(tr("Notifications", "알림"), listOf(NOTIFICATIONS), PermissionCard.SETTINGS_NOTIFICATIONS)))
+        if (sdk >= 33) add(Need(NOTIFICATIONS, PermissionCard(tr("Notifications", "알림", "الإشعارات"), listOf(NOTIFICATIONS), PermissionCard.SETTINGS_NOTIFICATIONS)))
     }
 
     /**
@@ -63,9 +62,9 @@ object RoutinePermissions {
      * it too; [placesPaused]: Play services dropped the geofences because location is off.
      */
     fun warning(routine: Routine, accessibilityOn: Boolean, placesPaused: Boolean): String? = when {
-        routine.trigger is Trigger.Place && placesPaused -> tr("Paused because location is off. Turn location on to resume.", "위치가 꺼져 있어 멈췄어요. 위치를 켜면 다시 시작해요.")
-        !accessibilityOn && routine.trigger is Trigger.Device -> tr("Won't run because the accessibility service is off. Turn on OpenPhoneUse in Settings › Accessibility.", "접근성 서비스가 꺼져 있어 실행되지 않아요. 설정 › 접근성에서 OpenPhoneUse를 켜 주세요.")
-        !accessibilityOn && routine.needsDevice -> tr("Can't operate apps because the accessibility service is off. Turn on OpenPhoneUse in Settings › Accessibility.", "접근성 서비스가 꺼져 있어 앱을 조작할 수 없어요. 설정 › 접근성에서 OpenPhoneUse를 켜 주세요.")
+        routine.trigger is Trigger.Place && placesPaused -> tr("Paused because location is off. Turn location on to resume.", "위치가 꺼져 있어 멈췄어요. 위치를 켜면 다시 시작해요.", "تم إيقافه مؤقتاً لأن الموقع متوقف. شغّل الموقع للمتابعة.")
+        !accessibilityOn && routine.trigger is Trigger.Device -> tr("Won't run because the accessibility service is off. Turn on OpenPhoneUse in Settings › Accessibility.", "접근성 서비스가 꺼져 있어 실행되지 않아요. 설정 › 접근성에서 OpenPhoneUse를 켜 주세요.", "لن يعمل لأن خدمة إمكانية الوصول متوقفة. فعّل OpenPhoneUse من الإعدادات › إمكانية الوصول.")
+        !accessibilityOn && routine.needsDevice -> tr("Can't operate apps because the accessibility service is off. Turn on OpenPhoneUse in Settings › Accessibility.", "접근성 서비스가 꺼져 있어 앱을 조작할 수 없어요. 설정 › 접근성에서 OpenPhoneUse를 켜 주세요.", "لا يمكنه التحكم بالتطبيقات لأن خدمة إمكانية الوصول متوقفة. فعّل OpenPhoneUse من الإعدادات › إمكانية الوصول.")
         else -> null
     }
 

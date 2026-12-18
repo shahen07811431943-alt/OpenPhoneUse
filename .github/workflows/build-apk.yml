@@ -10,6 +10,10 @@ name: Build APK
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - feature/arabic-language
+      - feature/full-arabic-localization
 
 permissions:
   contents: read

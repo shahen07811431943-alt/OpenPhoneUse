@@ -36,7 +36,6 @@ import com.phoneuse.ui.theme.pu
 import java.time.LocalDateTime
 import java.time.format.TextStyle
 import java.time.temporal.ChronoUnit
-import java.util.Locale
 
 /** Board "Calendar": the event preview, any overlap, then 고치기 / 그대로 저장. */
 @Composable
@@ -45,7 +44,7 @@ fun EventCardView(card: EventCard, onAction: (CardAction) -> Unit, modifier: Mod
     val start = parseIso(card.start)
     val end = parseIso(card.end)
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        CardBox(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 2.dp), label = tr("Event preview", "일정 미리보기")) {
+        CardBox(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 2.dp), label = tr("Event preview", "일정 미리보기", "معاينة الموعد")) {
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(bottom = 14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 if (start != null) {
                     Column(
@@ -58,9 +57,9 @@ fun EventCardView(card: EventCard, onAction: (CardAction) -> Unit, modifier: Mod
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
                     ) {
-                        Text(start.dayOfWeek.getDisplayName(TextStyle.SHORT, if (Lang.korean) Locale.KOREAN else Locale.ENGLISH), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = c.onPrimary)
+                        Text(eventWeekday(start), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = c.onPrimary)
                         Text("${start.dayOfMonth}", style = MonoStyle, fontSize = 24.sp, lineHeight = 26.sp, fontWeight = FontWeight.SemiBold, color = c.onPrimary)
-                        Text(if (Lang.korean) "${start.monthValue}월" else start.month.getDisplayName(TextStyle.SHORT, Locale.ENGLISH), fontSize = 11.sp, color = c.onPrimary.copy(alpha = 0.8f))
+                        Text(eventMonth(start), fontSize = 11.sp, color = c.onPrimary.copy(alpha = 0.8f))
                     }
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically)) {
@@ -73,13 +72,13 @@ fun EventCardView(card: EventCard, onAction: (CardAction) -> Unit, modifier: Mod
             }
             card.reminderMin?.let { min ->
                 val at = start?.minusMinutes(min.toLong())?.let { " · %02d:%02d".format(it.hour, it.minute) }.orEmpty()
-                FieldRow(tr("Reminder", "알림"), if (min == 0) tr("At start$at", "시작할 때$at") else tr("$min min before$at", "${min}분 전$at"))
+                FieldRow(tr("Reminder", "알림", "تذكير"), if (min == 0) tr("At start$at", "시작할 때$at", "عند البداية$at") else tr("$min min before$at", "${min}분 전$at", "قبل الموعد بـ$min دقيقة$at"))
             }
         }
         if (card.conflicts.isNotEmpty()) ConflictBox(card, start, end, onAction)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            CardButton(tr("Edit", "고치기"), { onAction(CardActions.editEvent()) }, Modifier.weight(1f), height = 48.dp)
-            CardButton(tr("Save as is", "그대로 저장"), { onAction(CardActions.saveEvent()) }, Modifier.weight(2f), primary = true, height = 48.dp)
+            CardButton(tr("Edit", "고치기", "تعديل"), { onAction(CardActions.editEvent()) }, Modifier.weight(1f), height = 48.dp)
+            CardButton(tr("Save as is", "그대로 저장", "احفظ كما هو"), { onAction(CardActions.saveEvent()) }, Modifier.weight(2f), primary = true, height = 48.dp)
         }
     }
 }
@@ -89,12 +88,32 @@ private fun hm(t: LocalDateTime) = "%02d:%02d".format(t.hour, t.minute)
 private fun timeRange(start: LocalDateTime?, end: LocalDateTime?, card: EventCard): String {
     if (start == null || end == null) return "${card.start} – ${card.end}"
     val allDay = start.toLocalTime().toSecondOfDay() == 0 && end.toLocalTime().toSecondOfDay() == 0 && !card.start.contains('T')
-    if (allDay) return tr("All day", "하루 종일")
+    if (allDay) return tr("All day", "하루 종일", "طوال اليوم")
     return if (start.toLocalDate() == end.toLocalDate()) {
         "${hm(start)} – ${hm(end)}"
     } else {
-        "${hm(start)} – ${end.monthValue}/${end.dayOfMonth} ${hm(end)}"
+        val endDate = when {
+            Lang.arabic -> "${end.dayOfMonth} ${eventMonth(end)}"
+            Lang.korean -> "${end.monthValue}월 ${end.dayOfMonth}일"
+            else -> "${end.monthValue}/${end.dayOfMonth}"
+        }
+        "${hm(start)} – $endDate ${hm(end)}"
     }
+}
+
+private val ARABIC_WEEKDAYS_SHORT = arrayOf("اثن", "ثلا", "أرب", "خمي", "جمع", "سبت", "أحد")
+private val ARABIC_MONTHS_SHORT = arrayOf("ينا", "فبر", "مار", "أبر", "ماي", "يون", "يول", "أغس", "سبت", "أكت", "نوف", "ديس")
+
+private fun eventWeekday(date: LocalDateTime): String = when {
+    Lang.arabic -> ARABIC_WEEKDAYS_SHORT[date.dayOfWeek.value - 1]
+    Lang.korean -> date.dayOfWeek.getDisplayName(TextStyle.SHORT, java.util.Locale.KOREAN)
+    else -> date.dayOfWeek.getDisplayName(TextStyle.SHORT, java.util.Locale.ENGLISH)
+}
+
+private fun eventMonth(date: LocalDateTime): String = when {
+    Lang.arabic -> ARABIC_MONTHS_SHORT[date.monthValue - 1]
+    Lang.korean -> "${date.monthValue}월"
+    else -> date.month.getDisplayName(TextStyle.SHORT, java.util.Locale.ENGLISH)
 }
 
 @Composable
@@ -124,7 +143,7 @@ private fun ConflictBox(card: EventCard, start: LocalDateTime?, end: LocalDateTi
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(
-            if (card.conflicts.size == 1) tr("You have “${first.title}” at the same time", "같은 시간에 ‘${first.title}’ 일정이 있어요") else tr("You have ${card.conflicts.size} events at the same time", "같은 시간에 일정 ${card.conflicts.size}개가 있어요"),
+            if (card.conflicts.size == 1) tr("You have “${first.title}” at the same time", "같은 시간에 ‘${first.title}’ 일정이 있어요", "لديك موعد «${first.title}» في الوقت نفسه") else tr("You have ${card.conflicts.size} events at the same time", "같은 시간에 일정 ${card.conflicts.size}개가 있어요", "لديك ${card.conflicts.size} مواعيد في الوقت نفسه"),
             fontSize = 14.5.sp,
             fontWeight = FontWeight.SemiBold,
             color = c.money,
@@ -135,8 +154,8 @@ private fun ConflictBox(card: EventCard, start: LocalDateTime?, end: LocalDateTi
             Timeline(start, end, card.title, cs, ce, first.title)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            CardButton(tr("Decline", "불참 알리기"), { onAction(CardActions.notifyConflict(0)) }, height = 40.dp)
-            CardButton(tr("Find free time", "비는 시간 찾기"), { onAction(CardActions.findFreeTime()) }, height = 40.dp)
+            CardButton(tr("Decline", "불참 알리기", "الاعتذار عن الحضور"), { onAction(CardActions.notifyConflict(0)) }, height = 40.dp)
+            CardButton(tr("Find free time", "비는 시간 찾기", "البحث عن وقت متاح"), { onAction(CardActions.findFreeTime()) }, height = 40.dp)
         }
     }
 }
