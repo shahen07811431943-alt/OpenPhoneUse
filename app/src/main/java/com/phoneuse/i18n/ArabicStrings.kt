@@ -13,6 +13,7 @@ object ArabicStrings {
             putAll(arabicChat)
             putAll(arabicHome)
             putAll(arabicSettings)
+            putAll(arabicOverlay)
         }
     }
 
