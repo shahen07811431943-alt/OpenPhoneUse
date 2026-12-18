@@ -22,7 +22,15 @@ STRING_CALL = re.compile(
     re.DOTALL,
 )
 CATALOG_KEY = re.compile(r'^\s*"((?:\\.|[^"\\])*)"\s+to\s+"', re.MULTILINE)
-IDENTIFIER = re.compile(r"^[A-Za-z_][A-Za-z0-9_.:$/-]*$")
+IDENTIFIER = re.compile(
+    r"^(?:[a-z]+(?:_[a-z0-9]+)+|[A-Z][a-z]+[A-Z][A-Za-z0-9]*|[a-z]+[A-Z][A-Za-z0-9]*|[A-Z]{2,}[A-Z0-9_]*|[A-Za-z0-9]+(?:[.:$/-][A-Za-z0-9_]+)+)$"
+)
+TECHNICAL_WORDS = {
+    "API", "ASCII", "Android", "ChatGPT", "Claude", "GPT", "GitHub", "Google",
+    "Gradle", "Gmail", "HTML", "HTTP", "HTTPS", "ID", "JSON", "Kotlin",
+    "MCP", "Notion", "OAuth", "OpenAI", "OpenPhoneUse", "PDF", "PIN",
+    "GPS", "SMS", "SSE", "URI", "URL", "UTF-8", "Wi-Fi", "XML", "OK",
+}
 DYNAMIC_MARKERS = ("$", "%", "\n")
 # Dynamic two-language calls must have a corresponding Template in ArabicStrings.kt.
 DYNAMIC_TEMPLATES = {
@@ -62,7 +70,7 @@ def unescape_kotlin(value: str) -> str:
 
 
 def is_intentionally_technical(value: str) -> bool:
-    if IDENTIFIER.fullmatch(value):
+    if value in TECHNICAL_WORDS or IDENTIFIER.fullmatch(value):
         return True
     if value.startswith(("http://", "https://", "content://", "file://")):
         return True
