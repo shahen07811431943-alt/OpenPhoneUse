@@ -2,6 +2,8 @@ package com.phoneuse.i18n
 
 /** Arabic translations for status messages, errors, cleanup, integrations and agent handoff UI. */
 internal val arabicMore: Map<String, String> = mapOf(
+    "Set alarm: " to "ضبط المنبه: ",
+    "Start timer: " to "بدء المؤقت: ",
     "Web search" to "بحث عبر الويب",
     "Already running" to "قيد التشغيل بالفعل",
     "Writing the answer…" to "أكتب الإجابة…",
