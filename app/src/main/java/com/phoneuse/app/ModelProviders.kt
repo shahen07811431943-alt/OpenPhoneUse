@@ -135,7 +135,7 @@ object ModelProviders {
                 AuthMode.GROK, AuthMode.GEMINI -> ChatCompletionsClient.listModels(endpoint(mode)!!, apiKey, http).filter(::chatCapable)
                 AuthMode.COMPATIBLE -> ChatCompletionsClient.listModels(compatibleEndpoint(baseUrl), apiKey, http).filter(::chatCapable)
                 // [apiKey] is the plan sign-in's access token: the account's own catalog, in the server's order.
-                AuthMode.CHATGPT -> com.phoneuse.auth.PlanModels.list(http, apiKey)
+                AuthMode.CHATGPT -> com.phoneuse.auth.PlanModels.listCodex(http, apiKey)
                 AuthMode.API_KEY -> com.phoneuse.auth.PlanModels.list(http, apiKey).filter(::openAiChatModel).sorted()
             }
         }

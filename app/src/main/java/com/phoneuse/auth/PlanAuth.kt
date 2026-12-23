@@ -580,8 +580,8 @@ object PlanModels {
     private val json = Json { ignoreUnknownKeys = true }
     private const val FALLBACK_VERSION = "0.144.1"
 
-    suspend fun list(http: OkHttpClient, accessToken: String, baseUrl: String = PlanConfig.BASE_URL): List<String> = withContext(Dispatchers.IO) {
-        val accountId = chatGptAccountId(accessToken) ?: throw IOException("Missing ChatGPT account id in OAuth token")
+    suspend fun listCodex(http: OkHttpClient, accessToken: String, idToken: String? = null, baseUrl: String = PlanConfig.BASE_URL): List<String> = withContext(Dispatchers.IO) {
+        val accountId = chatGptAccountId(idToken, accessToken) ?: throw IOException("Missing ChatGPT account id in OAuth token")
         val version = runCatching {
             val req = Request.Builder().url("https://registry.npmjs.org/@openai/codex/latest").header("Accept", "application/json").build()
             http.newCall(req).execute().use { r ->
@@ -598,6 +598,18 @@ object PlanModels {
             val body = r.body?.string().orEmpty()
             if (!r.isSuccessful) throw IOException("Codex model discovery failed (HTTP ${r.code})")
             parse(body)
+        }
+    }
+
+    /** Public OpenAI API-key model list remains separate from the ChatGPT Codex account catalog. */
+    suspend fun list(http: OkHttpClient, apiKey: String, baseUrl: String = "https://api.openai.com/v1/"): List<String> = withContext(Dispatchers.IO) {
+        val request = Request.Builder().url(baseUrl + "models").header("Authorization", "Bearer $apiKey").build()
+        http.newCall(request).execute().use { r ->
+            val body = r.body?.string().orEmpty()
+            if (!r.isSuccessful) throw IOException("OpenAI model discovery failed (HTTP ${r.code})")
+            val root = json.parseToJsonElement(body).jsonObject
+            val data = root["data"] as? JsonArray
+            data?.mapNotNull { (it as? JsonObject)?.str("id") }.orEmpty()
         }
     }
 
