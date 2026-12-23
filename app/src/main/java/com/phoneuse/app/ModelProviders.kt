@@ -127,6 +127,7 @@ object ModelProviders {
     fun chatGptCatalogPref(): Preferences.Key<String> = stringPreferencesKey("chatgpt_server_model_catalog")
     fun chatGptSpeedWinnerPref(): Preferences.Key<String> = stringPreferencesKey("chatgpt_speed_winner")
     fun chatGptSpeedTestedCatalogPref(): Preferences.Key<String> = stringPreferencesKey("chatgpt_speed_tested_catalog")
+    fun chatGptSpeedResultsPref(): Preferences.Key<String> = stringPreferencesKey("chatgpt_speed_results")
 
     fun chosenModel(prefs: Preferences, mode: AuthMode): String = when (mode) {
         AuthMode.CHATGPT -> {
