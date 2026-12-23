@@ -14,6 +14,7 @@ on:
     branches:
       - feature/arabic-language
       - feature/full-arabic-localization
+      - feature/codex-account-transport
 
 permissions:
   contents: read

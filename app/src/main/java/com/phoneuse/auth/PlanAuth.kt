@@ -522,15 +522,9 @@ class PlanLogin(
     }
 
     /** Binds the loopback. Only the port may vary, and only for a later sign-in: a first registration stays on [port]. */
-    private fun openLoopback(returning: Boolean): LoopbackServer = try {
+    /** Codex's registered OAuth redirect is fixed to localhost:1455; never silently switch ports. */
+    private fun openLoopback(returning: Boolean): LoopbackServer =
         LoopbackServer(port).also { it.open() }
-    } catch (e: AuthException) {
-        if (returning) {
-            LoopbackServer(0).also { it.open() }
-        } else {
-            throw AuthException(tr("The first sign-in needs port $port, and another app may be using it. Close that app and try again", "첫 로그인에는 포트 $port 이(가) 필요한데 다른 앱이 쓰고 있는 것 같아요. 그 앱을 닫고 다시 시도해 주세요", "يتطلب تسجيل الدخول الأول المنفذ $port، وقد يكون تطبيق آخر يستخدمه. أغلق ذلك التطبيق وحاول مجدداً"))
-        }
-    }
 
     private suspend fun attempt(account: PlanRegistration?, consent: Boolean, idTokenHint: String?, expectedSubject: String?, openBrowser: (String) -> Unit): PlanTokens = coroutineScope {
         val hostId = store.hostId()
