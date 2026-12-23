@@ -83,8 +83,10 @@ object ModelProviders {
      */
     fun lightModel(prefs: Preferences, mode: AuthMode): String? {
         if (mode == AuthMode.CHATGPT) {
-            val main = chosenModel(prefs, mode)
-            return chatGptCatalog(prefs).firstOrNull { it != main }
+            val catalog = chatGptCatalog(prefs)
+            val testedCatalog = prefs[chatGptSpeedTestedCatalogPref()].orEmpty()
+            val winner = prefs[chatGptSpeedWinnerPref()]
+            return winner?.takeIf { testedCatalog == catalog.joinToString("\n") && it in catalog && it != chosenModel(prefs, mode) }
         }
         return lightModel(mode)?.let { base ->
             prefs[autoLightPref(mode)]?.takeIf { upgradesFrom(base, it) } ?: base
@@ -123,6 +125,8 @@ object ModelProviders {
         prefs[chatGptCatalogPref()].orEmpty().split("\n").filter { it.isNotBlank() }
 
     fun chatGptCatalogPref(): Preferences.Key<String> = stringPreferencesKey("chatgpt_server_model_catalog")
+    fun chatGptSpeedWinnerPref(): Preferences.Key<String> = stringPreferencesKey("chatgpt_speed_winner")
+    fun chatGptSpeedTestedCatalogPref(): Preferences.Key<String> = stringPreferencesKey("chatgpt_speed_tested_catalog")
 
     fun chosenModel(prefs: Preferences, mode: AuthMode): String = when (mode) {
         AuthMode.CHATGPT -> {
