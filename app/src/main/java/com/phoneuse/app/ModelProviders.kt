@@ -75,9 +75,21 @@ object ModelProviders {
         AuthMode.GROK, AuthMode.GEMINI, AuthMode.COMPATIBLE -> null
     }
 
-    /** [lightModel], or the newer one of its family the provider's own list showed last. */
-    fun lightModel(prefs: Preferences, mode: AuthMode): String? =
-        lightModel(mode)?.let { base -> prefs[autoLightPref(mode)]?.takeIf { upgradesFrom(base, it) } ?: base }
+    /**
+     * Selects a helper/routine model only from the live provider catalog.
+     * ChatGPT exposes model IDs but no dependable speed metadata here, so use the first
+     * server-listed alternative to the currently selected main model; never guess from an ID.
+     * If the account lists only one model, the helper is unavailable and the main model does the work.
+     */
+    fun lightModel(prefs: Preferences, mode: AuthMode): String? {
+        if (mode == AuthMode.CHATGPT) {
+            val main = chosenModel(prefs, mode)
+            return chatGptCatalog(prefs).firstOrNull { it != main }
+        }
+        return lightModel(mode)?.let { base ->
+            prefs[autoLightPref(mode)]?.takeIf { upgradesFrom(base, it) } ?: base
+        }
+    }
 
     /**
      * A saved upgrade counts only while it is a newer model of [base]'s family: when a new version moves the default
