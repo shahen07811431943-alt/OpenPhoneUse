@@ -450,8 +450,6 @@ class SettingsStore internal constructor(
         val DEFAULT_VOICE_LANGUAGE: VoiceLanguage = VoiceLanguage.SYSTEM
         /** The lighter preset routines use when "루틴은 가벼운 모델로" is on. */
         const val ROUTINE_LIGHT_MODEL = "gpt-6-luna"
-        /** The fast helper's model: quick, with a large quota. */
-        const val HELPER_MODEL = ROUTINE_LIGHT_MODEL
         const val KEY_API = "api_key"
         /** Sign in with ChatGPT plan usage: the sign-in, each account's registration and this install's host id. */
         const val KEY_PLAN_TOKENS = "chatgpt_plan_tokens"
