@@ -74,6 +74,7 @@ object PlanConfig {
             addQueryParameter("redirect_uri", redirectUri)
             addQueryParameter("scope", SCOPE)
             addQueryParameter("state", state)
+            addQueryParameter("nonce", nonce)
             addQueryParameter("code_challenge", pkce.challenge)
             addQueryParameter("code_challenge_method", "S256")
             addQueryParameter("id_token_add_organizations", "true")
@@ -543,14 +544,8 @@ class PlanLogin(
         try {
             openBrowser(PlanConfig.authorizeUrl(saved, hostId, redirect, pkce, state, nonce, idTokenHint, account?.email, consent))
             val params = callback.await()
-            val issued = params["client_id"]?.takeIf { it.isNotBlank() && it != PlanConfig.DYNAMIC_CLIENT }
-            val clientId = when {
-                saved == null -> issued ?: throw AuthException(tr("The app registration didn't finish. Please try again", "앱 등록이 끝나지 않았어요. 다시 시도해 주세요", "لم يكتمل تسجيل التطبيق. حاول مرة أخرى"))
-                issued != null && issued != saved -> throw AuthException(tr("The sign-in came back for another app registration", "다른 앱 등록으로 로그인 응답이 왔어요", "عادت نتيجة تسجيل الدخول لتسجيل تطبيق مختلف"))
-                else -> saved
-            }
-            // Kept at once: a code that fails later must not cost a second registration.
-            if (saved == null) store.saveRegistration(PlanRegistration(clientId))
+            val clientId = PlanConfig.CLIENT_ID
+            store.saveRegistration(PlanRegistration(clientId))
             val t = tokens.exchange(clientId, params.getValue("code"), pkce.verifier, redirect, nonce)
             if (expectedSubject != null && t.subject != expectedSubject) {
                 // A client registered just now is that other account's own: it stays, known by who it is.
