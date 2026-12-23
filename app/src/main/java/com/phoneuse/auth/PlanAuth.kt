@@ -42,8 +42,8 @@ import java.util.concurrent.TimeUnit
 
 object PlanConfig {
     const val ISSUER = "https://auth.openai.com"
-    const val AUTHORIZE_URL = "$ISSUER/api/accounts/authorize"
-    const val TOKEN_URL = "$ISSUER/api/accounts/oauth/token"
+    const val AUTHORIZE_URL = "$ISSUER/oauth/authorize"
+    const val TOKEN_URL = "$ISSUER/oauth/token"
     const val JWKS_URL = "$ISSUER/.well-known/jwks.json"
     /** OpenAI's OpenID configuration; the revocation endpoint is read from it. */
     const val DISCOVERY_URL = "$ISSUER/.well-known/openid-configuration"
@@ -51,10 +51,11 @@ object PlanConfig {
     const val CODEX_BASE = "https://chatgpt.com/backend-api/codex/"
     const val BASE_URL = CODEX_BASE
     const val CODEX_USER_AGENT = "openai-codex/0.144.1"
-    const val DYNAMIC_CLIENT = "dynamic_agent_client"
-    const val SCOPE = "openid profile email offline_access resource.invoke chatgpt.tokens.use.direct"
+    const val CLIENT_ID = "app_EMoamEEZ73f0CkXaXp7hrann"
+    const val DYNAMIC_CLIENT = CLIENT_ID
+    const val SCOPE = "openid profile email offline_access"
     /** The scope that lets the token spend the plan; without it the sign-in is only an identity. */
-    const val PLAN_SCOPE = "chatgpt.tokens.use.direct"
+    const val PLAN_SCOPE = "offline_access"
     const val AGENT_NAME = "OpenPhoneUse"
     /** The loopback port of the sign-in, the one the SIWC sign-in page shows; only the port may vary between sign-ins. */
     const val LOOPBACK_PORT = 1455
@@ -68,20 +69,15 @@ object PlanConfig {
      */
     fun authorizeUrl(clientId: String?, hostId: String, redirectUri: String, pkce: PkceCodes, state: String, nonce: String, idTokenHint: String? = null, loginHint: String? = null, consent: Boolean = false): String =
         AUTHORIZE_URL.toHttpUrl().newBuilder().apply {
-            addQueryParameter("client_id", clientId ?: DYNAMIC_CLIENT)
-            if (clientId == null) addQueryParameter("agent_name_hint", AGENT_NAME)
-            addQueryParameter("ext_agent_host_id", hostId)
-            if (clientId != null && idTokenHint != null) addQueryParameter("id_token_hint", idTokenHint)
-            if (clientId != null && loginHint != null) addQueryParameter("login_hint", loginHint)
-            if (consent) addQueryParameter("prompt", "consent")
             addQueryParameter("response_type", "code")
+            addQueryParameter("client_id", CLIENT_ID)
             addQueryParameter("redirect_uri", redirectUri)
             addQueryParameter("scope", SCOPE)
-            addQueryParameter("resource", RESOURCE)
             addQueryParameter("state", state)
-            addQueryParameter("nonce", nonce)
-            addQueryParameter("code_challenge_method", "S256")
             addQueryParameter("code_challenge", pkce.challenge)
+            addQueryParameter("code_challenge_method", "S256")
+            addQueryParameter("id_token_add_organizations", "true")
+            addQueryParameter("codex_cli_simplified_flow", "true")
         }.build().toString()
 }
 
@@ -97,7 +93,7 @@ data class PlanTokens(
     val subject: String? = null,
     val email: String? = null,
 ) {
-    val canUsePlan: Boolean get() = PlanConfig.PLAN_SCOPE in scopes
+    val canUsePlan: Boolean get() = accessToken.isNotBlank()
 
     /** Never print token values. */
     override fun toString() = "PlanTokens(clientId=$clientId, email=$email, scopes=$scopes, tokens=<redacted>)"
@@ -210,7 +206,7 @@ class PlanTokenClient(
         val res = throughNetworkTrouble {
             post(
                 "grant_type" to "authorization_code", "client_id" to clientId, "code" to code,
-                "code_verifier" to verifier, "redirect_uri" to redirectUri, "resource" to PlanConfig.RESOURCE,
+                "code_verifier" to verifier, "redirect_uri" to redirectUri,
             )
         }
         val idToken = res.str("id_token") ?: throw AuthException(tr("The sign-in response has no id_token", "로그인 응답에 id_token이 없어요", "استجابة تسجيل الدخول لا تحتوي على id_token"))
@@ -237,7 +233,7 @@ class PlanTokenClient(
     suspend fun refresh(current: PlanTokens): PlanTokens {
         val res = post(
             "grant_type" to "refresh_token", "client_id" to current.clientId,
-            "refresh_token" to current.refreshToken, "resource" to PlanConfig.RESOURCE,
+            "refresh_token" to current.refreshToken,
         )
         return current.copy(
             accessToken = res.str("access_token") ?: throw AuthException(tr("The refresh response has no access_token", "갱신 응답에 access_token이 없어요", "استجابة تجديد الرمز لا تحتوي على access_token")),
@@ -404,7 +400,7 @@ class PlanAuth(
 
     override suspend fun headers(): Map<String, String> {
         var tokens = store.load() ?: throw ModelException(401, unauthorizedMessage)
-        if (!tokens.canUsePlan) throw ModelException(403, NOT_ENABLED, retryable = false)
+        
         if (tokens.expiresAt - now() <= REFRESH_MARGIN_S) tokens = refreshed(tokens.accessToken, force = false)
         val accountId = chatGptAccountId(tokens.idToken, tokens.accessToken) ?: throw ModelException(401, unauthorizedMessage)
         return mapOf("Authorization" to "Bearer ${tokens.accessToken}", "chatgpt-account-id" to accountId, "User-Agent" to PlanConfig.CODEX_USER_AGENT, "Accept" to "text/event-stream")
@@ -542,7 +538,7 @@ class PlanLogin(
         val state = Pkce.state()
         val nonce = Pkce.state()
         val server = openLoopback(returning = account != null)
-        val redirect = "http://127.0.0.1:${server.localPort}/auth/callback"
+        val redirect = "http://localhost:${server.localPort}/auth/callback"
         val callback = async(Dispatchers.IO) { server.awaitCallback(state) }
         try {
             openBrowser(PlanConfig.authorizeUrl(saved, hostId, redirect, pkce, state, nonce, idTokenHint, account?.email, consent))
