@@ -438,8 +438,10 @@ private fun AppRoot(
         )
         value = base
         // The plan sign-in lists the account's own models.
+        var chatGptIdToken: String? = null
         val key = if (mode == com.phoneuse.app.AuthMode.CHATGPT) {
             val plan = com.phoneuse.auth.SettingsPlanStore(settings).load() ?: return@produceState
+            chatGptIdToken = plan.idToken
             value = value.copy(planUsage = plan.canUsePlan)
             try {
                 com.phoneuse.auth.PlanAuth(com.phoneuse.auth.SettingsPlanStore(settings), com.phoneuse.auth.PlanTokenClient(AppGraph.http))
@@ -457,7 +459,7 @@ private fun AppRoot(
         if (if (mode == com.phoneuse.app.AuthMode.COMPATIBLE) baseUrl.isBlank() else key.isBlank()) return@produceState
         val shown = value
         value = try {
-            val listed = ModelProviders.listModels(mode, key, AppGraph.http, baseUrl)
+            val listed = ModelProviders.listModels(mode, key, AppGraph.http, baseUrl, chatGptIdToken)
             // A newer model of the default's family becomes the default, unless one was picked.
             settings.rememberListedModels(mode, listed)
             shown.copy(listed = listed, defaultModel = ModelProviders.upgrades(mode, listed).first ?: shown.defaultModel)
