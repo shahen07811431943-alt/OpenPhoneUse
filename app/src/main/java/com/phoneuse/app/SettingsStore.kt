@@ -320,7 +320,7 @@ class SettingsStore internal constructor(
     suspend fun chatGptBenchmarkNeeded(): Boolean {
         val prefs = store.data.first()
         val catalog = ModelProviders.chatGptCatalog(prefs)
-        return catalog.size > 1 && prefs[ModelProviders.chatGptSpeedTestedCatalogPref()] != catalog.joinToString("\\n")
+        return catalog.size > 1 && prefs[ModelProviders.chatGptSpeedTestedCatalogPref()] != catalog.joinToString("\n")
     }
 
     /** Persist the winner only if the account catalog has not changed while probes were running. */
@@ -328,9 +328,9 @@ class SettingsStore internal constructor(
         store.edit { prefs ->
             val current = ModelProviders.chatGptCatalog(prefs)
             if (current != catalog) return@edit
-            prefs[ModelProviders.chatGptSpeedTestedCatalogPref()] = catalog.joinToString("\\n")
+            prefs[ModelProviders.chatGptSpeedTestedCatalogPref()] = catalog.joinToString("\n")
             prefs[ModelProviders.chatGptSpeedResultsPref()] = measurements.entries
-                .joinToString("\\n") { it.key + "\\t" + it.value }
+                .joinToString("\n") { it.key + "\\t" + it.value }
             if (winner != null && winner in current && winner != ModelProviders.chosenModel(prefs, AuthMode.CHATGPT)) {
                 prefs[ModelProviders.chatGptSpeedWinnerPref()] = winner
             } else {
