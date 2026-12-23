@@ -38,7 +38,7 @@ class ModelProvidersTest {
         prefs[ModelProviders.chatGptCatalogPref()] = "main-from-server"
         assertEquals(null, ModelProviders.lightModel(prefs, AuthMode.CHATGPT))
 
-        prefs[ModelProviders.chatGptCatalogPref()] = "main-from-server\\nhelper-from-server\\nthird-from-server"
+        prefs[ModelProviders.chatGptCatalogPref()] = "main-from-server\nhelper-from-server\nthird-from-server"
         assertEquals("helper-from-server", ModelProviders.lightModel(prefs, AuthMode.CHATGPT))
         assertEquals("helper-from-server", ModelProviders.routineModel(prefs, AuthMode.CHATGPT, light = true))
 
@@ -49,7 +49,7 @@ class ModelProvidersTest {
 
     @Test fun chatGptHelperDisappearsWhenItsCatalogNoLongerListsAnAlternative() {
         val prefs = mutablePreferencesOf()
-        prefs[ModelProviders.chatGptCatalogPref()] = "main-from-server\\nhelper-from-server"
+        prefs[ModelProviders.chatGptCatalogPref()] = "main-from-server\nhelper-from-server"
         assertEquals("helper-from-server", ModelProviders.lightModel(prefs, AuthMode.CHATGPT))
         prefs[ModelProviders.chatGptCatalogPref()] = "main-from-server"
         assertEquals(null, ModelProviders.lightModel(prefs, AuthMode.CHATGPT))
