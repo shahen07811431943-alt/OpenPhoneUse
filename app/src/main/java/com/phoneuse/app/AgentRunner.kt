@@ -48,6 +48,7 @@ import com.phoneuse.phone.AndroidMessaging
 import com.phoneuse.phone.AndroidPhone
 import com.phoneuse.phone.RunTrigger
 import com.phoneuse.model.ModelOptions
+import com.phoneuse.model.InputItem
 import com.phoneuse.model.OpenAiResponsesClient
 import com.phoneuse.service.PhoneUseAccessibilityService
 import com.phoneuse.ui.MainActivity
@@ -77,6 +78,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.OkHttpClient
 import java.util.Collections
 import java.util.concurrent.atomic.AtomicBoolean
@@ -146,6 +148,7 @@ class AgentRunner(
     )
     private val mainHandler = Handler(Looper.getMainLooper())
     private val runSlot = RunSlot()
+    private val chatGptBenchmarkRunning = AtomicBoolean(false)
     val running: StateFlow<Boolean> = runSlot.running
 
     private val _activeConversation = MutableStateFlow<Long?>(null)
@@ -604,6 +607,8 @@ class AgentRunner(
                 overlay.update(event)
                 flagThirdPartyEarly(st.runExecutor, st.conversation, st.flaggedThirdParty)
             }
+            // Probe only after the user's turn has finished, so background tests never compete with an active reply.
+            if (backend.mode == AuthMode.CHATGPT) scheduleChatGptBenchmark(backend, options)
         } catch (e: NoServiceException) {
             finishing = true
             st.reply = msg.noService
@@ -623,6 +628,56 @@ class AgentRunner(
         }
     }
 
+    /**
+     * Quietly benchmarks every model in the current ChatGPT account catalog once per catalog snapshot.
+     * Uses the existing authenticated ModelClient path (no endpoint/header/auth changes), one tiny text probe
+     * per model, sequentially and only after the foreground turn has ended.
+     */
+    private fun scheduleChatGptBenchmark(backend: ModelBackend, baseOptions: ModelOptions) {
+        if (!chatGptBenchmarkRunning.compareAndSet(false, true)) return
+        scope.launch {
+            try {
+                if (!settings.chatGptBenchmarkNeeded()) return@launch
+                val catalog = settings.chatGptBenchmarkCandidates()
+                if (catalog.size < 2) return@launch
+                val main = settings.model.first()
+                val results = LinkedHashMap<String, Long>()
+                for (modelId in catalog) {
+                    val started = SystemClock.elapsedRealtime()
+                    var firstOutputMs: Long? = null
+                    val turn = withTimeoutOrNull(12_000L) {
+                        backend.client(
+                            baseOptions.copy(
+                                model = modelId, fast = false, effort = "low", webSearch = false,
+                                promptCacheKey = null, verbosity = null,
+                            ),
+                            http,
+                        ).next(
+                            "Reply with only the two letters OK. Do not use tools.",
+                            listOf(InputItem.UserText("Reply with only: OK.")),
+                            emptyList(),
+                        ) { if (firstOutputMs == null) firstOutputMs = SystemClock.elapsedRealtime() - started }
+                    }
+                    val totalMs = SystemClock.elapsedRealtime() - started
+                    if (turn != null && !turn.text.isNullOrBlank()) {
+                        results[modelId] = firstOutputMs ?: turn.firstOutputMs ?: totalMs
+                        Log.i(TAG, "model benchmark: " + modelId + " first=" + results[modelId] + "ms total=" + totalMs + "ms")
+                    } else {
+                        Log.w(TAG, "model benchmark skipped: " + modelId + " (timeout or empty response)")
+                    }
+                }
+                val winner = results.entries.filter { it.key != main }.minByOrNull { it.value }?.key
+                settings.saveChatGptBenchmark(catalog, winner, results)
+                Log.i(TAG, "model benchmark complete: tested=" + results.size + "/" + catalog.size + ", winner=" + (winner ?: "none"))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "model benchmark failed; main model remains active", e)
+            } finally {
+                chatGptBenchmarkRunning.set(false)
+            }
+        }
+    }
     private fun hasMcpTools(tools: com.phoneuse.agent.ConnectorTools?): Boolean =
         tools?.specs?.any { com.phoneuse.mcp.McpRegistry.isMcpTool(it.name) } == true
 
