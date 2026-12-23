@@ -645,29 +645,35 @@ class AgentRunner(
                 for (modelId in catalog) {
                     val started = SystemClock.elapsedRealtime()
                     var firstOutputMs: Long? = null
-                    val turn = withTimeoutOrNull(12_000L) {
-                        backend.client(
-                            baseOptions.copy(
-                                model = modelId, fast = false, effort = "low", webSearch = false,
-                                promptCacheKey = null, verbosity = null,
-                            ),
-                            http,
-                        ).next(
-                            "Reply with only the two letters OK. Do not use tools.",
-                            listOf(InputItem.UserText("Reply with only: OK.")),
-                            emptyList(),
-                        ) { if (firstOutputMs == null) firstOutputMs = SystemClock.elapsedRealtime() - started }
-                    }
-                    val totalMs = SystemClock.elapsedRealtime() - started
-                    if (turn != null && !turn.text.isNullOrBlank()) {
-                        results[modelId] = firstOutputMs ?: turn.firstOutputMs ?: totalMs
-                        Log.i(TAG, "model benchmark: " + modelId + " first=" + results[modelId] + "ms total=" + totalMs + "ms")
-                    } else {
-                        Log.w(TAG, "model benchmark skipped: " + modelId + " (timeout or empty response)")
+                    try {
+                        val turn = withTimeoutOrNull(12_000L) {
+                            backend.client(
+                                baseOptions.copy(
+                                    model = modelId, fast = false, effort = "low", webSearch = false,
+                                    promptCacheKey = null, verbosity = null,
+                                ),
+                                http,
+                            ).next(
+                                "Reply with only the two letters OK. Do not use tools.",
+                                listOf(InputItem.UserText("Reply with only: OK.")),
+                                emptyList(),
+                            ) { if (firstOutputMs == null) firstOutputMs = SystemClock.elapsedRealtime() - started }
+                        }
+                        val totalMs = SystemClock.elapsedRealtime() - started
+                        if (turn != null && !turn.text.isNullOrBlank()) {
+                            results[modelId] = firstOutputMs ?: turn.firstOutputMs ?: totalMs
+                            Log.i(TAG, "model benchmark: " + modelId + " first=" + results[modelId] + "ms total=" + totalMs + "ms")
+                        } else {
+                            Log.w(TAG, "model benchmark skipped: " + modelId + " (timeout or empty response)")
+                        }
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        Log.w(TAG, "model benchmark failed for " + modelId + "; continuing", e)
                     }
                 }
                 val winner = results.entries.filter { it.key != main }.minByOrNull { it.value }?.key
-                settings.saveChatGptBenchmark(catalog, winner, results)
+                if (results.isNotEmpty()) settings.saveChatGptBenchmark(catalog, winner, results)
                 Log.i(TAG, "model benchmark complete: tested=" + results.size + "/" + catalog.size + ", winner=" + (winner ?: "none"))
             } catch (e: CancellationException) {
                 throw e
