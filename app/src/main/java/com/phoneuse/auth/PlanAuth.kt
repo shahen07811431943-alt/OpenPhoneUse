@@ -48,7 +48,9 @@ object PlanConfig {
     /** OpenAI's OpenID configuration; the revocation endpoint is read from it. */
     const val DISCOVERY_URL = "$ISSUER/.well-known/openid-configuration"
     const val RESOURCE = "https://api.openai.com/v1"
-    const val BASE_URL = "$RESOURCE/"
+    const val CODEX_BASE = "https://chatgpt.com/backend-api/codex/"
+    const val BASE_URL = CODEX_BASE
+    const val CODEX_USER_AGENT = "openai-codex/0.144.1"
     const val DYNAMIC_CLIENT = "dynamic_agent_client"
     const val SCOPE = "openid profile email offline_access resource.invoke chatgpt.tokens.use.direct"
     /** The scope that lets the token spend the plan; without it the sign-in is only an identity. */
@@ -365,7 +367,25 @@ private val REPLACED_SESSIONS = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 private fun JsonObject.str(key: String): String? = (get(key) as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotEmpty() }
 private fun JsonObject.long(key: String): Long? = (get(key) as? JsonPrimitive)?.let { it.longOrNull ?: it.contentOrNull?.toLongOrNull() }
 
-/** ModelAuth for the public Responses API on the user's ChatGPT plan. [now] returns epoch seconds. */
+
+/** Extract the ChatGPT account id from the OAuth JWT, as the Codex client does. */
+private fun chatGptAccountId(vararg tokens: String?): String? {
+    for (token in tokens) {
+        if (token.isNullOrBlank()) continue
+        try {
+            val payload = token.split(".").getOrNull(1) ?: continue
+            val decoded = android.util.Base64.decode(payload.replace('-', '+').replace('_', '/'), android.util.Base64.URL_SAFE or android.util.Base64.NO_WRAP)
+            val claims = Json.parseToJsonElement(String(decoded, Charsets.UTF_8)).jsonObject
+            val auth = claims["https://api.openai.com/auth"] as? JsonObject
+            val id = auth?.str("chatgpt_account_id") ?: claims.str("chatgpt_account_id")
+                ?: ((claims["organizations"] as? JsonArray)?.firstOrNull() as? JsonObject)?.str("id")
+            if (!id.isNullOrBlank()) return id
+        } catch (_: Exception) { }
+    }
+    return null
+}
+
+/** ModelAuth for the account-scoped Codex Responses transport. [now] returns epoch seconds. */
 class PlanAuth(
     private val store: PlanStore,
     private val client: PlanTokenClient,
@@ -386,7 +406,8 @@ class PlanAuth(
         var tokens = store.load() ?: throw ModelException(401, unauthorizedMessage)
         if (!tokens.canUsePlan) throw ModelException(403, NOT_ENABLED, retryable = false)
         if (tokens.expiresAt - now() <= REFRESH_MARGIN_S) tokens = refreshed(tokens.accessToken, force = false)
-        return mapOf("Authorization" to "Bearer ${tokens.accessToken}")
+        val accountId = chatGptAccountId(tokens.idToken, tokens.accessToken) ?: throw ModelException(401, unauthorizedMessage)
+        return mapOf("Authorization" to "Bearer ${tokens.accessToken}", "chatgpt-account-id" to accountId, "User-Agent" to PlanConfig.CODEX_USER_AGENT, "Accept" to "text/event-stream")
     }
 
     override suspend fun onUnauthorized(): Boolean = retryAfter(store.load()?.accessToken ?: return false)
@@ -569,28 +590,41 @@ class PlanLogin(
         old.refreshToken.isNotEmpty() && (old.clientId != next.clientId || (old.subject != null && old.subject != next.subject))
 }
 
-/** The signed-in account's model catalog (GET /v1/models with the plan token): slugs to show, server order kept. */
+/** The signed-in account model catalog from the Codex account endpoint. */
 object PlanModels {
     private val json = Json { ignoreUnknownKeys = true }
+    private const val FALLBACK_VERSION = "0.144.1"
 
     suspend fun list(http: OkHttpClient, accessToken: String, baseUrl: String = PlanConfig.BASE_URL): List<String> = withContext(Dispatchers.IO) {
-        val request = Request.Builder().url(baseUrl + "models").header("Authorization", "Bearer $accessToken").build()
+        val accountId = chatGptAccountId(accessToken) ?: throw IOException("Missing ChatGPT account id in OAuth token")
+        val version = runCatching {
+            val req = Request.Builder().url("https://registry.npmjs.org/@openai/codex/latest").header("Accept", "application/json").build()
+            http.newCall(req).execute().use { r ->
+                if (!r.isSuccessful) FALLBACK_VERSION else {
+                    val v = json.parseToJsonElement(r.body?.string().orEmpty()).jsonObject.str("version")
+                    v?.takeIf { it.matches(Regex("\\d+\\.\\d+\\.\\d+")) } ?: FALLBACK_VERSION
+                }
+            }
+        }.getOrDefault(FALLBACK_VERSION)
+        val request = Request.Builder().url(baseUrl + "models?client_version=$version")
+            .header("Authorization", "Bearer $accessToken").header("chatgpt-account-id", accountId)
+            .header("User-Agent", PlanConfig.CODEX_USER_AGENT).header("Accept", "application/json").build()
         http.newCall(request).execute().use { r ->
-            if (!r.isSuccessful) throw IOException("HTTP ${r.code}")
-            parse(r.body?.string().orEmpty())
+            val body = r.body?.string().orEmpty()
+            if (!r.isSuccessful) throw IOException("Codex model discovery failed (HTTP ${r.code})")
+            parse(body)
         }
     }
 
-    /** `{"models":[{slug, visibility}]}` keeps visibility "list" (or none given); an API-key `{"data":[{id}]}` keeps every id. */
     fun parse(body: String): List<String> {
         val root = json.parseToJsonElement(body).jsonObject
-        (root["models"] as? JsonArray)?.let { models ->
-            return models.mapNotNull { m ->
-                val o = m as? JsonObject ?: return@mapNotNull null
-                val vis = o.str("visibility")
-                o.str("slug")?.takeIf { vis == null || vis == "list" }
-            }
-        }
-        return (root["data"] as? JsonArray)?.mapNotNull { (it as? JsonObject)?.str("id") }.orEmpty()
+        val models = root["models"] as? JsonArray ?: return emptyList()
+        return models.mapNotNull { element ->
+            val item = element as? JsonObject ?: return@mapNotNull null
+            val slug = item.str("slug") ?: return@mapNotNull null
+            val visibility = item.str("visibility")
+            val supported = (item["supported_in_api"] as? JsonPrimitive)?.contentOrNull != "false"
+            slug.takeIf { supported && (visibility.isNullOrBlank() || visibility == "list") }
+        }.distinct().sorted()
     }
 }
