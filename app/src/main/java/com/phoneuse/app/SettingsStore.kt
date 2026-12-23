@@ -324,11 +324,13 @@ class SettingsStore internal constructor(
     }
 
     /** Persist the winner only if the account catalog has not changed while probes were running. */
-    suspend fun saveChatGptBenchmark(catalog: List<String>, winner: String?) {
+    suspend fun saveChatGptBenchmark(catalog: List<String>, winner: String?, measurements: Map<String, Long>) {
         store.edit { prefs ->
             val current = ModelProviders.chatGptCatalog(prefs)
             if (current != catalog) return@edit
             prefs[ModelProviders.chatGptSpeedTestedCatalogPref()] = catalog.joinToString("\\n")
+            prefs[ModelProviders.chatGptSpeedResultsPref()] = measurements.entries
+                .joinToString("\\n") { it.key + "\\t" + it.value }
             if (winner != null && winner in current && winner != ModelProviders.chosenModel(prefs, AuthMode.CHATGPT)) {
                 prefs[ModelProviders.chatGptSpeedWinnerPref()] = winner
             } else {
