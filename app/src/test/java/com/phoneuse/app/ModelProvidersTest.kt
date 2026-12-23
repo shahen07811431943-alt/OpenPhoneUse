@@ -21,7 +21,7 @@ class ModelProvidersTest {
         val prefs = mutablePreferencesOf()
         assertEquals("", ModelProviders.chosenModel(prefs, AuthMode.CHATGPT))
         val catalog = listOf("new-model-from-server", "second-model")
-        prefs[ModelProviders.chatGptCatalogPref()] = catalog.toSet()
+        prefs[ModelProviders.chatGptCatalogPref()] = catalog.joinToString("\n")
         prefs[ModelProviders.autoPref(AuthMode.CHATGPT)] = catalog.first()
         assertEquals("new-model-from-server", ModelProviders.chosenModel(prefs, AuthMode.CHATGPT))
         prefs[ModelProviders.modelPref(AuthMode.CHATGPT)] = "second-model"

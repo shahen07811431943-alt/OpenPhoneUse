@@ -296,7 +296,7 @@ class SettingsStore internal constructor(
         store.edit { prefs ->
             if (mode == AuthMode.CHATGPT) {
                 // The server catalog is authoritative, including an empty response. Keep its order exactly.
-                prefs[ModelProviders.chatGptCatalogPref()] = listed.distinct().joinToString("\\n")
+                prefs[ModelProviders.chatGptCatalogPref()] = listed.distinct().joinToString("\n")
                 val selected = prefs[ModelProviders.modelPref(mode)]
                 if (selected != null && selected !in listed) prefs.remove(ModelProviders.modelPref(mode))
                 prefs.remove(ModelProviders.autoPref(mode))

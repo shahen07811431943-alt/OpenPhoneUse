@@ -17,6 +17,9 @@ object ModelProviders {
     const val GROK_DEFAULT = "grok-4"
     const val GEMINI_DEFAULT = "gemini-flash-latest"
 
+    /** OpenAI API-key compatibility presets; deliberately separate from the ChatGPT account catalog. */
+    private val API_KEY_MODEL_PRESETS = listOf("gpt-6.2-sol", "gpt-6.1-terra", "gpt-6.1-sol", "gpt-6-astra", "gpt-6-luna", "gpt-5.6-terra")
+
     const val XAI_BASE_URL = "https://api.x.ai/v1/"
     const val GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
 
@@ -92,7 +95,7 @@ object ModelProviders {
     /** Ids offered before (and beside) the provider's own list. */
     fun presets(mode: AuthMode): List<String> = when (mode) {
         AuthMode.CHATGPT -> emptyList()
-        AuthMode.API_KEY -> MODEL_PRESETS
+        AuthMode.API_KEY -> API_KEY_MODEL_PRESETS
         AuthMode.CLAUDE -> ClaudeClient.MODELS
         AuthMode.GROK, AuthMode.GEMINI, AuthMode.COMPATIBLE -> emptyList()
     }
@@ -105,7 +108,7 @@ object ModelProviders {
 
     /** Ordered catalog returned by the signed-in ChatGPT account; it is never compiled into the APK. */
     fun chatGptCatalog(prefs: Preferences): List<String> =
-        prefs[chatGptCatalogPref()].orEmpty().split("\\n").filter { it.isNotBlank() }
+        prefs[chatGptCatalogPref()].orEmpty().split("\n").filter { it.isNotBlank() }
 
     fun chatGptCatalogPref(): Preferences.Key<String> = stringPreferencesKey("chatgpt_server_model_catalog")
 
