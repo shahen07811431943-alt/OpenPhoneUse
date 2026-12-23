@@ -80,6 +80,8 @@ data class ModelChoices(
     val planUsage: Boolean = false,
     /** Whether "자동" (follow the newest of the default's family) applies; an OpenAI-compatible server has no default. */
     val autoSupported: Boolean = true,
+    /** ChatGPT models must come from the live account catalog, never a manually typed ID. */
+    val allowCustom: Boolean = true,
 )
 
 /** The ModelSheet board: model presets + custom id, fast mode, reasoning effort. Changes apply at once. */
@@ -210,7 +212,7 @@ fun ModelSettingsContent(
                 }
             }
         }
-        if (!custom) {
+        if (!custom && choices.allowCustom) {
             Row(
                 Modifier
                     .fillMaxWidth()
@@ -224,7 +226,7 @@ fun ModelSettingsContent(
                 Spacer(Modifier.width(12.dp))
                 Text(tr("Enter manually", "직접 입력", "إدخال يدوياً"), fontSize = 15.sp, color = c.text2)
             }
-        } else {
+        } else if (custom && choices.allowCustom) {
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,

@@ -435,6 +435,7 @@ private fun AppRoot(
             presets = ModelProviders.presets(mode), defaultModel = ModelProviders.defaultModel(mode),
             fastSupported = ModelProviders.supportsFast(mode),
             autoSupported = mode != com.phoneuse.app.AuthMode.COMPATIBLE,
+            allowCustom = mode != com.phoneuse.app.AuthMode.CHATGPT,
         )
         value = base
         // The plan sign-in lists the account's own models.
@@ -460,9 +461,15 @@ private fun AppRoot(
         val shown = value
         value = try {
             val listed = ModelProviders.listModels(mode, key, AppGraph.http, baseUrl, chatGptIdToken)
-            // A newer model of the default's family becomes the default, unless one was picked.
+            // ChatGPT defaults to the first available ID returned by the account catalog.
             settings.rememberListedModels(mode, listed)
-            shown.copy(listed = listed, defaultModel = ModelProviders.upgrades(mode, listed).first ?: shown.defaultModel)
+            shown.copy(
+                listed = listed,
+                defaultModel = ModelProviders.upgrades(mode, listed).first ?: shown.defaultModel,
+                listError = if (mode == com.phoneuse.app.AuthMode.CHATGPT && listed.isEmpty())
+                    tr("No models are currently available for this account.", "이 계정에서 사용할 수 있는 모델이 없어요.", "لا توجد نماذج متاحة حالياً لهذا الحساب.")
+                else null,
+            )
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {

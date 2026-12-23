@@ -287,11 +287,20 @@ class SettingsStore internal constructor(
 
     /** Keeps the newest default and light model of [mode] that its own model list [listed] holds. */
     suspend fun rememberListedModels(mode: AuthMode, listed: List<String>) {
-        if (listed.isEmpty()) return
         val (default, light) = ModelProviders.upgrades(mode, listed)
         store.edit { prefs ->
-            if (default != null) prefs[ModelProviders.autoPref(mode)] = default else prefs.remove(ModelProviders.autoPref(mode))
-            if (light != null) prefs[ModelProviders.autoLightPref(mode)] = light else prefs.remove(ModelProviders.autoLightPref(mode))
+            if (mode == AuthMode.CHATGPT) {
+                // Save membership from the latest successful account response; never retain a retired selection.
+                prefs[ModelProviders.chatGptCatalogPref()] = listed.toSet()
+                val selected = prefs[ModelProviders.modelPref(mode)]
+                if (selected != null && selected !in listed) prefs.remove(ModelProviders.modelPref(mode))
+                if (default != null) prefs[ModelProviders.autoPref(mode)] = default else prefs.remove(ModelProviders.autoPref(mode))
+                prefs.remove(ModelProviders.autoLightPref(mode))
+            } else {
+                if (listed.isEmpty()) return@edit
+                if (default != null) prefs[ModelProviders.autoPref(mode)] = default else prefs.remove(ModelProviders.autoPref(mode))
+                if (light != null) prefs[ModelProviders.autoLightPref(mode)] = light else prefs.remove(ModelProviders.autoLightPref(mode))
+            }
         }
     }
 
