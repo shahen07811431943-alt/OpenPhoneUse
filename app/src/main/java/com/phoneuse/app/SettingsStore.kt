@@ -330,7 +330,7 @@ class SettingsStore internal constructor(
             if (current != catalog) return@edit
             prefs[ModelProviders.chatGptSpeedTestedCatalogPref()] = catalog.joinToString("\n")
             prefs[ModelProviders.chatGptSpeedResultsPref()] = measurements.entries
-                .joinToString("\n") { it.key + "\\t" + it.value }
+                .joinToString("\n") { it.key + "\t" + it.value }
             if (winner != null && winner in current && winner != ModelProviders.chosenModel(prefs, AuthMode.CHATGPT)) {
                 prefs[ModelProviders.chatGptSpeedWinnerPref()] = winner
             } else {
