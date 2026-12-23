@@ -30,9 +30,30 @@ class ModelProvidersTest {
         assertEquals("new-model-from-server", ModelProviders.chosenModel(prefs, AuthMode.CHATGPT))
     }
 
-    @Test fun chatGptHasNoHardCodedRoutineLightModel() {
+    @Test fun chatGptHelperUsesOnlyASecondModelFromTheLiveAccountCatalog() {
+        val prefs = mutablePreferencesOf()
         assertEquals(null, ModelProviders.lightModel(AuthMode.CHATGPT))
-        assertEquals(null, ModelProviders.lightModel(mutablePreferencesOf(), AuthMode.CHATGPT))
+        assertEquals(null, ModelProviders.lightModel(prefs, AuthMode.CHATGPT))
+
+        prefs[ModelProviders.chatGptCatalogPref()] = "main-from-server"
+        assertEquals(null, ModelProviders.lightModel(prefs, AuthMode.CHATGPT))
+
+        prefs[ModelProviders.chatGptCatalogPref()] = "main-from-server\\nhelper-from-server\\nthird-from-server"
+        assertEquals("helper-from-server", ModelProviders.lightModel(prefs, AuthMode.CHATGPT))
+        assertEquals("helper-from-server", ModelProviders.routineModel(prefs, AuthMode.CHATGPT, light = true))
+
+        prefs[ModelProviders.modelPref(AuthMode.CHATGPT)] = "helper-from-server"
+        assertEquals("main-from-server", ModelProviders.lightModel(prefs, AuthMode.CHATGPT))
+        assertEquals("helper-from-server", ModelProviders.routineModel(prefs, AuthMode.CHATGPT, light = false))
+    }
+
+    @Test fun chatGptHelperDisappearsWhenItsCatalogNoLongerListsAnAlternative() {
+        val prefs = mutablePreferencesOf()
+        prefs[ModelProviders.chatGptCatalogPref()] = "main-from-server\\nhelper-from-server"
+        assertEquals("helper-from-server", ModelProviders.lightModel(prefs, AuthMode.CHATGPT))
+        prefs[ModelProviders.chatGptCatalogPref()] = "main-from-server"
+        assertEquals(null, ModelProviders.lightModel(prefs, AuthMode.CHATGPT))
+        assertEquals("main-from-server", ModelProviders.routineModel(prefs, AuthMode.CHATGPT, light = true))
     }
 
     @Test fun aNewerListedModelBecomesTheDefaultUnlessOneWasPicked() {
