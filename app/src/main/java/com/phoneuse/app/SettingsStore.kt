@@ -310,8 +310,32 @@ class SettingsStore internal constructor(
         }
     }
 
-    /** The quick model of the chosen provider, following its newest; null = it has none. */
+    /** The quick model of the chosen provider; ChatGPT uses only a benchmark winner from its current live catalog. */
     val lightModel: Flow<String?> = store.data.map { ModelProviders.lightModel(it, modeOf(it)) }
+
+    /** Snapshot of the signed-in account's current catalog; used to avoid probing unchanged catalogs repeatedly. */
+    suspend fun chatGptBenchmarkCandidates(): List<String> =
+        ModelProviders.chatGptCatalog(store.data.first())
+
+    suspend fun chatGptBenchmarkNeeded(): Boolean {
+        val prefs = store.data.first()
+        val catalog = ModelProviders.chatGptCatalog(prefs)
+        return catalog.size > 1 && prefs[ModelProviders.chatGptSpeedTestedCatalogPref()] != catalog.joinToString("\\n")
+    }
+
+    /** Persist the winner only if the account catalog has not changed while probes were running. */
+    suspend fun saveChatGptBenchmark(catalog: List<String>, winner: String?) {
+        store.edit { prefs ->
+            val current = ModelProviders.chatGptCatalog(prefs)
+            if (current != catalog) return@edit
+            prefs[ModelProviders.chatGptSpeedTestedCatalogPref()] = catalog.joinToString("\\n")
+            if (winner != null && winner in current && winner != ModelProviders.chosenModel(prefs, AuthMode.CHATGPT)) {
+                prefs[ModelProviders.chatGptSpeedWinnerPref()] = winner
+            } else {
+                prefs.remove(ModelProviders.chatGptSpeedWinnerPref())
+            }
+        }
+    }
 
     private fun modeOf(prefs: Preferences): AuthMode =
         prefs[AUTH_MODE]?.let { s -> AuthMode.entries.firstOrNull { it.name == s } } ?: AuthMode.CHATGPT
