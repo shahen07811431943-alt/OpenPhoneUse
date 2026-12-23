@@ -30,26 +30,31 @@ class ModelProvidersTest {
         assertEquals("new-model-from-server", ModelProviders.chosenModel(prefs, AuthMode.CHATGPT))
     }
 
-    @Test fun chatGptHelperUsesOnlyASecondModelFromTheLiveAccountCatalog() {
+    @Test fun chatGptHelperUsesOnlyTheMeasuredWinnerFromTheCurrentCatalog() {
         val prefs = mutablePreferencesOf()
         assertEquals(null, ModelProviders.lightModel(AuthMode.CHATGPT))
         assertEquals(null, ModelProviders.lightModel(prefs, AuthMode.CHATGPT))
 
-        prefs[ModelProviders.chatGptCatalogPref()] = "main-from-server"
+        val catalog = listOf("main-from-server", "helper-from-server", "third-from-server")
+        prefs[ModelProviders.chatGptCatalogPref()] = catalog.joinToString("\\n")
+        // An unmeasured catalog must never guess that the first alternative is fastest.
         assertEquals(null, ModelProviders.lightModel(prefs, AuthMode.CHATGPT))
 
-        prefs[ModelProviders.chatGptCatalogPref()] = "main-from-server\nhelper-from-server\nthird-from-server"
-        assertEquals("helper-from-server", ModelProviders.lightModel(prefs, AuthMode.CHATGPT))
-        assertEquals("helper-from-server", ModelProviders.routineModel(prefs, AuthMode.CHATGPT, light = true))
+        prefs[ModelProviders.chatGptSpeedTestedCatalogPref()] = catalog.joinToString("\\n")
+        prefs[ModelProviders.chatGptSpeedWinnerPref()] = "third-from-server"
+        assertEquals("third-from-server", ModelProviders.lightModel(prefs, AuthMode.CHATGPT))
+        assertEquals("third-from-server", ModelProviders.routineModel(prefs, AuthMode.CHATGPT, light = true))
 
-        prefs[ModelProviders.modelPref(AuthMode.CHATGPT)] = "helper-from-server"
-        assertEquals("main-from-server", ModelProviders.lightModel(prefs, AuthMode.CHATGPT))
-        assertEquals("helper-from-server", ModelProviders.routineModel(prefs, AuthMode.CHATGPT, light = false))
+        prefs[ModelProviders.modelPref(AuthMode.CHATGPT)] = "third-from-server"
+        assertEquals(null, ModelProviders.lightModel(prefs, AuthMode.CHATGPT))
+        assertEquals("third-from-server", ModelProviders.routineModel(prefs, AuthMode.CHATGPT, light = true))
     }
 
-    @Test fun chatGptHelperDisappearsWhenItsCatalogNoLongerListsAnAlternative() {
+    @Test fun measuredWinnerIsIgnoredWhenTheLiveCatalogChangesOrRemovesIt() {
         val prefs = mutablePreferencesOf()
-        prefs[ModelProviders.chatGptCatalogPref()] = "main-from-server\nhelper-from-server"
+        prefs[ModelProviders.chatGptCatalogPref()] = "main-from-server\\nhelper-from-server"
+        prefs[ModelProviders.chatGptSpeedTestedCatalogPref()] = "main-from-server\\nhelper-from-server"
+        prefs[ModelProviders.chatGptSpeedWinnerPref()] = "helper-from-server"
         assertEquals("helper-from-server", ModelProviders.lightModel(prefs, AuthMode.CHATGPT))
         prefs[ModelProviders.chatGptCatalogPref()] = "main-from-server"
         assertEquals(null, ModelProviders.lightModel(prefs, AuthMode.CHATGPT))
