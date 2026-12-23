@@ -577,7 +577,7 @@ private fun AppRoot(
                 fast = fast && authMode?.let { ModelProviders.supportsFast(it) } == true,
                 showMenuButton = showMenu,
                 onMenu = { scope.launch { drawerState.open() } },
-                onModelChip = { sheetOpen = true },
+                onModelChip = { sheetOpen = true; accountVersion++ },
                 input = ownerDraft.value,
                 onInput = { ownerDraft.value = it },
                 onAppendSpeech = { ownerDraft.value = ownerDraft.value.appendSpeech(it) },
@@ -675,7 +675,7 @@ private fun AppRoot(
             webSearch = webSearch,
             memory = MemorySettings(memoryOn, autoRemember, memories?.size ?: 0, personalization),
             onAccountChanged = { accountVersion++ },
-            onOpenModelSheet = { sheetOpen = true },
+            onOpenModelSheet = { sheetOpen = true; accountVersion++ },
             onOpenUsage = { screen = Screen.USAGE },
             onOpenMemory = { openMemory(Screen.SETTINGS) },
             onDeleteAll = {
