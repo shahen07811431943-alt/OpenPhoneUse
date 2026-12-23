@@ -36,11 +36,11 @@ class ModelProvidersTest {
         assertEquals(null, ModelProviders.lightModel(prefs, AuthMode.CHATGPT))
 
         val catalog = listOf("main-from-server", "helper-from-server", "third-from-server")
-        prefs[ModelProviders.chatGptCatalogPref()] = catalog.joinToString("\\n")
+        prefs[ModelProviders.chatGptCatalogPref()] = catalog.joinToString("\n")
         // An unmeasured catalog must never guess that the first alternative is fastest.
         assertEquals(null, ModelProviders.lightModel(prefs, AuthMode.CHATGPT))
 
-        prefs[ModelProviders.chatGptSpeedTestedCatalogPref()] = catalog.joinToString("\\n")
+        prefs[ModelProviders.chatGptSpeedTestedCatalogPref()] = catalog.joinToString("\n")
         prefs[ModelProviders.chatGptSpeedWinnerPref()] = "third-from-server"
         assertEquals("third-from-server", ModelProviders.lightModel(prefs, AuthMode.CHATGPT))
         assertEquals("third-from-server", ModelProviders.routineModel(prefs, AuthMode.CHATGPT, light = true))
@@ -52,8 +52,8 @@ class ModelProvidersTest {
 
     @Test fun measuredWinnerIsIgnoredWhenTheLiveCatalogChangesOrRemovesIt() {
         val prefs = mutablePreferencesOf()
-        prefs[ModelProviders.chatGptCatalogPref()] = "main-from-server\\nhelper-from-server"
-        prefs[ModelProviders.chatGptSpeedTestedCatalogPref()] = "main-from-server\\nhelper-from-server"
+        prefs[ModelProviders.chatGptCatalogPref()] = "main-from-server\nhelper-from-server"
+        prefs[ModelProviders.chatGptSpeedTestedCatalogPref()] = "main-from-server\nhelper-from-server"
         prefs[ModelProviders.chatGptSpeedWinnerPref()] = "helper-from-server"
         assertEquals("helper-from-server", ModelProviders.lightModel(prefs, AuthMode.CHATGPT))
         prefs[ModelProviders.chatGptCatalogPref()] = "main-from-server"
