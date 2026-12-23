@@ -51,7 +51,8 @@ object ModelProviders {
     }
 
     fun defaultModel(mode: AuthMode): String = when (mode) {
-        AuthMode.CHATGPT, AuthMode.API_KEY -> SettingsStore.DEFAULT_MODEL
+        AuthMode.CHATGPT -> ""
+        AuthMode.API_KEY -> SettingsStore.DEFAULT_MODEL
         AuthMode.CLAUDE -> ClaudeClient.DEFAULT_MODEL
         AuthMode.GROK -> GROK_DEFAULT
         AuthMode.GEMINI -> GEMINI_DEFAULT
@@ -65,7 +66,8 @@ object ModelProviders {
 
     /** The quick model for the helper, routines and side calls; null = the chosen model (no reliable light id). */
     fun lightModel(mode: AuthMode): String? = when (mode) {
-        AuthMode.CHATGPT, AuthMode.API_KEY -> SettingsStore.ROUTINE_LIGHT_MODEL
+        AuthMode.CHATGPT -> null
+        AuthMode.API_KEY -> SettingsStore.ROUTINE_LIGHT_MODEL
         AuthMode.CLAUDE -> ClaudeClient.LIGHT_MODEL
         AuthMode.GROK, AuthMode.GEMINI, AuthMode.COMPATIBLE -> null
     }
@@ -89,7 +91,8 @@ object ModelProviders {
 
     /** Ids offered before (and beside) the provider's own list. */
     fun presets(mode: AuthMode): List<String> = when (mode) {
-        AuthMode.CHATGPT, AuthMode.API_KEY -> MODEL_PRESETS
+        AuthMode.CHATGPT -> emptyList()
+        AuthMode.API_KEY -> MODEL_PRESETS
         AuthMode.CLAUDE -> ClaudeClient.MODELS
         AuthMode.GROK, AuthMode.GEMINI, AuthMode.COMPATIBLE -> emptyList()
     }
@@ -100,8 +103,19 @@ object ModelProviders {
     /** Hosted web search is OpenAI's and Claude's. */
     fun supportsWebSearch(mode: AuthMode): Boolean = mode == AuthMode.CHATGPT || mode == AuthMode.API_KEY || mode == AuthMode.CLAUDE
 
-    fun chosenModel(prefs: Preferences, mode: AuthMode): String =
-        prefs[modelPref(mode)]?.takeIf { it.isNotBlank() } ?: defaultModel(prefs, mode)
+    /** Ordered catalog returned by the signed-in ChatGPT account; it is never compiled into the APK. */
+    fun chatGptCatalog(prefs: Preferences): List<String> =
+        prefs[chatGptCatalogPref()].orEmpty().split("\\n").filter { it.isNotBlank() }
+
+    fun chatGptCatalogPref(): Preferences.Key<String> = stringPreferencesKey("chatgpt_server_model_catalog")
+
+    fun chosenModel(prefs: Preferences, mode: AuthMode): String = when (mode) {
+        AuthMode.CHATGPT -> {
+            val catalog = chatGptCatalog(prefs)
+            prefs[modelPref(mode)]?.takeIf { it in catalog } ?: catalog.firstOrNull().orEmpty()
+        }
+        else -> prefs[modelPref(mode)]?.takeIf { it.isNotBlank() } ?: defaultModel(prefs, mode)
+    }
 
     fun routineModel(prefs: Preferences, mode: AuthMode, light: Boolean): String =
         if (light) lightModel(prefs, mode) ?: chosenModel(prefs, mode) else chosenModel(prefs, mode)

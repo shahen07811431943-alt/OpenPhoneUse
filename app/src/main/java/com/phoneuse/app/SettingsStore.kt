@@ -60,7 +60,8 @@ data class QuietHours(val on: Boolean = true, val startMin: Int = 23 * 60, val e
     }
 }
 
-val MODEL_PRESETS = listOf("gpt-6.2-sol", "gpt-6.1-terra", "gpt-6.1-sol", "gpt-6-astra", "gpt-6-luna", "gpt-5.6-terra")
+/** ChatGPT models are never bundled: its catalog is supplied by the signed-in account. */
+val MODEL_PRESETS = emptyList<String>()
 
 class SettingsStore internal constructor(
     private val store: DataStore<Preferences>,
@@ -271,9 +272,14 @@ class SettingsStore internal constructor(
     /** Keeps [v] as the chosen model, also when it is today's newest; empty = back to [setModelAuto]. */
     suspend fun setModel(v: String) {
         store.edit { prefs ->
-            val key = ModelProviders.modelPref(modeOf(prefs))
+            val mode = modeOf(prefs)
+            val key = ModelProviders.modelPref(mode)
             val id = v.trim()
-            if (id.isEmpty()) prefs.remove(key) else prefs[key] = id
+            if (id.isEmpty()) {
+                prefs.remove(key)
+            } else if (mode != AuthMode.CHATGPT || id in ModelProviders.chatGptCatalog(prefs)) {
+                prefs[key] = id
+            }
         }
     }
 
@@ -287,11 +293,20 @@ class SettingsStore internal constructor(
 
     /** Keeps the newest default and light model of [mode] that its own model list [listed] holds. */
     suspend fun rememberListedModels(mode: AuthMode, listed: List<String>) {
-        if (listed.isEmpty()) return
-        val (default, light) = ModelProviders.upgrades(mode, listed)
         store.edit { prefs ->
-            if (default != null) prefs[ModelProviders.autoPref(mode)] = default else prefs.remove(ModelProviders.autoPref(mode))
-            if (light != null) prefs[ModelProviders.autoLightPref(mode)] = light else prefs.remove(ModelProviders.autoLightPref(mode))
+            if (mode == AuthMode.CHATGPT) {
+                // The server catalog is authoritative, including an empty response. Keep its order exactly.
+                prefs[ModelProviders.chatGptCatalogPref()] = listed.distinct().joinToString("\\n")
+                val selected = prefs[ModelProviders.modelPref(mode)]
+                if (selected != null && selected !in listed) prefs.remove(ModelProviders.modelPref(mode))
+                prefs.remove(ModelProviders.autoPref(mode))
+                prefs.remove(ModelProviders.autoLightPref(mode))
+            } else {
+                if (listed.isEmpty()) return@edit
+                val (default, light) = ModelProviders.upgrades(mode, listed)
+                if (default != null) prefs[ModelProviders.autoPref(mode)] = default else prefs.remove(ModelProviders.autoPref(mode))
+                if (light != null) prefs[ModelProviders.autoLightPref(mode)] = light else prefs.remove(ModelProviders.autoLightPref(mode))
+            }
         }
     }
 

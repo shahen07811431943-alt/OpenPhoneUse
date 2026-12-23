@@ -622,6 +622,6 @@ object PlanModels {
             val visibility = item.str("visibility")
             val supported = (item["supported_in_api"] as? JsonPrimitive)?.contentOrNull != "false"
             slug.takeIf { supported && (visibility.isNullOrBlank() || visibility == "list") }
-        }.distinct().sorted()
+        }.distinct()
     }
 }
