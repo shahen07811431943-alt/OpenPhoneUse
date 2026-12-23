@@ -618,10 +618,10 @@ object PlanModels {
         val models = root["models"] as? JsonArray ?: return emptyList()
         return models.mapNotNull { element ->
             val item = element as? JsonObject ?: return@mapNotNull null
-            val slug = item.str("slug")?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+            val slug = item.str("slug") ?: return@mapNotNull null
             val visibility = item.str("visibility")
             val supported = (item["supported_in_api"] as? JsonPrimitive)?.contentOrNull != "false"
             slug.takeIf { supported && (visibility.isNullOrBlank() || visibility == "list") }
-        }.distinct()
+        }.distinct().sorted()
     }
 }

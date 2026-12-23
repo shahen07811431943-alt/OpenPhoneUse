@@ -41,10 +41,10 @@ class ModelProvidersTest {
         val (default, light) = ModelProviders.upgrades(AuthMode.API_KEY, listOf("gpt-6.2-sol", "gpt-6.3-sol", "gpt-6.2-terra", "gpt-6-luna", "gpt-7-luna"))
         assertEquals("gpt-6.3-sol", default)
         assertEquals("gpt-7-luna", light)
-        prefs[ModelProviders.autoPref(AuthMode.CHATGPT)] = default!!
-        prefs[ModelProviders.autoLightPref(AuthMode.CHATGPT)] = light!!
+        prefs[ModelProviders.autoPref(AuthMode.API_KEY)] = default!!
+        prefs[ModelProviders.autoLightPref(AuthMode.API_KEY)] = light!!
         assertEquals("gpt-6.3-sol", ModelProviders.chosenModel(prefs, AuthMode.API_KEY))
-        assertEquals("gpt-7-luna", ModelProviders.routineModel(prefs, AuthMode.CHATGPT, light = true))
+        assertEquals("gpt-7-luna", ModelProviders.routineModel(prefs, AuthMode.API_KEY, light = true))
         prefs[ModelProviders.modelPref(AuthMode.API_KEY)] = "gpt-6-astra"
         assertEquals("gpt-6-astra", ModelProviders.chosenModel(prefs, AuthMode.API_KEY))
     }

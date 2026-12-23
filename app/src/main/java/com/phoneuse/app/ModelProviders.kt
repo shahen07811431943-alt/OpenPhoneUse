@@ -2,7 +2,6 @@ package com.phoneuse.app
 
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.phoneuse.i18n.tr
 import com.phoneuse.model.ChatCompletionsClient
 import com.phoneuse.model.ClaudeClient
@@ -52,8 +51,7 @@ object ModelProviders {
     }
 
     fun defaultModel(mode: AuthMode): String = when (mode) {
-        AuthMode.CHATGPT -> ""
-        AuthMode.API_KEY -> SettingsStore.DEFAULT_MODEL
+        AuthMode.CHATGPT, AuthMode.API_KEY -> SettingsStore.DEFAULT_MODEL
         AuthMode.CLAUDE -> ClaudeClient.DEFAULT_MODEL
         AuthMode.GROK -> GROK_DEFAULT
         AuthMode.GEMINI -> GEMINI_DEFAULT
@@ -63,14 +61,11 @@ object ModelProviders {
 
     /** [defaultModel], or the newer one of its family the provider's own list showed last (see [ModelUpgrade]). */
     fun defaultModel(prefs: Preferences, mode: AuthMode): String =
-        if (mode == AuthMode.CHATGPT) prefs[autoPref(mode)]?.takeIf { it.isNotBlank() }
-            ?: prefs[chatGptCatalogPref()]?.firstOrNull().orEmpty()
-        else prefs[autoPref(mode)]?.takeIf { upgradesFrom(defaultModel(mode), it) } ?: defaultModel(mode)
+        prefs[autoPref(mode)]?.takeIf { upgradesFrom(defaultModel(mode), it) } ?: defaultModel(mode)
 
     /** The quick model for the helper, routines and side calls; null = the chosen model (no reliable light id). */
     fun lightModel(mode: AuthMode): String? = when (mode) {
-        AuthMode.CHATGPT -> null
-        AuthMode.API_KEY -> SettingsStore.ROUTINE_LIGHT_MODEL
+        AuthMode.CHATGPT, AuthMode.API_KEY -> SettingsStore.ROUTINE_LIGHT_MODEL
         AuthMode.CLAUDE -> ClaudeClient.LIGHT_MODEL
         AuthMode.GROK, AuthMode.GEMINI, AuthMode.COMPATIBLE -> null
     }
@@ -87,17 +82,14 @@ object ModelProviders {
         saved.isNotBlank() && ModelUpgrade.newest(base, listOf(saved)) == saved
 
     /** The newest default and light model [listed] holds for [mode]; null where nothing is newer than the built-in. */
-    fun upgrades(mode: AuthMode, listed: List<String>): Pair<String?, String?> = when (mode) {
-        // The live Codex account catalog is authoritative; preserve its order and use its first available model.
-        AuthMode.CHATGPT -> listed.firstOrNull() to null
-        AuthMode.COMPATIBLE -> listed.singleOrNull() to null
-        else -> ModelUpgrade.newest(defaultModel(mode), listed) to lightModel(mode)?.let { ModelUpgrade.newest(it, listed) }
-    }
+    fun upgrades(mode: AuthMode, listed: List<String>): Pair<String?, String?> =
+        // A server listing a single model (a local Ollama or LM Studio with one loaded) needs no picking.
+        if (mode == AuthMode.COMPATIBLE) listed.singleOrNull() to null
+        else ModelUpgrade.newest(defaultModel(mode), listed) to lightModel(mode)?.let { ModelUpgrade.newest(it, listed) }
 
     /** Ids offered before (and beside) the provider's own list. */
     fun presets(mode: AuthMode): List<String> = when (mode) {
-        AuthMode.CHATGPT -> emptyList()
-        AuthMode.API_KEY -> MODEL_PRESETS
+        AuthMode.CHATGPT, AuthMode.API_KEY -> MODEL_PRESETS
         AuthMode.CLAUDE -> ClaudeClient.MODELS
         AuthMode.GROK, AuthMode.GEMINI, AuthMode.COMPATIBLE -> emptyList()
     }
@@ -108,16 +100,8 @@ object ModelProviders {
     /** Hosted web search is OpenAI's and Claude's. */
     fun supportsWebSearch(mode: AuthMode): Boolean = mode == AuthMode.CHATGPT || mode == AuthMode.API_KEY || mode == AuthMode.CLAUDE
 
-    fun chosenModel(prefs: Preferences, mode: AuthMode): String {
-        val saved = prefs[modelPref(mode)]?.takeIf { it.isNotBlank() }
-        return if (mode == AuthMode.CHATGPT) {
-            val catalog = prefs[chatGptCatalogPref()].orEmpty()
-            saved?.takeIf { it in catalog } ?: defaultModel(prefs, mode)
-        } else saved ?: defaultModel(prefs, mode)
-    }
-
-    /** Membership of the last successful ChatGPT account catalog; display order comes from the live response. */
-    fun chatGptCatalogPref(): Preferences.Key<Set<String>> = stringSetPreferencesKey("chatgpt_model_catalog")
+    fun chosenModel(prefs: Preferences, mode: AuthMode): String =
+        prefs[modelPref(mode)]?.takeIf { it.isNotBlank() } ?: defaultModel(prefs, mode)
 
     fun routineModel(prefs: Preferences, mode: AuthMode, light: Boolean): String =
         if (light) lightModel(prefs, mode) ?: chosenModel(prefs, mode) else chosenModel(prefs, mode)
