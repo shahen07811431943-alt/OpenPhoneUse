@@ -186,7 +186,8 @@ fun ConnectorsScreen(connectors: Connectors, resumeTick: Int, onBack: () -> Unit
 
     suspend fun loginServer(id: String) {
         try {
-            status[id] = tr("${connectors.login(id) { openBrowser(context, it) }} tools", "도구 ${connectors.login(id) { openBrowser(context, it) }}개", "عدد الأدوات: ${connectors.login(id) { openBrowser(context, it) }}")
+            val count = connectors.login(id) { openBrowser(context, it) }
+            status[id] = tr("$count tools", "도구 $count개", "عدد الأدوات: $count")
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -211,7 +212,8 @@ fun ConnectorsScreen(connectors: Connectors, resumeTick: Int, onBack: () -> Unit
             if (!s.enabled || s.id in status) continue
             launch {
                 status[s.id] = try {
-                    tr("${connectors.testServer(s.id)} tools", "도구 ${connectors.testServer(s.id)}개", "عدد الأدوات: ${connectors.testServer(s.id)}")
+                    val count = connectors.testServer(s.id)
+                    tr("$count tools", "도구 $count개", "عدد الأدوات: $count")
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -378,7 +380,8 @@ fun ConnectorsScreen(connectors: Connectors, resumeTick: Int, onBack: () -> Unit
                     act(id) {
                         connectors.setToken(id, token)
                         status[id] = try {
-                            tr("${connectors.testServer(id)} tools", "도구 ${connectors.testServer(id)}개", "عدد الأدوات: ${connectors.testServer(id)}")
+                            val count = connectors.testServer(id)
+                            tr("$count tools", "도구 $count개", "عدد الأدوات: $count")
                         } catch (e: CancellationException) {
                             throw e
                         } catch (e: Exception) {
@@ -389,7 +392,8 @@ fun ConnectorsScreen(connectors: Connectors, resumeTick: Int, onBack: () -> Unit
                 onTest = {
                     act(id) {
                         status[id] = try {
-                            tr("${connectors.testServer(id)} tools", "도구 ${connectors.testServer(id)}개", "عدد الأدوات: ${connectors.testServer(id)}")
+                            val count = connectors.testServer(id)
+                            tr("$count tools", "도구 $count개", "عدد الأدوات: $count")
                         } catch (e: CancellationException) {
                             throw e
                         } catch (e: Exception) {
@@ -615,8 +619,22 @@ private fun ServerDialog(
                     Text(tr("Enabled", "사용", "مفعّل"), Modifier.weight(1f), fontSize = 15.sp, color = c.text)
                     PuSwitch(server.enabled, onEnabled, tr("Enable ${server.name}", "${server.name} 사용", "تفعيل ${server.name}"))
                 }
-                PuButton(tr("Sign in with browser", "브라우저로 로그인", "تسجيل الدخول عبر المتصفح"), onLogin, Modifier.fillMaxWidth(), loading = busy)
-                Text(tr("For servers that can't sign in, paste an access token to connect.", "로그인이 안 되는 서버는 발급받은 토큰을 붙여 넣어 연결해요.", "بالنسبة إلى الخوادم التي لا تدعم تسجيل الدخول، الصق رمز وصول للاتصال."), fontSize = 12.5.sp, lineHeight = 18.sp, color = c.textSub)
+                val isGitHubMcp = server.url.trimEnd('/').equals("https://api.githubcopilot.com/mcp", ignoreCase = true)
+                if (!isGitHubMcp) {
+                    PuButton(tr("Sign in with browser", "브라우저로 로그인", "تسجيل الدخول عبر المتصفح"), onLogin, Modifier.fillMaxWidth(), loading = busy)
+                }
+                Text(
+                    if (isGitHubMcp) tr(
+                        "GitHub MCP uses a Personal Access Token here. Create a token in GitHub settings, then paste it below. Keep the token private.",
+                        "GitHub MCP는 Personal Access Token으로 연결해요. GitHub 설정에서 토큰을 만든 뒤 아래에 붙여 넣으세요. 토큰을 다른 사람과 공유하지 마세요.",
+                        "يتصل GitHub MCP هنا باستخدام رمز وصول شخصي (Personal Access Token). أنشئ الرمز من إعدادات GitHub ثم الصقه أدناه، ولا تشاركه مع أحد."
+                    ) else tr(
+                        "For servers that can't sign in, paste an access token to connect.",
+                        "로그인이 안 되는 서버는 발급받은 토큰을 붙여 넣어 연결해요.",
+                        "بالنسبة إلى الخوادم التي لا تدعم تسجيل الدخول، الصق رمز وصول للاتصال."
+                    ),
+                    fontSize = 12.5.sp, lineHeight = 18.sp, color = c.textSub
+                )
                 Field(token, { token = it.trim() }, tr("Bearer token", "Bearer 토큰", "رمز Bearer"), tr("${server.name} token", "${server.name} 토큰", "رمز ${server.name}"), secret = true)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     PuButton(tr("Connect with token", "토큰으로 연결", "الاتصال باستخدام رمز"), { onToken(token) }, Modifier.weight(1f), kind = ButtonKind.OUTLINE, enabled = token.isNotEmpty() && !busy)
