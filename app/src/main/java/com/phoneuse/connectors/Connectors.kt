@@ -52,7 +52,8 @@ class Connectors(
 
     /** Adds a server (by URL, optionally a pasted bearer token) and checks it answers; returns its tool count. */
     suspend fun addServer(url: String, token: String?, preset: String? = null, name: String? = null): Pair<McpServer, Int> {
-        val clean = url.trim()
+        val entered = url.trim()
+        val clean = if (entered.equals("https://api.githubcopilot.com/mcp", ignoreCase = true)) "$entered/" else entered
         if (!isAllowedUrl(clean)) throw McpException(tr("The address must start with https://", "주소는 https://로 시작해야 해요", "يجب أن يبدأ العنوان بـ https://"))
         store.load()
         val taken = store.servers.value.map { it.name }.toSet()
