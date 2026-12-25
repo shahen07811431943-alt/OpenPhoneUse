@@ -158,12 +158,33 @@ fun ConnectorsScreen(connectors: Connectors, resumeTick: Int, onBack: () -> Unit
     var busy by remember { mutableStateOf<String?>(null) }
     var job by remember { mutableStateOf<Job?>(null) }
     var googleDialog by remember { mutableStateOf(false) }
+    var googleVerified by remember { mutableStateOf(false) }
+    var googleStatus by remember { mutableStateOf<String?>(null) }
     var serverDialog by remember { mutableStateOf<String?>(null) }
     var url by remember { mutableStateOf("") }
 
     fun describe(e: Exception): String = when {
         e is McpException && e.status == 401 -> tr("Sign-in needed", "로그인 필요", "يلزم تسجيل الدخول")
         else -> e.message ?: tr("Couldn't connect", "연결하지 못했어요", "تعذّر الاتصال")
+    }
+
+    LaunchedEffect(google?.connected, resumeTick) {
+        if (google?.connected == true) {
+            googleStatus = tr("Checking connection…", "연결 확인 중…", "جارٍ التحقق من الاتصال…")
+            googleVerified = try {
+                val email = connectors.verifyGoogle()
+                googleStatus = tr("Connected · $email", "연결됨 · $email", "متصل · $email")
+                true
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                googleStatus = describe(e)
+                false
+            }
+        } else {
+            googleVerified = false
+            googleStatus = null
+        }
     }
 
     /** Runs [block] as the one connector action in progress ([key] shows its spinner). */
@@ -266,11 +287,11 @@ fun ConnectorsScreen(connectors: Connectors, resumeTick: Int, onBack: () -> Unit
                 AccountRow(
                     letter = "G",
                     title = "Google",
-                    sub = google?.takeIf { it.connected }?.let { tr("Connected", "연결됨", "متصل") + (it.email?.let { e -> " · $e" } ?: "") } ?: tr("Read mail and drafts · search Drive", "메일 읽기·초안 · 드라이브 검색", "قراءة البريد والمسودات · البحث في Drive"),
+                    sub = googleStatus ?: if (google?.connected == true) tr("Checking connection…", "연결 확인 중…", "جارٍ التحقق من الاتصال…") else tr("Read mail and drafts · search Drive", "메일 읽기·초안 · 드라이브 검색", "قراءة البريد والمسودات · البحث في Drive"),
                     button = if (google?.connected == true) tr("Manage", "관리", "إدارة") else tr("Connect", "연결", "اتصال"),
                     primary = google?.connected != true,
                     first = true,
-                    connected = google?.connected == true,
+                    connected = googleVerified,
                 ) { googleDialog = true }
                 for (preset in McpPreset.entries) {
                     val server = servers.firstOrNull { it.preset == preset.key }
