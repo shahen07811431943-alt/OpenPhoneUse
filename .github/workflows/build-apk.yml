@@ -1,6 +1,7 @@
 name: Build APK
 
 # One click: Actions tab > "Build APK" > Run workflow. The signed APK is attached to the finished run (Artifacts).
+# Rebuild after live MCP connector verification and green connection-state UI updates.
 #
 # Signing: if the four secrets below exist in this repository, the APK is signed with that key (the same key every
 # time, so a new build installs over the last one). If they are missing, a one-time key is made for this run: the
