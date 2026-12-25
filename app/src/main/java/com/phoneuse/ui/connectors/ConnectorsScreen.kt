@@ -187,7 +187,7 @@ fun ConnectorsScreen(connectors: Connectors, resumeTick: Int, onBack: () -> Unit
     suspend fun loginServer(id: String) {
         try {
             val count = connectors.login(id) { openBrowser(context, it) }
-            status[id] = tr("$count tools", "도구 $count개", "عدد الأدوات: $count")
+            status[id] = tr("$count tools", "도구 ${count}개", "عدد الأدوات: $count")
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -213,7 +213,7 @@ fun ConnectorsScreen(connectors: Connectors, resumeTick: Int, onBack: () -> Unit
             launch {
                 status[s.id] = try {
                     val count = connectors.testServer(s.id)
-                    tr("$count tools", "도구 $count개", "عدد الأدوات: $count")
+                    tr("$count tools", "도구 ${count}개", "عدد الأدوات: $count")
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -381,7 +381,7 @@ fun ConnectorsScreen(connectors: Connectors, resumeTick: Int, onBack: () -> Unit
                         connectors.setToken(id, token)
                         status[id] = try {
                             val count = connectors.testServer(id)
-                            tr("$count tools", "도구 $count개", "عدد الأدوات: $count")
+                            tr("$count tools", "도구 ${count}개", "عدد الأدوات: $count")
                         } catch (e: CancellationException) {
                             throw e
                         } catch (e: Exception) {
@@ -393,7 +393,7 @@ fun ConnectorsScreen(connectors: Connectors, resumeTick: Int, onBack: () -> Unit
                     act(id) {
                         status[id] = try {
                             val count = connectors.testServer(id)
-                            tr("$count tools", "도구 $count개", "عدد الأدوات: $count")
+                            tr("$count tools", "도구 ${count}개", "عدد الأدوات: $count")
                         } catch (e: CancellationException) {
                             throw e
                         } catch (e: Exception) {
