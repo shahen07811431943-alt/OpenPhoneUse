@@ -199,7 +199,7 @@ fun ConnectorsScreen(connectors: Connectors, resumeTick: Int, onBack: () -> Unit
     suspend fun add(address: String, preset: String?) {
         val (server, count) = connectors.addServer(address, null, preset)
         if (count >= 0) {
-            status[server.id] = tr("$count tools", "도구 ${count}개", "عدد الأدوات: $count")
+            status[server.id] = tr("Connected · $count tools", "연결됨 · 도구 ${count}개", "متصل · $count أداة")
         } else {
             status[server.id] = tr("Sign-in needed", "로그인 필요", "يلزم تسجيل الدخول")
             loginServer(server.id)
@@ -213,7 +213,7 @@ fun ConnectorsScreen(connectors: Connectors, resumeTick: Int, onBack: () -> Unit
             launch {
                 status[s.id] = try {
                     val count = connectors.testServer(s.id)
-                    tr("$count tools", "도구 ${count}개", "عدد الأدوات: $count")
+                    tr("Connected · $count tools", "연결됨 · 도구 ${count}개", "متصل · $count أداة")
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -381,7 +381,7 @@ fun ConnectorsScreen(connectors: Connectors, resumeTick: Int, onBack: () -> Unit
                         connectors.setToken(id, token)
                         status[id] = try {
                             val count = connectors.testServer(id)
-                            tr("$count tools", "도구 ${count}개", "عدد الأدوات: $count")
+                            tr("Connected · $count tools", "연결됨 · 도구 ${count}개", "متصل · $count أداة")
                         } catch (e: CancellationException) {
                             throw e
                         } catch (e: Exception) {
@@ -393,7 +393,7 @@ fun ConnectorsScreen(connectors: Connectors, resumeTick: Int, onBack: () -> Unit
                     act(id) {
                         status[id] = try {
                             val count = connectors.testServer(id)
-                            tr("$count tools", "도구 ${count}개", "عدد الأدوات: $count")
+                            tr("Connected · $count tools", "연결됨 · 도구 ${count}개", "متصل · $count أداة")
                         } catch (e: CancellationException) {
                             throw e
                         } catch (e: Exception) {
