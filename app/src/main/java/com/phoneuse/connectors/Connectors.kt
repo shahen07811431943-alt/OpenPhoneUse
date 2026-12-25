@@ -45,14 +45,15 @@ class Connectors(
         val servers = store.servers.value.filter { it.enabled }
         val googleOn = store.google.value?.connected == true
         if (servers.isEmpty() && !googleOn) return null
-        val mcp = registry.tools(servers) { server, e -> log("MCP ${server.name}: ${e.message}") }
+        val mcp = registry.tools(servers, forceRefresh = true) { server, e -> log("MCP ${server.name}: ${e.message}") }
         if (mcp.isEmpty() && !googleOn) return null
         return RunTools(mcp, if (googleOn) googleTools else null)
     }
 
     /** Adds a server (by URL, optionally a pasted bearer token) and checks it answers; returns its tool count. */
     suspend fun addServer(url: String, token: String?, preset: String? = null, name: String? = null): Pair<McpServer, Int> {
-        val clean = url.trim()
+        val entered = url.trim()
+        val clean = if (entered.equals("https://api.githubcopilot.com/mcp", ignoreCase = true)) "$entered/" else entered
         if (!isAllowedUrl(clean)) throw McpException(tr("The address must start with https://", "주소는 https://로 시작해야 해요", "يجب أن يبدأ العنوان بـ https://"))
         store.load()
         val taken = store.servers.value.map { it.name }.toSet()
@@ -76,7 +77,8 @@ class Connectors(
             withContext(NonCancellable) { removeServer(server.id) }
             throw e
         }
-        return server to count
+        if (count >= 0) recordVerification(server.id, count)
+        return (store.server(server.id) ?: server) to count
     }
 
     /** OAuth login for a server that answered 401; then lists its tools. */
@@ -94,11 +96,13 @@ class Connectors(
         val state = oauth.login(server.url, metadata, openBrowser)
         store.updateServer(serverId) { it.copy(oauth = state, token = null) }
         registry.forget(serverId)?.close()
-        return registry.refresh(store.server(serverId)!!).size
+        val count = registry.refresh(store.server(serverId)!!).size
+        recordVerification(serverId, count)
+        return count
     }
 
     suspend fun setToken(serverId: String, token: String?) {
-        store.updateServer(serverId) { it.copy(token = token?.trim()?.takeIf { t -> t.isNotEmpty() }, oauth = null) }
+        store.updateServer(serverId) { it.copy(token = token?.trim()?.takeIf { t -> t.isNotEmpty() }, oauth = null, lastVerifiedAt = null, lastToolCount = null) }
         registry.forget(serverId)?.close()
     }
 
@@ -112,13 +116,28 @@ class Connectors(
 
     suspend fun testServer(serverId: String): Int {
         val server = store.server(serverId) ?: throw McpException(tr("Server not found", "서버를 찾을 수 없어요", "لم يتم العثور على الخادم"))
-        return registry.refresh(server).size
+        val count = registry.refresh(server).size
+        recordVerification(serverId, count)
+        return count
+    }
+
+    private suspend fun recordVerification(serverId: String, count: Int) {
+        store.updateServer(serverId) { it.copy(lastVerifiedAt = now(), lastToolCount = count) }
     }
 
     suspend fun connectGoogle(clientId: String, clientSecret: String?, openBrowser: (String) -> Unit) {
         google.connect(clientId, clientSecret, openBrowser) { access ->
             GoogleApi(http, token = { access }).profileEmail()
         }
+    }
+
+    /** Revalidates stored Google credentials against the live Gmail profile endpoint. */
+    suspend fun verifyGoogle(): String {
+        val access = google.accessToken()
+        val email = GoogleApi(http, token = { access }).profileEmail()?.takeIf { it.isNotBlank() }
+            ?: throw AuthException(tr("Google did not return an account email", "Google 계정 이메일을 받지 못했어요", "لم تُرجع Google عنوان البريد الإلكتروني للحساب"))
+        store.updateGoogle { current -> current?.copy(email = email) }
+        return email
     }
 
     /** The bearer for [serverId]: a pasted token, or the OAuth access token, refreshed when it is about to expire. */

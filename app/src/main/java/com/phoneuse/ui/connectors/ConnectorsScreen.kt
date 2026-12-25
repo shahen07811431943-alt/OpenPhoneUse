@@ -158,12 +158,33 @@ fun ConnectorsScreen(connectors: Connectors, resumeTick: Int, onBack: () -> Unit
     var busy by remember { mutableStateOf<String?>(null) }
     var job by remember { mutableStateOf<Job?>(null) }
     var googleDialog by remember { mutableStateOf(false) }
+    var googleVerified by remember { mutableStateOf(false) }
+    var googleStatus by remember { mutableStateOf<String?>(null) }
     var serverDialog by remember { mutableStateOf<String?>(null) }
     var url by remember { mutableStateOf("") }
 
     fun describe(e: Exception): String = when {
         e is McpException && e.status == 401 -> tr("Sign-in needed", "로그인 필요", "يلزم تسجيل الدخول")
         else -> e.message ?: tr("Couldn't connect", "연결하지 못했어요", "تعذّر الاتصال")
+    }
+
+    LaunchedEffect(google?.connected, resumeTick) {
+        if (google?.connected == true) {
+            googleStatus = tr("Checking connection…", "연결 확인 중…", "جارٍ التحقق من الاتصال…")
+            googleVerified = try {
+                val email = connectors.verifyGoogle()
+                googleStatus = tr("Connected · $email", "연결됨 · $email", "متصل · $email")
+                true
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                googleStatus = describe(e)
+                false
+            }
+        } else {
+            googleVerified = false
+            googleStatus = null
+        }
     }
 
     /** Runs [block] as the one connector action in progress ([key] shows its spinner). */
@@ -186,7 +207,8 @@ fun ConnectorsScreen(connectors: Connectors, resumeTick: Int, onBack: () -> Unit
 
     suspend fun loginServer(id: String) {
         try {
-            status[id] = tr("${connectors.login(id) { openBrowser(context, it) }} tools", "도구 ${connectors.login(id) { openBrowser(context, it) }}개", "عدد الأدوات: ${connectors.login(id) { openBrowser(context, it) }}")
+            val count = connectors.login(id) { openBrowser(context, it) }
+            status[id] = tr("Connected · $count tools", "연결됨 · 도구 ${count}개", "متصل · $count أداة")
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -198,7 +220,7 @@ fun ConnectorsScreen(connectors: Connectors, resumeTick: Int, onBack: () -> Unit
     suspend fun add(address: String, preset: String?) {
         val (server, count) = connectors.addServer(address, null, preset)
         if (count >= 0) {
-            status[server.id] = tr("$count tools", "도구 ${count}개", "عدد الأدوات: $count")
+            status[server.id] = tr("Connected · $count tools", "연결됨 · 도구 ${count}개", "متصل · $count أداة")
         } else {
             status[server.id] = tr("Sign-in needed", "로그인 필요", "يلزم تسجيل الدخول")
             loginServer(server.id)
@@ -211,7 +233,8 @@ fun ConnectorsScreen(connectors: Connectors, resumeTick: Int, onBack: () -> Unit
             if (!s.enabled || s.id in status) continue
             launch {
                 status[s.id] = try {
-                    tr("${connectors.testServer(s.id)} tools", "도구 ${connectors.testServer(s.id)}개", "عدد الأدوات: ${connectors.testServer(s.id)}")
+                    val count = connectors.testServer(s.id)
+                    tr("Connected · $count tools", "연결됨 · 도구 ${count}개", "متصل · $count أداة")
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -264,10 +287,11 @@ fun ConnectorsScreen(connectors: Connectors, resumeTick: Int, onBack: () -> Unit
                 AccountRow(
                     letter = "G",
                     title = "Google",
-                    sub = google?.takeIf { it.connected }?.let { tr("Connected", "연결됨", "متصل") + (it.email?.let { e -> " · $e" } ?: "") } ?: tr("Read mail and drafts · search Drive", "메일 읽기·초안 · 드라이브 검색", "قراءة البريد والمسودات · البحث في Drive"),
+                    sub = googleStatus ?: if (google?.connected == true) tr("Checking connection…", "연결 확인 중…", "جارٍ التحقق من الاتصال…") else tr("Read mail and drafts · search Drive", "메일 읽기·초안 · 드라이브 검색", "قراءة البريد والمسودات · البحث في Drive"),
                     button = if (google?.connected == true) tr("Manage", "관리", "إدارة") else tr("Connect", "연결", "اتصال"),
                     primary = google?.connected != true,
                     first = true,
+                    connected = googleVerified,
                 ) { googleDialog = true }
                 for (preset in McpPreset.entries) {
                     val server = servers.firstOrNull { it.preset == preset.key }
@@ -289,6 +313,7 @@ fun ConnectorsScreen(connectors: Connectors, resumeTick: Int, onBack: () -> Unit
                         enabled = presetUrl != null,
                         loading = busy == preset.key,
                         dim = presetUrl == null,
+                        connected = server != null && status[server.id]?.startsWith("Connected") == true,
                     ) {
                         when {
                             server != null -> serverDialog = server.id
@@ -310,6 +335,7 @@ fun ConnectorsScreen(connectors: Connectors, resumeTick: Int, onBack: () -> Unit
                             button = tr("Manage", "관리", "إدارة"),
                             primary = false,
                             first = i == 0,
+                            connected = status[s.id]?.startsWith("Connected") == true,
                         ) { serverDialog = s.id }
                     }
                 }
@@ -344,7 +370,8 @@ fun ConnectorsScreen(connectors: Connectors, resumeTick: Int, onBack: () -> Unit
 
     if (googleDialog) {
         GoogleDialog(
-            connected = google?.connected == true,
+            connected = googleVerified,
+            hasCredentials = google?.connected == true,
             email = google?.email,
             savedClientId = google?.clientId.orEmpty(),
             busy = busy == "google",
@@ -378,7 +405,8 @@ fun ConnectorsScreen(connectors: Connectors, resumeTick: Int, onBack: () -> Unit
                     act(id) {
                         connectors.setToken(id, token)
                         status[id] = try {
-                            tr("${connectors.testServer(id)} tools", "도구 ${connectors.testServer(id)}개", "عدد الأدوات: ${connectors.testServer(id)}")
+                            val count = connectors.testServer(id)
+                            tr("Connected · $count tools", "연결됨 · 도구 ${count}개", "متصل · $count أداة")
                         } catch (e: CancellationException) {
                             throw e
                         } catch (e: Exception) {
@@ -389,7 +417,8 @@ fun ConnectorsScreen(connectors: Connectors, resumeTick: Int, onBack: () -> Unit
                 onTest = {
                     act(id) {
                         status[id] = try {
-                            tr("${connectors.testServer(id)} tools", "도구 ${connectors.testServer(id)}개", "عدد الأدوات: ${connectors.testServer(id)}")
+                            val count = connectors.testServer(id)
+                            tr("Connected · $count tools", "연결됨 · 도구 ${count}개", "متصل · $count أداة")
                         } catch (e: CancellationException) {
                             throw e
                         } catch (e: Exception) {
@@ -465,6 +494,7 @@ private fun AccountRow(
     enabled: Boolean = true,
     loading: Boolean = false,
     dim: Boolean = false,
+    connected: Boolean = false,
     onClick: () -> Unit,
 ) {
     val c = pu
@@ -479,7 +509,10 @@ private fun AccountRow(
         }
         Column(Modifier.weight(1f)) {
             Text(title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = c.text)
-            Text(sub, fontSize = 12.5.sp, color = c.textSub, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                if (connected) Box(Modifier.size(7.dp).clip(RoundedCornerShape(4.dp)).background(c.success))
+                Text(sub, fontSize = 12.5.sp, color = c.textSub, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
         }
         PuButton(
             button,
@@ -532,6 +565,7 @@ private fun Field(
 @Composable
 private fun GoogleDialog(
     connected: Boolean,
+    hasCredentials: Boolean,
     email: String?,
     savedClientId: String,
     busy: Boolean,
@@ -553,6 +587,8 @@ private fun GoogleDialog(
                 if (connected) {
                     Text(tr("Connected", "연결됨", "متصل") + (email?.let { " · $it" } ?: ""), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = c.success)
                     Text(tr("Uses Gmail reading and drafts, and Drive search. Sending mail is always confirmed.", "Gmail 읽기·초안, 드라이브 검색을 써요. 메일 보내기는 항상 확인받아요.", "يستخدم قراءة Gmail وإنشاء المسودات والبحث في Drive. يتطلب إرسال البريد تأكيداً دائماً."), fontSize = 12.5.sp, lineHeight = 18.sp, color = c.textSub)
+                } else if (hasCredentials) {
+                    Text(tr("Credentials saved · connection not verified", "로그인 정보 저장됨 · 연결 미확인", "بيانات الدخول محفوظة · الاتصال غير متحقق منه"), fontSize = 13.sp, color = c.textSub)
                 }
                 Text(
                     GoogleOAuth.GUIDE,
@@ -570,13 +606,13 @@ private fun GoogleDialog(
                     }
                 }
                 PuButton(
-                    if (connected) tr("Reconnect", "다시 연결", "إعادة الاتصال") else tr("Connect with Google", "Google로 연결", "الاتصال باستخدام Google"),
+                    if (hasCredentials) tr("Reconnect", "다시 연결", "إعادة الاتصال") else tr("Connect with Google", "Google로 연결", "الاتصال باستخدام Google"),
                     { onConnect(clientId, secret.ifEmpty { null }) },
                     Modifier.fillMaxWidth(),
                     enabled = GoogleOAuth.looksLikeClientId(clientId),
                     loading = busy,
                 )
-                if (connected) PuButton(tr("Disconnect", "연결 끊기", "قطع الاتصال"), onDisconnect, Modifier.fillMaxWidth(), kind = ButtonKind.OUTLINE, enabled = !busy)
+                if (hasCredentials) PuButton(tr("Disconnect", "연결 끊기", "قطع الاتصال"), onDisconnect, Modifier.fillMaxWidth(), kind = ButtonKind.OUTLINE, enabled = !busy)
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(tr("Close", "닫기", "إغلاق"), color = c.text, fontSize = 15.sp) } },
@@ -606,17 +642,31 @@ private fun ServerDialog(
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(server.url, fontSize = 12.5.sp, color = c.textSub)
                 val auth = when {
-                    server.oauth != null -> tr("Signed in", "로그인됨", "تم تسجيل الدخول")
-                    server.token != null -> tr("Using token", "토큰 사용 중", "يستخدم رمزاً")
-                    else -> tr("No authentication", "인증 없음", "من دون مصادقة")
+                    server.oauth != null -> tr("OAuth credentials saved · live check required", "OAuth 로그인 정보 저장됨 · 연결 확인 필요", "بيانات OAuth محفوظة · يلزم التحقق من الاتصال")
+                    server.token != null -> tr("Token saved · not yet verified", "토큰 저장됨 · 아직 검증되지 않음", "الرمز محفوظ · لم يتم التحقق منه بعد")
+                    else -> tr("No credentials configured", "인증 정보 없음", "لا توجد بيانات مصادقة")
                 }
                 Text(listOfNotNull(status, auth).joinToString(" · "), fontSize = 13.5.sp, color = c.text)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(tr("Enabled", "사용", "مفعّل"), Modifier.weight(1f), fontSize = 15.sp, color = c.text)
                     PuSwitch(server.enabled, onEnabled, tr("Enable ${server.name}", "${server.name} 사용", "تفعيل ${server.name}"))
                 }
-                PuButton(tr("Sign in with browser", "브라우저로 로그인", "تسجيل الدخول عبر المتصفح"), onLogin, Modifier.fillMaxWidth(), loading = busy)
-                Text(tr("For servers that can't sign in, paste an access token to connect.", "로그인이 안 되는 서버는 발급받은 토큰을 붙여 넣어 연결해요.", "بالنسبة إلى الخوادم التي لا تدعم تسجيل الدخول، الصق رمز وصول للاتصال."), fontSize = 12.5.sp, lineHeight = 18.sp, color = c.textSub)
+                val isGitHubMcp = server.url.trimEnd('/').equals("https://api.githubcopilot.com/mcp", ignoreCase = true)
+                if (!isGitHubMcp) {
+                    PuButton(tr("Sign in with browser", "브라우저로 로그인", "تسجيل الدخول عبر المتصفح"), onLogin, Modifier.fillMaxWidth(), loading = busy)
+                }
+                Text(
+                    if (isGitHubMcp) tr(
+                        "GitHub MCP uses a Personal Access Token here. Create a token in GitHub settings, then paste it below. Keep the token private.",
+                        "GitHub MCP는 Personal Access Token으로 연결해요. GitHub 설정에서 토큰을 만든 뒤 아래에 붙여 넣으세요. 토큰을 다른 사람과 공유하지 마세요.",
+                        "يتصل GitHub MCP هنا باستخدام رمز وصول شخصي (Personal Access Token). أنشئ الرمز من إعدادات GitHub ثم الصقه أدناه، ولا تشاركه مع أحد."
+                    ) else tr(
+                        "For servers that can't sign in, paste an access token to connect.",
+                        "로그인이 안 되는 서버는 발급받은 토큰을 붙여 넣어 연결해요.",
+                        "بالنسبة إلى الخوادم التي لا تدعم تسجيل الدخول، الصق رمز وصول للاتصال."
+                    ),
+                    fontSize = 12.5.sp, lineHeight = 18.sp, color = c.textSub
+                )
                 Field(token, { token = it.trim() }, tr("Bearer token", "Bearer 토큰", "رمز Bearer"), tr("${server.name} token", "${server.name} 토큰", "رمز ${server.name}"), secret = true)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     PuButton(tr("Connect with token", "토큰으로 연결", "الاتصال باستخدام رمز"), { onToken(token) }, Modifier.weight(1f), kind = ButtonKind.OUTLINE, enabled = token.isNotEmpty() && !busy)

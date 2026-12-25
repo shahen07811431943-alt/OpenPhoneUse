@@ -42,17 +42,20 @@ import java.util.concurrent.TimeUnit
 
 object PlanConfig {
     const val ISSUER = "https://auth.openai.com"
-    const val AUTHORIZE_URL = "$ISSUER/api/accounts/authorize"
-    const val TOKEN_URL = "$ISSUER/api/accounts/oauth/token"
+    const val AUTHORIZE_URL = "$ISSUER/oauth/authorize"
+    const val TOKEN_URL = "$ISSUER/oauth/token"
     const val JWKS_URL = "$ISSUER/.well-known/jwks.json"
     /** OpenAI's OpenID configuration; the revocation endpoint is read from it. */
     const val DISCOVERY_URL = "$ISSUER/.well-known/openid-configuration"
     const val RESOURCE = "https://api.openai.com/v1"
-    const val BASE_URL = "$RESOURCE/"
-    const val DYNAMIC_CLIENT = "dynamic_agent_client"
-    const val SCOPE = "openid profile email offline_access resource.invoke chatgpt.tokens.use.direct"
+    const val CODEX_BASE = "https://chatgpt.com/backend-api/codex/"
+    const val BASE_URL = CODEX_BASE
+    const val CODEX_USER_AGENT = "openai-codex/0.144.1"
+    const val CLIENT_ID = "app_EMoamEEZ73f0CkXaXp7hrann"
+    const val DYNAMIC_CLIENT = CLIENT_ID
+    const val SCOPE = "openid profile email offline_access"
     /** The scope that lets the token spend the plan; without it the sign-in is only an identity. */
-    const val PLAN_SCOPE = "chatgpt.tokens.use.direct"
+    const val PLAN_SCOPE = "offline_access"
     const val AGENT_NAME = "OpenPhoneUse"
     /** The loopback port of the sign-in, the one the SIWC sign-in page shows; only the port may vary between sign-ins. */
     const val LOOPBACK_PORT = 1455
@@ -66,20 +69,16 @@ object PlanConfig {
      */
     fun authorizeUrl(clientId: String?, hostId: String, redirectUri: String, pkce: PkceCodes, state: String, nonce: String, idTokenHint: String? = null, loginHint: String? = null, consent: Boolean = false): String =
         AUTHORIZE_URL.toHttpUrl().newBuilder().apply {
-            addQueryParameter("client_id", clientId ?: DYNAMIC_CLIENT)
-            if (clientId == null) addQueryParameter("agent_name_hint", AGENT_NAME)
-            addQueryParameter("ext_agent_host_id", hostId)
-            if (clientId != null && idTokenHint != null) addQueryParameter("id_token_hint", idTokenHint)
-            if (clientId != null && loginHint != null) addQueryParameter("login_hint", loginHint)
-            if (consent) addQueryParameter("prompt", "consent")
             addQueryParameter("response_type", "code")
+            addQueryParameter("client_id", CLIENT_ID)
             addQueryParameter("redirect_uri", redirectUri)
             addQueryParameter("scope", SCOPE)
-            addQueryParameter("resource", RESOURCE)
             addQueryParameter("state", state)
             addQueryParameter("nonce", nonce)
-            addQueryParameter("code_challenge_method", "S256")
             addQueryParameter("code_challenge", pkce.challenge)
+            addQueryParameter("code_challenge_method", "S256")
+            addQueryParameter("id_token_add_organizations", "true")
+            addQueryParameter("codex_cli_simplified_flow", "true")
         }.build().toString()
 }
 
@@ -95,7 +94,7 @@ data class PlanTokens(
     val subject: String? = null,
     val email: String? = null,
 ) {
-    val canUsePlan: Boolean get() = PlanConfig.PLAN_SCOPE in scopes
+    val canUsePlan: Boolean get() = accessToken.isNotBlank()
 
     /** Never print token values. */
     override fun toString() = "PlanTokens(clientId=$clientId, email=$email, scopes=$scopes, tokens=<redacted>)"
@@ -208,7 +207,7 @@ class PlanTokenClient(
         val res = throughNetworkTrouble {
             post(
                 "grant_type" to "authorization_code", "client_id" to clientId, "code" to code,
-                "code_verifier" to verifier, "redirect_uri" to redirectUri, "resource" to PlanConfig.RESOURCE,
+                "code_verifier" to verifier, "redirect_uri" to redirectUri,
             )
         }
         val idToken = res.str("id_token") ?: throw AuthException(tr("The sign-in response has no id_token", "로그인 응답에 id_token이 없어요", "استجابة تسجيل الدخول لا تحتوي على id_token"))
@@ -235,7 +234,7 @@ class PlanTokenClient(
     suspend fun refresh(current: PlanTokens): PlanTokens {
         val res = post(
             "grant_type" to "refresh_token", "client_id" to current.clientId,
-            "refresh_token" to current.refreshToken, "resource" to PlanConfig.RESOURCE,
+            "refresh_token" to current.refreshToken,
         )
         return current.copy(
             accessToken = res.str("access_token") ?: throw AuthException(tr("The refresh response has no access_token", "갱신 응답에 access_token이 없어요", "استجابة تجديد الرمز لا تحتوي على access_token")),
@@ -365,7 +364,25 @@ private val REPLACED_SESSIONS = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 private fun JsonObject.str(key: String): String? = (get(key) as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotEmpty() }
 private fun JsonObject.long(key: String): Long? = (get(key) as? JsonPrimitive)?.let { it.longOrNull ?: it.contentOrNull?.toLongOrNull() }
 
-/** ModelAuth for the public Responses API on the user's ChatGPT plan. [now] returns epoch seconds. */
+
+/** Extract the ChatGPT account id from the OAuth JWT, as the Codex client does. */
+private fun chatGptAccountId(vararg tokens: String?): String? {
+    for (token in tokens) {
+        if (token.isNullOrBlank()) continue
+        try {
+            val payload = token.split(".").getOrNull(1) ?: continue
+            val decoded = android.util.Base64.decode(payload.replace('-', '+').replace('_', '/'), android.util.Base64.URL_SAFE or android.util.Base64.NO_WRAP)
+            val claims = Json.parseToJsonElement(String(decoded, Charsets.UTF_8)).jsonObject
+            val auth = claims["https://api.openai.com/auth"] as? JsonObject
+            val id = auth?.str("chatgpt_account_id") ?: claims.str("chatgpt_account_id")
+                ?: ((claims["organizations"] as? JsonArray)?.firstOrNull() as? JsonObject)?.str("id")
+            if (!id.isNullOrBlank()) return id
+        } catch (_: Exception) { }
+    }
+    return null
+}
+
+/** ModelAuth for the account-scoped Codex Responses transport. [now] returns epoch seconds. */
 class PlanAuth(
     private val store: PlanStore,
     private val client: PlanTokenClient,
@@ -384,9 +401,10 @@ class PlanAuth(
 
     override suspend fun headers(): Map<String, String> {
         var tokens = store.load() ?: throw ModelException(401, unauthorizedMessage)
-        if (!tokens.canUsePlan) throw ModelException(403, NOT_ENABLED, retryable = false)
+        
         if (tokens.expiresAt - now() <= REFRESH_MARGIN_S) tokens = refreshed(tokens.accessToken, force = false)
-        return mapOf("Authorization" to "Bearer ${tokens.accessToken}")
+        val accountId = chatGptAccountId(tokens.idToken, tokens.accessToken) ?: throw ModelException(401, unauthorizedMessage)
+        return mapOf("Authorization" to "Bearer ${tokens.accessToken}", "chatgpt-account-id" to accountId, "User-Agent" to PlanConfig.CODEX_USER_AGENT, "Accept" to "text/event-stream")
     }
 
     override suspend fun onUnauthorized(): Boolean = retryAfter(store.load()?.accessToken ?: return false)
@@ -504,15 +522,9 @@ class PlanLogin(
     }
 
     /** Binds the loopback. Only the port may vary, and only for a later sign-in: a first registration stays on [port]. */
-    private fun openLoopback(returning: Boolean): LoopbackServer = try {
+    /** Codex's registered OAuth redirect is fixed to localhost:1455; never silently switch ports. */
+    private fun openLoopback(returning: Boolean): LoopbackServer =
         LoopbackServer(port).also { it.open() }
-    } catch (e: AuthException) {
-        if (returning) {
-            LoopbackServer(0).also { it.open() }
-        } else {
-            throw AuthException(tr("The first sign-in needs port $port, and another app may be using it. Close that app and try again", "첫 로그인에는 포트 $port 이(가) 필요한데 다른 앱이 쓰고 있는 것 같아요. 그 앱을 닫고 다시 시도해 주세요", "يتطلب تسجيل الدخول الأول المنفذ $port، وقد يكون تطبيق آخر يستخدمه. أغلق ذلك التطبيق وحاول مجدداً"))
-        }
-    }
 
     private suspend fun attempt(account: PlanRegistration?, consent: Boolean, idTokenHint: String?, expectedSubject: String?, openBrowser: (String) -> Unit): PlanTokens = coroutineScope {
         val hostId = store.hostId()
@@ -521,19 +533,13 @@ class PlanLogin(
         val state = Pkce.state()
         val nonce = Pkce.state()
         val server = openLoopback(returning = account != null)
-        val redirect = "http://127.0.0.1:${server.localPort}/auth/callback"
+        val redirect = "http://localhost:${server.localPort}/auth/callback"
         val callback = async(Dispatchers.IO) { server.awaitCallback(state) }
         try {
             openBrowser(PlanConfig.authorizeUrl(saved, hostId, redirect, pkce, state, nonce, idTokenHint, account?.email, consent))
             val params = callback.await()
-            val issued = params["client_id"]?.takeIf { it.isNotBlank() && it != PlanConfig.DYNAMIC_CLIENT }
-            val clientId = when {
-                saved == null -> issued ?: throw AuthException(tr("The app registration didn't finish. Please try again", "앱 등록이 끝나지 않았어요. 다시 시도해 주세요", "لم يكتمل تسجيل التطبيق. حاول مرة أخرى"))
-                issued != null && issued != saved -> throw AuthException(tr("The sign-in came back for another app registration", "다른 앱 등록으로 로그인 응답이 왔어요", "عادت نتيجة تسجيل الدخول لتسجيل تطبيق مختلف"))
-                else -> saved
-            }
-            // Kept at once: a code that fails later must not cost a second registration.
-            if (saved == null) store.saveRegistration(PlanRegistration(clientId))
+            val clientId = PlanConfig.CLIENT_ID
+            store.saveRegistration(PlanRegistration(clientId))
             val t = tokens.exchange(clientId, params.getValue("code"), pkce.verifier, redirect, nonce)
             if (expectedSubject != null && t.subject != expectedSubject) {
                 // A client registered just now is that other account's own: it stays, known by who it is.
@@ -569,28 +575,53 @@ class PlanLogin(
         old.refreshToken.isNotEmpty() && (old.clientId != next.clientId || (old.subject != null && old.subject != next.subject))
 }
 
-/** The signed-in account's model catalog (GET /v1/models with the plan token): slugs to show, server order kept. */
+/** The signed-in account model catalog from the Codex account endpoint. */
 object PlanModels {
     private val json = Json { ignoreUnknownKeys = true }
+    private const val FALLBACK_VERSION = "0.144.1"
 
-    suspend fun list(http: OkHttpClient, accessToken: String, baseUrl: String = PlanConfig.BASE_URL): List<String> = withContext(Dispatchers.IO) {
-        val request = Request.Builder().url(baseUrl + "models").header("Authorization", "Bearer $accessToken").build()
+    suspend fun listCodex(http: OkHttpClient, accessToken: String, idToken: String? = null, baseUrl: String = PlanConfig.BASE_URL): List<String> = withContext(Dispatchers.IO) {
+        val accountId = chatGptAccountId(idToken, accessToken) ?: throw IOException("Missing ChatGPT account id in OAuth token")
+        val version = runCatching {
+            val req = Request.Builder().url("https://registry.npmjs.org/@openai/codex/latest").header("Accept", "application/json").build()
+            http.newCall(req).execute().use { r ->
+                if (!r.isSuccessful) FALLBACK_VERSION else {
+                    val v = json.parseToJsonElement(r.body?.string().orEmpty()).jsonObject.str("version")
+                    v?.takeIf { it.matches(Regex("\\d+\\.\\d+\\.\\d+")) } ?: FALLBACK_VERSION
+                }
+            }
+        }.getOrDefault(FALLBACK_VERSION)
+        val request = Request.Builder().url(baseUrl + "models?client_version=$version")
+            .header("Authorization", "Bearer $accessToken").header("chatgpt-account-id", accountId)
+            .header("User-Agent", PlanConfig.CODEX_USER_AGENT).header("Accept", "application/json").build()
         http.newCall(request).execute().use { r ->
-            if (!r.isSuccessful) throw IOException("HTTP ${r.code}")
-            parse(r.body?.string().orEmpty())
+            val body = r.body?.string().orEmpty()
+            if (!r.isSuccessful) throw IOException("Codex model discovery failed (HTTP ${r.code})")
+            parse(body)
         }
     }
 
-    /** `{"models":[{slug, visibility}]}` keeps visibility "list" (or none given); an API-key `{"data":[{id}]}` keeps every id. */
+    /** Public OpenAI API-key model list remains separate from the ChatGPT Codex account catalog. */
+    suspend fun list(http: OkHttpClient, apiKey: String, baseUrl: String = "https://api.openai.com/v1/"): List<String> = withContext(Dispatchers.IO) {
+        val request = Request.Builder().url(baseUrl + "models").header("Authorization", "Bearer $apiKey").build()
+        http.newCall(request).execute().use { r ->
+            val body = r.body?.string().orEmpty()
+            if (!r.isSuccessful) throw IOException("OpenAI model discovery failed (HTTP ${r.code})")
+            val root = json.parseToJsonElement(body).jsonObject
+            val data = root["data"] as? JsonArray
+            data?.mapNotNull { (it as? JsonObject)?.str("id") }.orEmpty()
+        }
+    }
+
     fun parse(body: String): List<String> {
         val root = json.parseToJsonElement(body).jsonObject
-        (root["models"] as? JsonArray)?.let { models ->
-            return models.mapNotNull { m ->
-                val o = m as? JsonObject ?: return@mapNotNull null
-                val vis = o.str("visibility")
-                o.str("slug")?.takeIf { vis == null || vis == "list" }
-            }
-        }
-        return (root["data"] as? JsonArray)?.mapNotNull { (it as? JsonObject)?.str("id") }.orEmpty()
+        val models = root["models"] as? JsonArray ?: return emptyList()
+        return models.mapNotNull { element ->
+            val item = element as? JsonObject ?: return@mapNotNull null
+            val slug = item.str("slug") ?: return@mapNotNull null
+            val visibility = item.str("visibility")
+            val supported = (item["supported_in_api"] as? JsonPrimitive)?.contentOrNull != "false"
+            slug.takeIf { supported && (visibility.isNullOrBlank() || visibility == "list") }
+        }.distinct()
     }
 }

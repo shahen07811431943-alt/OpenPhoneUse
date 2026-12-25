@@ -434,12 +434,15 @@ private fun AppRoot(
         val base = ModelChoices(
             presets = ModelProviders.presets(mode), defaultModel = ModelProviders.defaultModel(mode),
             fastSupported = ModelProviders.supportsFast(mode),
-            autoSupported = mode != com.phoneuse.app.AuthMode.COMPATIBLE,
+            autoSupported = mode != com.phoneuse.app.AuthMode.COMPATIBLE && mode != com.phoneuse.app.AuthMode.CHATGPT,
+            allowCustom = mode != com.phoneuse.app.AuthMode.CHATGPT,
         )
         value = base
         // The plan sign-in lists the account's own models.
+        var chatGptIdToken: String? = null
         val key = if (mode == com.phoneuse.app.AuthMode.CHATGPT) {
             val plan = com.phoneuse.auth.SettingsPlanStore(settings).load() ?: return@produceState
+            chatGptIdToken = plan.idToken
             value = value.copy(planUsage = plan.canUsePlan)
             try {
                 com.phoneuse.auth.PlanAuth(com.phoneuse.auth.SettingsPlanStore(settings), com.phoneuse.auth.PlanTokenClient(AppGraph.http))
@@ -457,10 +460,15 @@ private fun AppRoot(
         if (if (mode == com.phoneuse.app.AuthMode.COMPATIBLE) baseUrl.isBlank() else key.isBlank()) return@produceState
         val shown = value
         value = try {
-            val listed = ModelProviders.listModels(mode, key, AppGraph.http, baseUrl)
+            val listed = ModelProviders.listModels(mode, key, AppGraph.http, baseUrl, chatGptIdToken)
             // A newer model of the default's family becomes the default, unless one was picked.
             settings.rememberListedModels(mode, listed)
-            shown.copy(listed = listed, defaultModel = ModelProviders.upgrades(mode, listed).first ?: shown.defaultModel)
+            shown.copy(
+                listed = listed,
+                defaultModel = if (mode == com.phoneuse.app.AuthMode.CHATGPT) listed.firstOrNull().orEmpty()
+                    else ModelProviders.upgrades(mode, listed).first ?: shown.defaultModel,
+                listError = if (listed.isEmpty()) tr("The provider returned no available models.", "제공자가 사용 가능한 모델을 반환하지 않았어요.", "لم يُرجع المزود أي نماذج متاحة.") else null,
+            )
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -575,7 +583,7 @@ private fun AppRoot(
                 fast = fast && authMode?.let { ModelProviders.supportsFast(it) } == true,
                 showMenuButton = showMenu,
                 onMenu = { scope.launch { drawerState.open() } },
-                onModelChip = { sheetOpen = true },
+                onModelChip = { sheetOpen = true; accountVersion++ },
                 input = ownerDraft.value,
                 onInput = { ownerDraft.value = it },
                 onAppendSpeech = { ownerDraft.value = ownerDraft.value.appendSpeech(it) },
@@ -673,7 +681,7 @@ private fun AppRoot(
             webSearch = webSearch,
             memory = MemorySettings(memoryOn, autoRemember, memories?.size ?: 0, personalization),
             onAccountChanged = { accountVersion++ },
-            onOpenModelSheet = { sheetOpen = true },
+            onOpenModelSheet = { sheetOpen = true; accountVersion++ },
             onOpenUsage = { screen = Screen.USAGE },
             onOpenMemory = { openMemory(Screen.SETTINGS) },
             onDeleteAll = {

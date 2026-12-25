@@ -17,6 +17,9 @@ object ModelProviders {
     const val GROK_DEFAULT = "grok-4"
     const val GEMINI_DEFAULT = "gemini-flash-latest"
 
+    /** OpenAI API-key compatibility presets; deliberately separate from the ChatGPT account catalog. */
+    private val API_KEY_MODEL_PRESETS = listOf("gpt-6.2-sol", "gpt-6.1-terra", "gpt-6.1-sol", "gpt-6-astra", "gpt-6-luna", "gpt-5.6-terra")
+
     const val XAI_BASE_URL = "https://api.x.ai/v1/"
     const val GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
 
@@ -51,7 +54,8 @@ object ModelProviders {
     }
 
     fun defaultModel(mode: AuthMode): String = when (mode) {
-        AuthMode.CHATGPT, AuthMode.API_KEY -> SettingsStore.DEFAULT_MODEL
+        AuthMode.CHATGPT -> ""
+        AuthMode.API_KEY -> SettingsStore.DEFAULT_MODEL
         AuthMode.CLAUDE -> ClaudeClient.DEFAULT_MODEL
         AuthMode.GROK -> GROK_DEFAULT
         AuthMode.GEMINI -> GEMINI_DEFAULT
@@ -65,14 +69,29 @@ object ModelProviders {
 
     /** The quick model for the helper, routines and side calls; null = the chosen model (no reliable light id). */
     fun lightModel(mode: AuthMode): String? = when (mode) {
-        AuthMode.CHATGPT, AuthMode.API_KEY -> SettingsStore.ROUTINE_LIGHT_MODEL
+        AuthMode.CHATGPT -> null
+        AuthMode.API_KEY -> SettingsStore.ROUTINE_LIGHT_MODEL
         AuthMode.CLAUDE -> ClaudeClient.LIGHT_MODEL
         AuthMode.GROK, AuthMode.GEMINI, AuthMode.COMPATIBLE -> null
     }
 
-    /** [lightModel], or the newer one of its family the provider's own list showed last. */
-    fun lightModel(prefs: Preferences, mode: AuthMode): String? =
-        lightModel(mode)?.let { base -> prefs[autoLightPref(mode)]?.takeIf { upgradesFrom(base, it) } ?: base }
+    /**
+     * Selects a helper/routine model only from the live provider catalog.
+     * ChatGPT exposes model IDs but no dependable speed metadata here, so use the first
+     * server-listed alternative to the currently selected main model; never guess from an ID.
+     * If the account lists only one model, the helper is unavailable and the main model does the work.
+     */
+    fun lightModel(prefs: Preferences, mode: AuthMode): String? {
+        if (mode == AuthMode.CHATGPT) {
+            val catalog = chatGptCatalog(prefs)
+            val testedCatalog = prefs[chatGptSpeedTestedCatalogPref()].orEmpty()
+            val winner = prefs[chatGptSpeedWinnerPref()]
+            return winner?.takeIf { testedCatalog == catalog.joinToString("\n") && it in catalog && it != chosenModel(prefs, mode) }
+        }
+        return lightModel(mode)?.let { base ->
+            prefs[autoLightPref(mode)]?.takeIf { upgradesFrom(base, it) } ?: base
+        }
+    }
 
     /**
      * A saved upgrade counts only while it is a newer model of [base]'s family: when a new version moves the default
@@ -89,7 +108,8 @@ object ModelProviders {
 
     /** Ids offered before (and beside) the provider's own list. */
     fun presets(mode: AuthMode): List<String> = when (mode) {
-        AuthMode.CHATGPT, AuthMode.API_KEY -> MODEL_PRESETS
+        AuthMode.CHATGPT -> emptyList()
+        AuthMode.API_KEY -> API_KEY_MODEL_PRESETS
         AuthMode.CLAUDE -> ClaudeClient.MODELS
         AuthMode.GROK, AuthMode.GEMINI, AuthMode.COMPATIBLE -> emptyList()
     }
@@ -100,8 +120,22 @@ object ModelProviders {
     /** Hosted web search is OpenAI's and Claude's. */
     fun supportsWebSearch(mode: AuthMode): Boolean = mode == AuthMode.CHATGPT || mode == AuthMode.API_KEY || mode == AuthMode.CLAUDE
 
-    fun chosenModel(prefs: Preferences, mode: AuthMode): String =
-        prefs[modelPref(mode)]?.takeIf { it.isNotBlank() } ?: defaultModel(prefs, mode)
+    /** Ordered catalog returned by the signed-in ChatGPT account; it is never compiled into the APK. */
+    fun chatGptCatalog(prefs: Preferences): List<String> =
+        prefs[chatGptCatalogPref()].orEmpty().split("\n").filter { it.isNotBlank() }
+
+    fun chatGptCatalogPref(): Preferences.Key<String> = stringPreferencesKey("chatgpt_server_model_catalog")
+    fun chatGptSpeedWinnerPref(): Preferences.Key<String> = stringPreferencesKey("chatgpt_speed_winner")
+    fun chatGptSpeedTestedCatalogPref(): Preferences.Key<String> = stringPreferencesKey("chatgpt_speed_tested_catalog")
+    fun chatGptSpeedResultsPref(): Preferences.Key<String> = stringPreferencesKey("chatgpt_speed_results")
+
+    fun chosenModel(prefs: Preferences, mode: AuthMode): String = when (mode) {
+        AuthMode.CHATGPT -> {
+            val catalog = chatGptCatalog(prefs)
+            prefs[modelPref(mode)]?.takeIf { it in catalog } ?: catalog.firstOrNull().orEmpty()
+        }
+        else -> prefs[modelPref(mode)]?.takeIf { it.isNotBlank() } ?: defaultModel(prefs, mode)
+    }
 
     fun routineModel(prefs: Preferences, mode: AuthMode, light: Boolean): String =
         if (light) lightModel(prefs, mode) ?: chosenModel(prefs, mode) else chosenModel(prefs, mode)
@@ -128,14 +162,14 @@ object ModelProviders {
      * presets are the list). [baseUrl] is [AuthMode.COMPATIBLE]'s server. Throws [com.phoneuse.model.ModelException]
      * on a bad key or a network error.
      */
-    suspend fun listModels(mode: AuthMode, apiKey: String, http: okhttp3.OkHttpClient, baseUrl: String = ""): List<String> =
+    suspend fun listModels(mode: AuthMode, apiKey: String, http: okhttp3.OkHttpClient, baseUrl: String = "", idToken: String? = null): List<String> =
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             when (mode) {
                 AuthMode.CLAUDE -> ClaudeClient.listModels(ClaudeClient.sdkClient(apiKey))
                 AuthMode.GROK, AuthMode.GEMINI -> ChatCompletionsClient.listModels(endpoint(mode)!!, apiKey, http).filter(::chatCapable)
                 AuthMode.COMPATIBLE -> ChatCompletionsClient.listModels(compatibleEndpoint(baseUrl), apiKey, http).filter(::chatCapable)
                 // [apiKey] is the plan sign-in's access token: the account's own catalog, in the server's order.
-                AuthMode.CHATGPT -> com.phoneuse.auth.PlanModels.list(http, apiKey)
+                AuthMode.CHATGPT -> com.phoneuse.auth.PlanModels.listCodex(http, apiKey, idToken)
                 AuthMode.API_KEY -> com.phoneuse.auth.PlanModels.list(http, apiKey).filter(::openAiChatModel).sorted()
             }
         }

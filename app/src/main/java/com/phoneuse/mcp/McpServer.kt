@@ -17,6 +17,10 @@ data class McpServer(
     val preset: String? = null,
     val token: String? = null,
     val oauth: McpOAuthState? = null,
+    /** Last successful live tools/list verification (Unix seconds); null means never verified. */
+    val lastVerifiedAt: Long? = null,
+    /** Number of tools returned by the last successful live verification. */
+    val lastToolCount: Int? = null,
 ) {
     override fun toString() = "McpServer(id=$id, name=$name, url=$url, enabled=$enabled, auth=${if (token != null || oauth != null) "<set>" else "none"})"
 }
