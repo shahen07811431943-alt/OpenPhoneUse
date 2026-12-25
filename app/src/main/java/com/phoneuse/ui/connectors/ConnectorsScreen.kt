@@ -370,7 +370,8 @@ fun ConnectorsScreen(connectors: Connectors, resumeTick: Int, onBack: () -> Unit
 
     if (googleDialog) {
         GoogleDialog(
-            connected = google?.connected == true,
+            connected = googleVerified,
+            hasCredentials = google?.connected == true,
             email = google?.email,
             savedClientId = google?.clientId.orEmpty(),
             busy = busy == "google",
@@ -564,6 +565,7 @@ private fun Field(
 @Composable
 private fun GoogleDialog(
     connected: Boolean,
+    hasCredentials: Boolean,
     email: String?,
     savedClientId: String,
     busy: Boolean,
@@ -585,6 +587,8 @@ private fun GoogleDialog(
                 if (connected) {
                     Text(tr("Connected", "연결됨", "متصل") + (email?.let { " · $it" } ?: ""), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = c.success)
                     Text(tr("Uses Gmail reading and drafts, and Drive search. Sending mail is always confirmed.", "Gmail 읽기·초안, 드라이브 검색을 써요. 메일 보내기는 항상 확인받아요.", "يستخدم قراءة Gmail وإنشاء المسودات والبحث في Drive. يتطلب إرسال البريد تأكيداً دائماً."), fontSize = 12.5.sp, lineHeight = 18.sp, color = c.textSub)
+                } else if (hasCredentials) {
+                    Text(tr("Credentials saved · connection not verified", "로그인 정보 저장됨 · 연결 미확인", "بيانات الدخول محفوظة · الاتصال غير متحقق منه"), fontSize = 13.sp, color = c.textSub)
                 }
                 Text(
                     GoogleOAuth.GUIDE,
@@ -602,13 +606,13 @@ private fun GoogleDialog(
                     }
                 }
                 PuButton(
-                    if (connected) tr("Reconnect", "다시 연결", "إعادة الاتصال") else tr("Connect with Google", "Google로 연결", "الاتصال باستخدام Google"),
+                    if (hasCredentials) tr("Reconnect", "다시 연결", "إعادة الاتصال") else tr("Connect with Google", "Google로 연결", "الاتصال باستخدام Google"),
                     { onConnect(clientId, secret.ifEmpty { null }) },
                     Modifier.fillMaxWidth(),
                     enabled = GoogleOAuth.looksLikeClientId(clientId),
                     loading = busy,
                 )
-                if (connected) PuButton(tr("Disconnect", "연결 끊기", "قطع الاتصال"), onDisconnect, Modifier.fillMaxWidth(), kind = ButtonKind.OUTLINE, enabled = !busy)
+                if (hasCredentials) PuButton(tr("Disconnect", "연결 끊기", "قطع الاتصال"), onDisconnect, Modifier.fillMaxWidth(), kind = ButtonKind.OUTLINE, enabled = !busy)
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(tr("Close", "닫기", "إغلاق"), color = c.text, fontSize = 15.sp) } },
