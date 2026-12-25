@@ -1,15 +1,17 @@
 name: Build APK
 
-# One click: Actions tab > "Build APK" > Run workflow. The signed APK is attached to the finished run (Artifacts).
+# Build a signed release APK and attach it to the finished run (Artifacts).
+# Manual runs are also available from Actions > Build APK > Run workflow.
 #
-# Signing: if the four secrets below exist in this repository, the APK is signed with that key (the same key every
-# time, so a new build installs over the last one). If they are missing, a one-time key is made for this run: the
-# APK still installs and works, but a later build signed with another key cannot be installed over it.
+# Signing: if the four secrets below exist in this repository, the APK is signed with that key.
+# If they are missing, a one-time key is made for this run.
 # Secrets: RELEASE_KEYSTORE_BASE64, RELEASE_STORE_PASSWORD, RELEASE_KEY_ALIAS, RELEASE_KEY_PASSWORD.
-# app/build.gradle.kts reads the RELEASE_* environment variables set below and signs the release build with them.
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - fix/github-mcp-connector-flow
 
 permissions:
   contents: read
@@ -26,7 +28,7 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1.6.4.1.6.4.1
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
 
       - name: Prepare the signing key
         env:
@@ -42,7 +44,7 @@ jobs:
               exit 1
             fi
             printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$jks"
-            echo "SIGNING=your own key from the repository secrets" >> "$GITHUB_ENV"
+            echo "SIGNING=repository release key" >> "$GITHUB_ENV"
           else
             pass="$(openssl rand -hex 16)"
             echo "::add-mask::$pass"
@@ -65,26 +67,26 @@ jobs:
       - name: Build the signed release APK
         run: ./gradlew assembleRelease --console=plain
 
-      - name: Remove the signing key
-        if: always()
-        run: rm -f "$RUNNER_TEMP/release.jks"
-
       - name: Verify the signature and make the checksum
         run: |
           apk=app/build/outputs/apk/release/app-release.apk
           tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)"
           "$tools/apksigner" verify --print-certs "$apk" | tee "$RUNNER_TEMP/certs.txt"
           cert="$(grep -m1 -oE 'certificate SHA-256 digest: [0-9a-f]{64}' "$RUNNER_TEMP/certs.txt" | grep -oE '[0-9a-f]{64}' || true)"
-          version="$("$tools/aapt2" dump badging "$apk" | sed -n "s/^package: .* versionName='\([^']*\)'.*/\1/p")"
+          version="$("$tools/aapt2" dump badging "$apk" | sed -n "s/^package: .* versionName='\\([^']*\\)'.*/\\1/p")"
           cp "$apk" OpenPhoneUse.apk
           sha256sum OpenPhoneUse.apk > OpenPhoneUse.apk.sha256
           {
             echo "### APK built"
             echo "- Version: $version"
             echo "- Signed with: $SIGNING"
-            echo "- Certificate SHA-256: \`$cert\`"
-            echo "- Download: this run's **Artifacts** section, \`OpenPhoneUse-apk\`"
+            echo "- Certificate SHA-256: `$cert`"
+            echo "- Download: this run's **Artifacts** section, `OpenPhoneUse-apk`"
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove the signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
