@@ -487,7 +487,10 @@ private fun AccountRow(
         }
         Column(Modifier.weight(1f)) {
             Text(title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = c.text)
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {\n                if (connected) Box(Modifier.size(7.dp).clip(RoundedCornerShape(4.dp)).background(c.success))\n                Text(sub, fontSize = 12.5.sp, color = c.textSub, maxLines = 2, overflow = TextOverflow.Ellipsis)\n            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                if (connected) Box(Modifier.size(7.dp).clip(RoundedCornerShape(4.dp)).background(c.success))
+                Text(sub, fontSize = 12.5.sp, color = c.textSub, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
         }
         PuButton(
             button,
