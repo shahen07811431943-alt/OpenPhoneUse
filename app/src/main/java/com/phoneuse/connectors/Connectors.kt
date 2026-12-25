@@ -131,6 +131,15 @@ class Connectors(
         }
     }
 
+    /** Revalidates stored Google credentials against the live Gmail profile endpoint. */
+    suspend fun verifyGoogle(): String {
+        val access = google.accessToken()
+        val email = GoogleApi(http, token = { access }).profileEmail()?.takeIf { it.isNotBlank() }
+            ?: throw AuthException(tr("Google did not return an account email", "Google 계정 이메일을 받지 못했어요", "لم تُرجع Google عنوان البريد الإلكتروني للحساب"))
+        store.updateGoogle { current -> current?.copy(email = email) }
+        return email
+    }
+
     /** The bearer for [serverId]: a pasted token, or the OAuth access token, refreshed when it is about to expire. */
     private suspend fun tokenFor(serverId: String): String? {
         val server = store.server(serverId) ?: return null
