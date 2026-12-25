@@ -77,7 +77,8 @@ class Connectors(
             withContext(NonCancellable) { removeServer(server.id) }
             throw e
         }
-        return server to count
+        if (count >= 0) recordVerification(server.id, count)
+        return (store.server(server.id) ?: server) to count
     }
 
     /** OAuth login for a server that answered 401; then lists its tools. */
@@ -95,11 +96,13 @@ class Connectors(
         val state = oauth.login(server.url, metadata, openBrowser)
         store.updateServer(serverId) { it.copy(oauth = state, token = null) }
         registry.forget(serverId)?.close()
-        return registry.refresh(store.server(serverId)!!).size
+        val count = registry.refresh(store.server(serverId)!!).size
+        recordVerification(serverId, count)
+        return count
     }
 
     suspend fun setToken(serverId: String, token: String?) {
-        store.updateServer(serverId) { it.copy(token = token?.trim()?.takeIf { t -> t.isNotEmpty() }, oauth = null) }
+        store.updateServer(serverId) { it.copy(token = token?.trim()?.takeIf { t -> t.isNotEmpty() }, oauth = null, lastVerifiedAt = null, lastToolCount = null) }
         registry.forget(serverId)?.close()
     }
 
@@ -113,7 +116,13 @@ class Connectors(
 
     suspend fun testServer(serverId: String): Int {
         val server = store.server(serverId) ?: throw McpException(tr("Server not found", "서버를 찾을 수 없어요", "لم يتم العثور على الخادم"))
-        return registry.refresh(server).size
+        val count = registry.refresh(server).size
+        recordVerification(serverId, count)
+        return count
+    }
+
+    private suspend fun recordVerification(serverId: String, count: Int) {
+        store.updateServer(serverId) { it.copy(lastVerifiedAt = now(), lastToolCount = count) }
     }
 
     suspend fun connectGoogle(clientId: String, clientSecret: String?, openBrowser: (String) -> Unit) {
