@@ -100,13 +100,8 @@ class GoogleAuth(
                 )
             },
         )
-        val email = try {
-            profileEmail(tokens.accessToken)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            null
-        }
+        val email = profileEmail(tokens.accessToken)?.takeIf { it.isNotBlank() }
+            ?: throw AuthException(tr("Google did not return an account email", "Google 계정 이메일을 받지 못했어요", "لم تُرجع Google عنوان البريد الإلكتروني للحساب"))
         store.updateGoogle { GoogleConfig(id, secret, tokens, email) }
     }
 
