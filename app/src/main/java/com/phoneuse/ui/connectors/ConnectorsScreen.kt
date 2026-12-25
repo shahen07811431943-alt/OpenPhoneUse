@@ -187,7 +187,7 @@ fun ConnectorsScreen(connectors: Connectors, resumeTick: Int, onBack: () -> Unit
     suspend fun loginServer(id: String) {
         try {
             val count = connectors.login(id) { openBrowser(context, it) }
-            status[id] = tr("$count tools", "도구 ${count}개", "عدد الأدوات: $count")
+            status[id] = tr("Connected · $count tools", "연결됨 · 도구 ${count}개", "متصل · $count أداة")
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -610,9 +610,9 @@ private fun ServerDialog(
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(server.url, fontSize = 12.5.sp, color = c.textSub)
                 val auth = when {
-                    server.oauth != null -> tr("Signed in", "로그인됨", "تم تسجيل الدخول")
-                    server.token != null -> tr("Using token", "토큰 사용 중", "يستخدم رمزاً")
-                    else -> tr("No authentication", "인증 없음", "من دون مصادقة")
+                    server.oauth != null -> tr("OAuth credentials saved · live check required", "OAuth 로그인 정보 저장됨 · 연결 확인 필요", "بيانات OAuth محفوظة · يلزم التحقق من الاتصال")
+                    server.token != null -> tr("Token saved · not yet verified", "토큰 저장됨 · 아직 검증되지 않음", "الرمز محفوظ · لم يتم التحقق منه بعد")
+                    else -> tr("No credentials configured", "인증 정보 없음", "لا توجد بيانات مصادقة")
                 }
                 Text(listOfNotNull(status, auth).joinToString(" · "), fontSize = 13.5.sp, color = c.text)
                 Row(verticalAlignment = Alignment.CenterVertically) {
