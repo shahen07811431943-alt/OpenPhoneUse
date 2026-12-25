@@ -616,8 +616,23 @@ private fun ServerDialog(
                     Text(tr("Enabled", "사용"), Modifier.weight(1f), fontSize = 15.sp, color = c.text)
                     PuSwitch(server.enabled, onEnabled, tr("Enable ${server.name}", "${server.name} 사용"))
                 }
-                PuButton(tr("Sign in with browser", "브라우저로 로그인"), onLogin, Modifier.fillMaxWidth(), loading = busy)
-                Text(tr("For servers that can't sign in, paste an access token to connect.", "로그인이 안 되는 서버는 발급받은 토큰을 붙여 넣어 연결해요."), fontSize = 12.5.sp, lineHeight = 18.sp, color = c.textSub)
+                val githubHostedMcp = server.url.contains("api.githubcopilot.com/mcp", ignoreCase = true)
+                if (!githubHostedMcp) {
+                    PuButton(tr("Sign in with browser", "브라우저로 로그인"), onLogin, Modifier.fillMaxWidth(), loading = busy)
+                }
+                Text(
+                    if (githubHostedMcp) {
+                        tr(
+                            "GitHub's hosted MCP server cannot use this app's automatic browser registration. Create a GitHub personal access token and connect with the token below.",
+                            "خادم GitHub MCP المستضاف لا يدعم تسجيل التطبيق التلقائي الذي يستخدمه هذا التطبيق. أنشئ رمز وصول شخصياً من GitHub ثم اتصل به من الحقل أدناه."
+                        )
+                    } else {
+                        tr("For servers that can't sign in, paste an access token to connect.", "로그인이 안 되는 서버는 발급받은 토큰을 붙여 넣어 연결해요.")
+                    },
+                    fontSize = 12.5.sp,
+                    lineHeight = 18.sp,
+                    color = c.textSub,
+                )
                 Field(token, { token = it.trim() }, tr("Bearer token", "Bearer 토큰"), tr("${server.name} token", "${server.name} 토큰"), secret = true)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     PuButton(tr("Connect with token", "토큰으로 연결"), { onToken(token) }, Modifier.weight(1f), kind = ButtonKind.OUTLINE, enabled = token.isNotEmpty() && !busy)
