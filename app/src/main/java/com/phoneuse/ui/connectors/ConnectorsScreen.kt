@@ -270,6 +270,7 @@ fun ConnectorsScreen(connectors: Connectors, resumeTick: Int, onBack: () -> Unit
                     button = if (google?.connected == true) tr("Manage", "관리", "إدارة") else tr("Connect", "연결", "اتصال"),
                     primary = google?.connected != true,
                     first = true,
+                    connected = google?.connected == true,
                 ) { googleDialog = true }
                 for (preset in McpPreset.entries) {
                     val server = servers.firstOrNull { it.preset == preset.key }
@@ -291,6 +292,7 @@ fun ConnectorsScreen(connectors: Connectors, resumeTick: Int, onBack: () -> Unit
                         enabled = presetUrl != null,
                         loading = busy == preset.key,
                         dim = presetUrl == null,
+                        connected = server != null && status[server.id]?.startsWith("Connected") == true,
                     ) {
                         when {
                             server != null -> serverDialog = server.id
@@ -312,6 +314,7 @@ fun ConnectorsScreen(connectors: Connectors, resumeTick: Int, onBack: () -> Unit
                             button = tr("Manage", "관리", "إدارة"),
                             primary = false,
                             first = i == 0,
+                            connected = status[s.id]?.startsWith("Connected") == true,
                         ) { serverDialog = s.id }
                     }
                 }
@@ -469,6 +472,7 @@ private fun AccountRow(
     enabled: Boolean = true,
     loading: Boolean = false,
     dim: Boolean = false,
+    connected: Boolean = false,
     onClick: () -> Unit,
 ) {
     val c = pu
@@ -483,7 +487,7 @@ private fun AccountRow(
         }
         Column(Modifier.weight(1f)) {
             Text(title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = c.text)
-            Text(sub, fontSize = 12.5.sp, color = c.textSub, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {\n                if (connected) Box(Modifier.size(7.dp).clip(RoundedCornerShape(4.dp)).background(c.success))\n                Text(sub, fontSize = 12.5.sp, color = c.textSub, maxLines = 2, overflow = TextOverflow.Ellipsis)\n            }
         }
         PuButton(
             button,
