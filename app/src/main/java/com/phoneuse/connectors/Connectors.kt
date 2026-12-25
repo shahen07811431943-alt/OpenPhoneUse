@@ -45,7 +45,7 @@ class Connectors(
         val servers = store.servers.value.filter { it.enabled }
         val googleOn = store.google.value?.connected == true
         if (servers.isEmpty() && !googleOn) return null
-        val mcp = registry.tools(servers) { server, e -> log("MCP ${server.name}: ${e.message}") }
+        val mcp = registry.tools(servers, forceRefresh = true) { server, e -> log("MCP ${server.name}: ${e.message}") }
         if (mcp.isEmpty() && !googleOn) return null
         return RunTools(mcp, if (googleOn) googleTools else null)
     }
